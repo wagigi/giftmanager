@@ -93,7 +93,7 @@ def invite_url(application_id):
 
 
 def is_snowflake(value):
-    return isinstance(value, str) and value.isdigit() and len(value) <= 20
+    return isinstance(value, str) and bool(re.fullmatch(r'[0-9]{1,20}', value))
 
 
 def valid_public_key(value):
@@ -130,9 +130,14 @@ def save_discord(state):
     """Write a temporary file and swap it in: the worker may read discord.json at the same time."""
     path = str(current_app.config['DISCORD_FILE'])
     fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix='.discord.')
-    with os.fdopen(fd, 'w') as file:
-        json.dump(state, file, indent=4)
-    os.replace(tmp_path, path)
+    try:
+        with os.fdopen(fd, 'w') as file:
+            json.dump(state, file, indent=4)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
 
 
 @contextmanager
@@ -197,10 +202,16 @@ def list_text_channels(guild_id):
 
 
 def list_all_channels():
-    """[{'id', 'name', 'channels': [...]}] for every server the bot is in."""
+    """[{'id', 'name', 'channels': [...], 'error'}] for every server the bot is in. A server whose
+    channels cannot be listed (missing permission) gets an error instead of hiding the others."""
     guilds = list_guilds()
     for guild in guilds:
-        guild['channels'] = list_text_channels(guild['id'])
+        try:
+            guild['channels'] = list_text_channels(guild['id'])
+            guild['error'] = None
+        except DiscordError as e:
+            guild['channels'] = []
+            guild['error'] = str(e)
     return guilds
 
 
@@ -350,8 +361,8 @@ def web_url(value):
     if not value:
         return None
     if not re.match(r'^https?://', value, re.IGNORECASE):
-        if re.match(r'^[a-z][a-z0-9+.-]*:', value, re.IGNORECASE):
-            return None  # another scheme (javascript:, mailto:...)
+        if re.match(r'^[a-z][a-z0-9+.-]*:(?![0-9])', value, re.IGNORECASE):
+            return None  # another scheme (javascript:, mailto:...); "host:8080/..." is a port
         value = 'https://' + value  # "shop.example.com/drone", as typed in the idea form
     try:
         parsed = urlparse(value)
@@ -418,7 +429,8 @@ def build_alert(item, idea, users, budgets):
         if str(idea.get('value') or '').strip():
             embed['fields'] = [{'name': _('Price'), 'value': _truncate(md(format_currency(idea['value'])), 1024),
                                 'inline': True}]
-        image = web_url(idea.get('image_path'))
+        # Absolute image URLs only (a relative path would point to a host named "static")
+        image = web_url(idea.get('image_path')) if re.match(r'^https?://', idea.get('image_path') or '', re.IGNORECASE) else None
         if image:
             embed['thumbnail'] = {'url': image}
     url = list_url(item['recipient'])
@@ -526,6 +538,12 @@ def process_queue(now=None):
     if not discord_enabled():
         return 0
     now = now or datetime.now()
+    if not any((_parse_date(item.get('send_at')) or now) <= now for item in load_discord()['queue']):
+        return 0
+    # Read before the alerts leave the queue: a read error (a file being rewritten) keeps them for the next run
+    ideas = {idea['gift_idea_id']: idea for idea in load_gift_ideas()}
+    users = load_users()
+    budgets = load_budgets() if budget_enabled() else None
     with _LOCK:
         state = load_discord()
         due = [item for item in state['queue'] if (_parse_date(item.get('send_at')) or now) <= now]
@@ -536,9 +554,6 @@ def process_queue(now=None):
         save_discord(state)
 
     # Network calls outside the lock (the requests keep queueing meanwhile)
-    ideas = {idea['gift_idea_id']: idea for idea in load_gift_ideas()}
-    users = load_users()
-    budgets = load_budgets() if budget_enabled() else None
     errors = {}
     posted = 0
     for item in due:
@@ -555,7 +570,7 @@ def process_queue(now=None):
             try:
                 post_message(channel_id, payload)
                 posted += 1
-                errors.setdefault(channel_id, None)
+                errors[channel_id] = None  # the last attempt decides
             except DiscordError as e:
                 current_app.logger.warning('Discord: alert %s to channel %s failed: %s', item['event'], channel_id, e)
                 errors[channel_id] = e

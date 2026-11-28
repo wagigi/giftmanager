@@ -541,3 +541,63 @@ def test_worker_starts_once_from_a_request_and_never_in_tests(client, env, disco
     client.get("/login")
     client.get("/login")
     assert started == [env.module.app]
+
+
+def test_a_server_the_bot_cannot_list_does_not_hide_the_others(client, env, fake_discord):
+    fake_discord.fail["/guilds/300/channels"] = 403
+    client.get("/set_language/en")
+    login(client, "admin")
+    page = client.get("/setup_discord").get_data(as_text=True)
+    assert "Discord error on the server Famille maternelle: 403 Missing Access" in page
+    assert 'value="100:201"' in page
+
+
+def test_alerts_stay_queued_when_the_data_cannot_be_read(client, env, fake_discord, discord_module, monkeypatch):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+
+    def half_written():
+        raise ValueError("ideas.json is being rewritten")
+    load_ideas = discord_module.load_gift_ideas
+    monkeypatch.setattr(discord_module, "load_gift_ideas", half_written)
+    with pytest.raises(ValueError):
+        run_queue(env, discord_module, later(6))
+    assert len(env.discord()["queue"]) == 1
+    monkeypatch.setattr(discord_module, "load_gift_ideas", load_ideas)
+    assert run_queue(env, discord_module, later(6)) == 1
+
+
+def test_last_error_cleared_by_a_later_success(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Drone"})
+    calls = []
+    real_request = fake_discord.request
+
+    def first_post_fails(method, url, **kwargs):
+        if method == "POST" and not calls:
+            calls.append(url)
+            return FakeResponse(500, {"message": "Server error"})
+        return real_request(method, url, **kwargs)
+    fake_discord.request = first_post_fails
+    assert run_queue(env, discord_module, later(6)) == 1
+    assert "last_error" not in env.discord()["channels"][ALICE_CHANNEL]
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("shop.example.com:8080/x", "https://shop.example.com:8080/x"),
+    ("https://shop.example.com/a?b=c", "https://shop.example.com/a?b=c"),
+    ("javascript:alert(1)", None),
+    ("mailto:a@b.c", None),
+    ("not a url", None),
+    ("", None),
+])
+def test_web_url(discord_module, value, expected):
+    assert discord_module.web_url(value) == expected
+
+
+@pytest.mark.parametrize("value, valid", [("123", True), ("١٢٣", False), ("²", False), ("1" * 21, False), ("", False)])
+def test_is_snowflake(discord_module, value, valid):
+    assert discord_module.is_snowflake(value) is valid

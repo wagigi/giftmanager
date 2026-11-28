@@ -1806,6 +1806,7 @@ def setup_discord():
         recipients=recipients,
         names=names,
         api_error=api_error,
+        guild_errors=[guild for guild in guilds if guild.get('error')],
     )
 
 

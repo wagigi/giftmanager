@@ -321,6 +321,9 @@
                 {% if api_error %}
                 <div class="p-4 rounded bg-red-100 text-red-800">{{ _('Discord error: %(error)s', error=api_error) }}</div>
                 {% endif %}
+                {% for guild in guild_errors %}
+                <div class="p-4 rounded bg-red-100 text-red-800">{{ _('Discord error on the server %(server)s: %(error)s', server=guild.name, error=guild.error) }}</div>
+                {% endfor %}
 
                 <!-- Bound channels -->
                 <section class="section space-y-4">
