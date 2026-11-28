@@ -1816,15 +1816,12 @@ def setup_discord_credentials():
     application_id = request.form.get('application_id', '').strip()
     public_key = request.form.get('public_key', '').strip()
     bot_token = request.form.get('bot_token', '').strip()
-    public_url = request.form.get('public_url', '').strip().rstrip('/')
 
     errors = []
     if not discord_bot.is_snowflake(application_id):
         errors.append(_('The application ID must be a number.'))
     if not discord_bot.valid_public_key(public_key):
         errors.append(_('The public key must be 64 hexadecimal characters.'))
-    if not discord_bot.valid_public_url(public_url):
-        errors.append(_('The public URL must start with https:// (or http://).'))
     if not bot_token and not discord_bot.discord_settings()['bot_token']:
         errors.append(_('The bot token is required.'))
     if errors:
@@ -1834,10 +1831,109 @@ def setup_discord_credentials():
 
     set_env_variable('DISCORD_APPLICATION_ID', application_id)
     set_env_variable('DISCORD_PUBLIC_KEY', public_key.lower())
-    set_env_variable('APP_PUBLIC_URL', public_url)
     if bot_token:  # an empty field keeps the current token (it is never shown back)
         set_env_variable('DISCORD_BOT_TOKEN', bot_token)
     flash(_('Discord settings saved.'), 'success')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/setup_discord/public_url', methods=['POST'])
+@admin_required
+def setup_discord_public_url():
+    # Separate from the bot credentials: channels bound by webhook need no Discord application
+    public_url = request.form.get('public_url', '').strip().rstrip('/')
+    if not discord_bot.valid_public_url(public_url):
+        flash(_('The public URL must start with https:// (or http://).'), 'danger')
+    else:
+        set_env_variable('APP_PUBLIC_URL', public_url)
+        flash(_('Discord settings saved.'), 'success')
+    return redirect(url_for('setup_discord'))
+
+
+MAX_WEBHOOKS_PER_PASTE = 30
+
+
+@app.route('/setup_discord/webhooks/preview', methods=['POST'])
+@admin_required
+def setup_discord_webhooks_preview():
+    """Step 1 of the binding by webhook: read every pasted webhook and suggest a person from its name."""
+    lines = [line.strip() for line in request.form.get('webhook_urls', '').splitlines() if line.strip()]
+    if not lines:
+        flash(_('Paste at least one webhook URL.'), 'danger')
+        return redirect(url_for('setup_discord'))
+    if len(lines) > MAX_WEBHOOKS_PER_PASTE:
+        flash(_('At most %(count)s webhook URLs at a time.', count=MAX_WEBHOOKS_PER_PASTE), 'danger')
+        return redirect(url_for('setup_discord'))
+
+    users = load_users()
+    bound = discord_bot.load_discord()['channels']
+    rows, errors, seen = [], [], set()
+    for number, line in enumerate(lines, start=1):
+        parsed = discord_bot.parse_webhook_url(line)
+        if not parsed:
+            # The line is not shown back: it may hold a webhook token
+            errors.append(_('Line %(number)s is not a Discord webhook URL.', number=number))
+            continue
+        if parsed in seen:
+            continue
+        seen.add(parsed)
+        try:
+            webhook = discord_bot.fetch_webhook(*parsed)
+        except discord_bot.DiscordError as e:
+            errors.append(_('Line %(number)s: %(error)s', number=number, error=str(e)))
+            continue
+        rows.append({
+            'url': line, 'name': webhook['name'], 'masked': discord_bot.masked_webhook(webhook),
+            'guild_id': webhook['guild_id'], 'bound': webhook['channel_id'] in bound,
+            'suggested': discord_bot.suggest_webhook_recipient(webhook['name'], users),
+        })
+    recipients = sorted(discord_bot.eligible_recipients(users), key=lambda u: (u.get('full_name') or u['username']).lower())
+    response = make_response(render_template('setup_discord_webhooks.html', rows=rows, errors=errors, recipients=recipients))
+    response.headers['Cache-Control'] = 'no-store'  # the page holds the webhook URLs
+    return response
+
+
+@app.route('/setup_discord/webhooks/bind', methods=['POST'])
+@admin_required
+def setup_discord_webhooks_bind():
+    """Step 2: bind the channels of the webhooks given a person (each webhook is read again)."""
+    if request.form.get('confirm') != 'on':
+        flash(_('Confirm that each person cannot read the channel chosen for them.'), 'danger')
+        return redirect(url_for('setup_discord'))
+    users = load_users()
+    try:
+        count = min(int(request.form.get('count', 0)), MAX_WEBHOOKS_PER_PASTE)
+    except ValueError:
+        count = 0
+    done, problems = [], []
+    for index in range(count):
+        recipient = request.form.get(f'recipient_{index}', '')
+        if not recipient:
+            continue  # ignored by the admin
+        parsed = discord_bot.parse_webhook_url(request.form.get(f'url_{index}', ''))
+        if not parsed or not discord_bot.is_eligible(recipient, users):
+            problems.append(_('Row %(number)s: invalid webhook or person.', number=index + 1))
+            continue
+        try:
+            webhook = discord_bot.fetch_webhook(*parsed)
+        except discord_bot.DiscordError as e:
+            problems.append(_('Row %(number)s: %(error)s', number=index + 1, error=str(e)))
+            continue
+        if not discord_bot.bind_webhook(webhook, recipient, request.form.get(f'language_{index}', ''), session['username']):
+            problems.append(_('Webhook %(name)s: this channel is already bound.', name=webhook['name']))
+            continue
+        error = discord_bot.post_warning(webhook['channel_id'], recipient, users)
+        if error:
+            problems.append(_('Webhook %(name)s bound, but the warning could not be posted: %(error)s',
+                              name=webhook['name'], error=error))
+        done.append(get_full_name(recipient))
+    if done:
+        flash(_('Channels bound by webhook for: %(names)s. Pin the warning posted in each channel if you can: a webhook cannot pin it.',
+                names=', '.join(done)), 'success')
+    for problem in problems:
+        flash(problem, 'danger')
+    if not done and not problems:
+        flash(_('No webhook was bound: choose a person for at least one.'), 'warning')
     return redirect(url_for('setup_discord'))
 
 

@@ -276,10 +276,22 @@
                 </div>
                 {% endif %}
 
+                <!-- Public URL: needed by both ways of binding a channel -->
+                <section class="section">
+                    <form method="POST" action="{{ url_for('setup_discord_public_url') }}" class="space-y-2">
+                        <label for="public_url" class="text-lg font-semibold block">{{ _('Public URL of Giftmanager') }}</label>
+                        <input type="url" id="public_url" name="public_url" class="p-3 w-full border rounded-lg inputer" value="{{ public_url }}" required>
+                        <p class="text-sm sec-text">{{ _('Used for the links in the messages and for the interactions URL.') }}</p>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Save') }}</button>
+                        </div>
+                    </form>
+                </section>
+
                 <!-- Credentials of the Discord application -->
                 <section class="section space-y-4">
                     <h3 class="text-lg font-semibold">{{ _('Discord application') }}</h3>
-                    <p class="sec-text">{{ _('Create an application with a bot on the Discord developer portal, then copy its identifiers here.') }}
+                    <p class="sec-text">{{ _('Not needed for channels bound by webhook.') }} {{ _('Create an application with a bot on the Discord developer portal, then copy its identifiers here.') }}
                         <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" class="text-blue-500 hover:underline">discord.com/developers</a></p>
                     <form method="POST" action="{{ url_for('setup_discord_credentials') }}" class="space-y-4">
                         <div class="flex flex-col space-y-2">
@@ -294,11 +306,6 @@
                             <label for="bot_token" class="sec-text">{{ _('Bot token') }}</label>
                             <input type="password" id="bot_token" name="bot_token" autocomplete="off" class="p-3 w-full border rounded-lg inputer"
                                    placeholder="{% if masked_token %}{{ _('Set (%(end)s): leave empty to keep it', end=masked_token) }}{% endif %}" {% if not masked_token %}required{% endif %}>
-                        </div>
-                        <div class="flex flex-col space-y-2">
-                            <label for="public_url" class="sec-text">{{ _('Public URL of Giftmanager') }}</label>
-                            <input type="url" id="public_url" name="public_url" class="p-3 w-full border rounded-lg inputer" value="{{ public_url }}" required>
-                            <p class="text-sm sec-text">{{ _('Used for the links in the messages and for the interactions URL.') }}</p>
                         </div>
                         <div class="flex justify-end">
                             <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Save') }}</button>
@@ -335,7 +342,11 @@
                     <div class="border rounded-lg p-4 space-y-3" style="border-color: var(--card-border-color);">
                         <div class="flex flex-wrap justify-between gap-2">
                             <div class="min-w-0">
+                                {% if channel.kind == 'webhook' %}
+                                <p class="font-semibold break-words"><i class="fas fa-link"></i> {{ _('Webhook %(name)s', name=channel.channel_name) }} <span class="sec-text font-normal">· {{ _('server %(id)s', id=channel.guild_id) }}</span></p>
+                                {% else %}
                                 <p class="font-semibold break-words">#{{ channel.channel_name }} <span class="sec-text font-normal">· {{ channel.guild_name }}</span></p>
+                                {% endif %}
                                 <p class="break-words">{{ _('For %(name)s', name=names.get(channel.recipient, channel.recipient)) }}</p>
                                 <p class="text-sm sec-text">{{ _('Bound on %(date)s by %(admin)s', date=channel.validated_at, admin=names.get(channel.validated_by, channel.validated_by)) }}</p>
                             </div>
@@ -430,6 +441,24 @@
                 {% elif settings.bot_token and not api_error %}
                 <p class="sec-text">{{ _('No other text channel is visible to the bot. Invite it to a server, or give it access to the channel.') }}</p>
                 {% endif %}
+
+                <!-- Channels bound by webhook (nobody on the server can invite the bot) -->
+                <section class="section space-y-4">
+                    <h3 class="text-lg font-semibold">{{ _('Bind channels by webhook') }}</h3>
+                    <p class="sec-text">{{ _('For a server where nobody can invite the bot (no "Manage Server" permission). Only the alerts work this way: no commands.') }}</p>
+                    <ol class="list-decimal ml-6 sec-text space-y-1">
+                        <li>{{ _('In Discord, for each gifts channel: Edit Channel → Integrations → Webhooks → New Webhook (needs "Manage Webhooks").') }}</li>
+                        <li>{{ _('Name the webhook after the channel (e.g. gifts_john): the person is suggested from this name.') }}</li>
+                        <li>{{ _('Copy the webhook URL and paste it below, one per line. A webhook URL lets anyone post in the channel: keep it secret.') }}</li>
+                    </ol>
+                    <form method="POST" action="{{ url_for('setup_discord_webhooks_preview') }}" class="space-y-3">
+                        <label for="webhook_urls" class="sec-text">{{ _('Webhook URLs') }}</label>
+                        <textarea id="webhook_urls" name="webhook_urls" rows="6" autocomplete="off" spellcheck="false" class="p-3 w-full border rounded-lg inputer font-mono text-sm" placeholder="https://discord.com/api/webhooks/…" required></textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Check the webhooks') }}</button>
+                        </div>
+                    </form>
+                </section>
             </main>
         </div>
     </div>
