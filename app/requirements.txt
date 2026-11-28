@@ -8,3 +8,4 @@ beautifulsoup4
 Flask-Babel
 gunicorn
 Pillow
+PyNaCl

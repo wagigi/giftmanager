@@ -58,6 +58,7 @@ ENV_KEYS = [
     "ENABLE_AUTO_REGISTRATION", "ENABLE_DEFAULT_LOGIN", "LOGIN_PAGE_MESSAGE", "REORDERING",
     "IMGENABLED", "ENABLE_LINK_SHARING", "ENABLE_SELF_REGISTRATION", "JOINING_CODE",
     "CURRENCY_SYMBOL", "CURRENCY_POSITION", "ENABLE_BUDGET",
+    "ENABLE_DISCORD", "DISCORD_APPLICATION_ID", "DISCORD_PUBLIC_KEY", "DISCORD_BOT_TOKEN", "APP_PUBLIC_URL",
 ]
 
 
@@ -143,6 +144,7 @@ class Env:
         self.users_file = self.data_dir / "users.json"
         self.ideas_file = self.data_dir / "ideas.json"
         self.budgets_file = self.data_dir / "budgets.json"
+        self.discord_file = self.data_dir / "discord.json"
         self.env_file = self.data_dir / ".env"
 
     def users(self):
@@ -156,6 +158,12 @@ class Env:
 
     def write_budgets(self, budgets):
         self.budgets_file.write_text(json.dumps(budgets, indent=4))
+
+    def discord(self):
+        return json.loads(self.discord_file.read_text())
+
+    def write_discord(self, state):
+        self.discord_file.write_text(json.dumps(state, indent=4))
 
     def user(self, username):
         return next(u for u in self.users() if u["username"] == username)
@@ -224,6 +232,7 @@ def env(tmp_path):
         for key in ENV_KEYS:
             os.environ.pop(key, None)
         os.environ["DATA_DIR"] = str(data_dir)
+        os.environ["GIFTMANAGER_DISABLE_WORKER"] = "1"  # no background Discord thread per imported app
 
         # Fresh import of app and of every module it loaded from app/ (config,
         # storage, auth...), so no import-time state (e.g. config.DATA_DIR) is
@@ -261,6 +270,12 @@ def mailer_module(env):
 def budget_module(env):
     """The budget module loaded by this test's app (pure cost-sharing functions)."""
     return sys.modules["budget"]
+
+
+@pytest.fixture
+def discord_module(env):
+    """The discord_bot module loaded by this test's app (patch requests here)."""
+    return sys.modules["discord_bot"]
 
 
 @pytest.fixture

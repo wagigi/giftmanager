@@ -13,6 +13,10 @@
 #             background task waking Claude) can still promote it.
 #   check   - PreToolUse(Bash): deny PR creation unless the recorded commit is
 #             the current HEAD.
+#   promote-agent - SubagentStop: a review launched by a subagent (the
+#             code-reviewer agent, which runs it on Sonnet) may run inline, so
+#             `record` only marks it pending for that agent; it counts once the
+#             agent has stopped, if HEAD and the tree did not change meanwhile.
 #
 # Markers live in the (per-worktree) git dir, so they are never committed.
 # This is a guardrail for Claude, not a security boundary: `gh api` or a PR
@@ -26,6 +30,8 @@ enter_cwd() {
   cd "$(jq -r '.cwd // empty' <<<"$input" | grep . || echo "${CLAUDE_PROJECT_DIR:-.}")"
   marker="$(git rev-parse --git-path claude-code-review-head)"
   pending="$(git rev-parse --git-path claude-code-review-pending)"
+  agent_id="$(jq -r '.agent_id // empty' <<<"$input" | tr -cd '[:alnum:]_-')"
+  agent_pending="$(git rev-parse --git-path "claude-code-review-pending-agent-$agent_id")"
 }
 
 # Succeeds when /code-review args target the current branch (no target, or a
@@ -57,7 +63,20 @@ case "$mode" in
     [[ "$(jq -r '.tool_input.skill // empty' <<<"$input")" == "code-review" ]] || exit 0
     enter_cwd
     if reviews_current_head "$(jq -r '.tool_input.args // empty' <<<"$input")"; then
-      git rev-parse HEAD >"$marker"
+      if [[ -n "$agent_id" ]]; then
+        git rev-parse HEAD >"$agent_pending"
+      else
+        git rev-parse HEAD >"$marker"
+      fi
+    fi
+    ;;
+  promote-agent)
+    enter_cwd
+    [[ -n "$agent_id" && -f "$agent_pending" ]] || exit 0
+    if [[ "$(cat "$agent_pending")" == "$(git rev-parse HEAD)" ]] && git diff --quiet HEAD --; then
+      mv "$agent_pending" "$marker"
+    else
+      rm -f "$agent_pending"
     fi
     ;;
   pending)
@@ -100,7 +119,7 @@ case "$mode" in
       '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
     ;;
   *)
-    echo "usage: $0 record|pending|promote|check" >&2
+    echo "usage: $0 record|pending|promote|promote-agent|check" >&2
     exit 1
     ;;
 esac
