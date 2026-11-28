@@ -52,7 +52,8 @@ Thumbs.db
 # Docker data volume (docker-compose.yml)
 data/
 
-# Budgets written by a local dev run (created on startup)
+# Budgets and Discord state written by a local dev run (created on startup)
 app/budgets.json
+app/discord.json
 
 featuresSpecs/

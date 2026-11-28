@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="{{ current_locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('Discord bot') }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.16/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" crossorigin="anonymous"></script>
+    <link rel="icon" href="/favicon.ico" type="image/png">
+    <meta name="theme-color" content="#000000"/>
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        :root {
+            --bg-color: #f0f0f0;
+            --text-color: #333;
+            --button-bg-color: rgb(42, 42, 218);
+            --button-hover-bg-color: rgb(10, 10, 190);
+            --button-text-color: black;
+            --card-bg-color: white;
+            --card-border-color: #ebebeb;
+            --card-hover-bg-color: #ddd;
+            --sidebar-bg-color: #f0f0f0;
+            --overlay-bg-color: rgba(0, 0, 0, 0.5);
+            --hr-border-color: #333;
+            --alert-bg-color: #ffe6e6;
+            --alert-border-color: #ff4d4d;
+            --alert-text-color: #b30000;
+            --primary-text-color: #333;
+            --secondary-text-color: rgba(75,85,99);
+            --header-bg-color: #ffffff;
+            --header-text-color: #333;
+            --main-bg-color: #ffffff;
+            --section-bg-color: #f3f4f6;
+            --helplogo-color: #333;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: rgb(38 38 38);
+            --text-color: #e0e0e0;
+            --button-bg-color: rgb(218, 42, 42);
+            --button-hover-bg-color: rgb(190, 10, 10);
+            --button-text-color: white;
+            --card-bg-color: black;
+            --card-border-color: #333;
+            --card-hover-bg-color: #2e2e2e;
+            --sidebar-bg-color: #1e1e1e;
+            --overlay-bg-color: rgba(0, 0, 0, 0.8);
+            --hr-border-color: #e0e0e0;
+            --alert-bg-color: #4d1919;
+            --alert-border-color: #ff4d4d;
+            --alert-text-color: #ffb3b3;
+            --primary-text-color: #e0e0e0;
+            --secondary-text-color: #aaaaaa;
+            --header-bg-color: rgb(18, 18, 18);
+            --header-text-color: #e0e0e0;
+            --main-bg-color: #121212;
+            --section-bg-color: #1e1e1e;
+            --helplogo-color: #e0e0e0;
+        }
+
+        .header {
+            background-color: var(--header-bg-color);
+            color: var(--header-text-color);
+        }
+
+        .main {
+            background-color: var(--bg-color);
+        }
+
+        .section {
+            background-color: var(--section-bg-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 24px;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .helplogo {
+            fill: var(--helplogo-color);
+            width: 24px;
+            height: 24px;
+        }
+
+        [data-theme="dark"] .helplogo {
+            filter: invert(1) brightness(1.5);
+        }
+        
+        .sec-text{
+            color: var(--secondary-text-color);
+        }
+        
+        .inputer{
+            color: var(--button-text-color);
+            background-color: var(--card-bg-color);
+        }
+        
+        .sidebar {
+            overflow-y: scroll;
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        /* Mobile sidebar styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 50;
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: var(--overlay-bg-color);
+                z-index: 40;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+            }
+            
+            .overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+        
+        /* Menu toggle styles */
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--header-text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: transform 0.2s ease;
+        }
+        
+        .menu-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Menu item icons */
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+            margin-right: 12px;
+        }
+    </style>
+    <script>
+        // Inline script to apply the theme from the cookie immediately
+        (function() {
+            function getThemeFromCookie() {
+                const cookies = document.cookie.split(';');
+                for (const cookie of cookies) {
+                    const [name, value] = cookie.trim().split('=');
+                    if (name === 'theme') {
+                        return value;
+                    }
+                }
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; // No cookie yet: follow the device setting
+            }
+
+            const theme = getThemeFromCookie();
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+</head>
+<body class="font-sans">
+    <div class="flex h-screen">
+        <!-- Overlay for mobile sidebar -->
+        <div class="overlay" id="sidebarOverlay"></div>
+        
+        <!-- Sidebar -->
+        <div class="bg-gray-800 text-white w-64 flex flex-col sidebar" id="sidebar">
+            <div class="px-6 py-4">
+                <a href="/admin" class="text-2xl font-semibold">
+                    {{ _('Admin Dashboard') }}
+                </a>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-6">
+                <!-- Group 1 -->
+                <div>
+                    <h2 class="text-sm font-semibold uppercase text-gray-400 mb-2">{{ _('Management') }}</h2>
+                    <a href="{{ url_for('manage_users') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-users"></i> {{ _('Users') }}
+                    </a>
+                    <a href="{{ url_for('secret_santa') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-gift"></i> {{ _('Secret Santa') }}
+                    </a>
+                    <a href="{{ url_for('add_user') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-user-plus"></i> {{ _('Add User') }}
+                    </a>
+                    <a href="{{ url_for('manage_groups') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-people-group"></i> {{ _('Families') }}
+                    </a>
+                    <a href="{{ url_for('manage_guest_users') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-user-clock"></i> {{ _('Guest Users') }}
+                    </a>
+                </div>
+                <!-- Group 2 -->
+                <div>
+                    <h2 class="text-sm font-semibold uppercase text-gray-400 mb-2">{{ _('Configuration & Maintenance') }}</h2>
+                    <a href="{{ url_for('delete_old_gift_ideas_page') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-trash"></i> {{ _('Deletion Script') }}
+                    </a>
+                    <a href="{{ url_for('edit_email_settings') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-envelope"></i> {{ _('Email Settings') }}
+                    </a>
+                    <a href="{{ url_for('edit_login_message') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-user-cog"></i> {{ _('Login Settings') }}
+                    </a>
+                    <a href="{{ url_for('setup_oidc') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-shield-halved"></i> {{ _('OIDC Settings') }}
+                    </a>
+                    <a href="{{ url_for('setup_advanced') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fas fa-user-cog"></i> {{ _('Advanced') }}
+                    </a>
+                    <a href="{{ url_for('setup_discord') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fab fa-discord"></i> {{ _('Discord') }}
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <header class="header shadow p-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-4">
+                        <button class="menu-toggle" id="menuToggle" aria-label="{{ _('Toggle menu') }}">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h2 class="text-xl font-semibold">{{ _('Discord bot') }}</h2>
+                    </div>
+                    <a href="{{ url_for('dashboard') }}" class="text-red-500 hover:underline">{{ _('To Dashboard') }}</a>
+                </div>
+            </header>
+
+            <main class="p-6 space-y-6">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div>
+                        {% for category, message in messages %}
+                            {% set color = 'green' if category == 'success' else ('yellow' if category in ('warning', 'info') else 'red') %}
+                            <div class="p-4 rounded bg-{{ color }}-100 text-{{ color }}-800 mb-4">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% endwith %}
+
+                <!-- Privacy warning: the app never checks who reads a channel -->
+                <div class="p-4 rounded border-l-4 border-yellow-500 bg-yellow-100 text-yellow-900">
+                    <p class="font-semibold"><i class="fas fa-triangle-exclamation"></i> {{ _('Each channel is read by the family of one person, never by that person.') }}</p>
+                    <p class="mt-1">{{ _('The bot posts in a channel the purchases and the ideas added for its person. Make sure that person cannot read it, with none of their Discord accounts and through no role. Private threads are not supported. Giftmanager does not check who reads a channel: this is the responsibility of the Discord server administrators.') }}</p>
+                </div>
+
+                {% if not enabled %}
+                <div class="p-4 rounded bg-yellow-100 text-yellow-800">
+                    {{ _('The Discord bot is disabled: nothing is posted and the commands are refused.') }}
+                    <a href="{{ url_for('setup_advanced') }}" class="underline">{{ _('Enable it in the advanced settings.') }}</a>
+                </div>
+                {% endif %}
+
+                <!-- Credentials of the Discord application -->
+                <section class="section space-y-4">
+                    <h3 class="text-lg font-semibold">{{ _('Discord application') }}</h3>
+                    <p class="sec-text">{{ _('Create an application with a bot on the Discord developer portal, then copy its identifiers here.') }}
+                        <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" class="text-blue-500 hover:underline">discord.com/developers</a></p>
+                    <form method="POST" action="{{ url_for('setup_discord_credentials') }}" class="space-y-4">
+                        <div class="flex flex-col space-y-2">
+                            <label for="application_id" class="sec-text">{{ _('Application ID') }}</label>
+                            <input type="text" id="application_id" name="application_id" inputmode="numeric" class="p-3 w-full border rounded-lg inputer" value="{{ settings.application_id }}" required>
+                        </div>
+                        <div class="flex flex-col space-y-2">
+                            <label for="public_key" class="sec-text">{{ _('Public key') }}</label>
+                            <input type="text" id="public_key" name="public_key" class="p-3 w-full border rounded-lg inputer font-mono" value="{{ settings.public_key }}" required>
+                        </div>
+                        <div class="flex flex-col space-y-2">
+                            <label for="bot_token" class="sec-text">{{ _('Bot token') }}</label>
+                            <input type="password" id="bot_token" name="bot_token" autocomplete="off" class="p-3 w-full border rounded-lg inputer"
+                                   placeholder="{% if masked_token %}{{ _('Set (%(end)s): leave empty to keep it', end=masked_token) }}{% endif %}" {% if not masked_token %}required{% endif %}>
+                        </div>
+                        <div class="flex flex-col space-y-2">
+                            <label for="public_url" class="sec-text">{{ _('Public URL of Giftmanager') }}</label>
+                            <input type="url" id="public_url" name="public_url" class="p-3 w-full border rounded-lg inputer" value="{{ public_url }}" required>
+                            <p class="text-sm sec-text">{{ _('Used for the links in the messages and for the interactions URL.') }}</p>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Save') }}</button>
+                        </div>
+                    </form>
+
+                    {% if configured %}
+                    <div class="border-t border-gray-300 pt-4 space-y-3">
+                        <div>
+                            <label for="interactions_url" class="sec-text">{{ _('Interactions endpoint URL (to paste in the developer portal, General information)') }}</label>
+                            <input type="text" id="interactions_url" readonly class="p-3 w-full border rounded-lg inputer font-mono" value="{{ interactions_url }}" onclick="this.select()">
+                        </div>
+                        {% if invite_url %}
+                        <p><a href="{{ invite_url }}" target="_blank" rel="noopener" class="text-blue-500 hover:underline"><i class="fas fa-user-plus"></i> {{ _('Invite the bot to a Discord server') }}</a></p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </section>
+
+                {% if api_error %}
+                <div class="p-4 rounded bg-red-100 text-red-800">{{ _('Discord error: %(error)s', error=api_error) }}</div>
+                {% endif %}
+
+                <!-- Bound channels -->
+                <section class="section space-y-4">
+                    <h3 class="text-lg font-semibold">{{ _('Bound channels') }}</h3>
+                    {% if not bound %}
+                        <p class="sec-text">{{ _('No channel is bound yet: nothing is posted.') }}</p>
+                    {% endif %}
+                    {% for channel_id, channel in bound %}
+                    <div class="border rounded-lg p-4 space-y-3" style="border-color: var(--card-border-color);">
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-semibold break-words">#{{ channel.channel_name }} <span class="sec-text font-normal">· {{ channel.guild_name }}</span></p>
+                                <p class="break-words">{{ _('For %(name)s', name=names.get(channel.recipient, channel.recipient)) }}</p>
+                                <p class="text-sm sec-text">{{ _('Bound on %(date)s by %(admin)s', date=channel.validated_at, admin=names.get(channel.validated_by, channel.validated_by)) }}</p>
+                            </div>
+                            <div class="flex flex-wrap items-start gap-2">
+                                <form method="POST" action="{{ url_for('setup_discord_test', channel_id=channel_id) }}">
+                                    <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600 transition">{{ _('Send a test message') }}</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('setup_discord_unbind', channel_id=channel_id) }}"
+                                      onsubmit="return confirm({{ _('Detach this channel? Nothing will be posted there any more.')|tojson|forceescape }});">
+                                    <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-600 transition">{{ _('Detach') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ url_for('setup_discord_language', channel_id=channel_id) }}" class="flex flex-wrap items-center gap-2">
+                            <label for="language_{{ channel_id }}" class="sec-text">{{ _('Language of the alerts') }}</label>
+                            <select id="language_{{ channel_id }}" name="language" class="p-2 border rounded-lg inputer">
+                                {% for code, label in supported_languages.items() %}
+                                <option value="{{ code }}" {% if code == channel.language %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600 transition">{{ _('Save') }}</button>
+                        </form>
+                        {% if channel.last_error %}
+                        <p class="text-sm text-red-600 break-words">{{ _('Last error (%(date)s): %(error)s', date=channel.last_error.date, error=channel.last_error.message) }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </section>
+
+                {% macro bind_fields(prefix, selected_recipient=None) %}
+                    <div class="flex flex-col space-y-2">
+                        <label for="{{ prefix }}_recipient" class="sec-text">{{ _('Person this channel is about') }}</label>
+                        <select id="{{ prefix }}_recipient" name="recipient" class="p-3 w-full border rounded-lg inputer" required>
+                            <option value="">—</option>
+                            {% for user in recipients %}
+                            <option value="{{ user.username }}" {% if user.username == selected_recipient %}selected{% endif %}>{{ user.full_name or user.username }} ({{ user.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="flex flex-col space-y-2">
+                        <label for="{{ prefix }}_language" class="sec-text">{{ _('Language of the alerts') }}</label>
+                        <select id="{{ prefix }}_language" name="language" class="p-3 w-full border rounded-lg inputer">
+                            {% for code, label in supported_languages.items() %}
+                            <option value="{{ code }}" {% if code == current_locale %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <label class="flex items-start gap-2">
+                        <input type="checkbox" name="confirm" class="mt-1" required>
+                        <span>{{ _('I confirm that this person cannot read this channel. Giftmanager does not check it.') }}</span>
+                    </label>
+                {% endmacro %}
+
+                <!-- Channels whose name matches a person -->
+                {% if suggestions %}
+                <section class="section space-y-4">
+                    <h3 class="text-lg font-semibold">{{ _('Suggested channels') }}</h3>
+                    <p class="sec-text">{{ _('These channels are named after a person (e.g. gifts_john). Nothing is posted in a channel until you validate it.') }}</p>
+                    {% for suggestion in suggestions %}
+                    <form method="POST" action="{{ url_for('setup_discord_bind') }}" class="border rounded-lg p-4 space-y-3" style="border-color: var(--card-border-color);">
+                        <p class="font-semibold break-words">#{{ suggestion.channel.name }} <span class="sec-text font-normal">· {{ suggestion.guild.name }}</span></p>
+                        <input type="hidden" name="channel" value="{{ suggestion.guild.id }}:{{ suggestion.channel.id }}">
+                        {{ bind_fields('suggestion_' ~ suggestion.channel.id, suggestion.recipient) }}
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Validate') }}</button>
+                        </div>
+                    </form>
+                    {% endfor %}
+                </section>
+                {% endif %}
+
+                <!-- Any channel, by hand -->
+                {% if free_channels %}
+                <section class="section">
+                    <h3 class="text-lg font-semibold mb-4">{{ _('Bind a channel') }}</h3>
+                    <form method="POST" action="{{ url_for('setup_discord_bind') }}" class="space-y-4">
+                        <div class="flex flex-col space-y-2">
+                            <label for="manual_channel" class="sec-text">{{ _('Channel') }}</label>
+                            <select id="manual_channel" name="channel" class="p-3 w-full border rounded-lg inputer" required>
+                                <option value="">—</option>
+                                {% for item in free_channels %}
+                                <option value="{{ item.guild.id }}:{{ item.channel.id }}">#{{ item.channel.name }} · {{ item.guild.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {{ bind_fields('manual') }}
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Bind') }}</button>
+                        </div>
+                    </form>
+                </section>
+                {% elif settings.bot_token and not api_error %}
+                <p class="sec-text">{{ _('No other text channel is visible to the bot. Invite it to a server, or give it access to the channel.') }}</p>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Font Awesome for Icons -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            function toggleSidebar() {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+                document.body.classList.toggle('no-scroll');
+            }
+            
+            menuToggle.addEventListener('click', toggleSidebar);
+            overlay.addEventListener('click', toggleSidebar);
+            
+            // Close sidebar when a navigation link is clicked (on mobile)
+            const navLinks = document.querySelectorAll('.sidebar a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 768) {
+                        toggleSidebar();
+                    }
+                });
+            });
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                .then(registration => {
+                    console.log('ServiceWorker registration successful');
+                })
+                .catch(err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

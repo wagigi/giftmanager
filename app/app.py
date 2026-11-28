@@ -8,7 +8,7 @@ import random
 from pathlib import Path
 from dotenv import load_dotenv, set_key, dotenv_values
 from PIL import Image, ImageOps, UnidentifiedImageError
-from flask_babel import Babel, _, lazy_gettext as _l, get_locale as current_babel_locale
+from flask_babel import Babel, _, lazy_gettext as _l, get_locale as current_babel_locale, force_locale
 
 from config import DATA_DIR, dotenv_path, read_env_variable, set_env_variable, SUPPORTED_LANGUAGES
 from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets
@@ -25,6 +25,7 @@ from budget import (ALL_SCOPE, budget_enabled, can_see_budget, parse_amount, to_
                     recipient_split, scope_transfers, user_scopes, close_scope, add_settlement, add_expense,
                     find_idea_expense, record_idea_purchase, remove_idea_purchase, detach_ideas, empty_budgets,
                     member_scopes, entry_scope, can_close_scope, retire_user, person_names)
+import discord_bot
 
 app = Flask(__name__)
 
@@ -40,6 +41,7 @@ app.config['DATA'] = DATA_DIR
 app.config['IDEAS_FILE'] = Path(DATA_DIR, 'ideas.json')
 app.config['USERS_FILE'] = Path(DATA_DIR, 'users.json')
 app.config['BUDGETS_FILE'] = Path(DATA_DIR, 'budgets.json')
+app.config['DISCORD_FILE'] = Path(DATA_DIR, 'discord.json')
 app.config['AVATARS_DIR'] = Path(DATA_DIR, 'avatars')  # Uploaded profile pictures
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # Reject request bodies (uploads) over 10 MB
 babel = Babel(app, locale_selector=get_locale) # Initialize Flask-Babel
@@ -596,8 +598,8 @@ def add2():
 
         # Save the updated ideas back to the file
         save_gift_ideas(gift_ideas_data)
+        discord_bot.enqueue('added', new_idea, added_by)
 
-        
         # Redirect to the user's gift ideas page
         return redirect(url_for('user_gift_ideas', selected_user_id=user))
     imgenabled = read_env_variable('IMGENABLED', 'true').lower() == 'true'
@@ -674,6 +676,7 @@ def add_idea(selected_user_id):
 
         # Save the updated gift ideas back to the file
         save_gift_ideas(gift_ideas_data)
+        discord_bot.enqueue('added', new_idea, added_by)
 
         # Flash success message and redirect
         flash(_('Idea "%(name)s" added for user %(user)s by %(added_by)s!', name=name, user=user, added_by=added_by), 'success')
@@ -875,6 +878,7 @@ def mark_as_bought(idea_id):
                 recipient_user = next(user for user in users if user['username'] == idea['user_id'])
                 record_idea_purchase(budgets, recipient_user, idea, session['username'], price, request.form.get('individual') == 'on')
                 save_budgets(budgets)
+            discord_bot.enqueue('bought', idea, session['username'])
         else:
             # If already bought, display a warning
             buyer = idea["bought_by"]
@@ -923,6 +927,7 @@ def mark_as_not_bought(idea_id):
             budgets = load_budgets()
             if remove_idea_purchase(budgets, idea_id):
                 save_budgets(budgets)
+            discord_bot.enqueue('cancelled', idea, session['username'])
         else:
             flash(_('You did not buy "%(name)s", so you cannot mark it as not bought.', name=idea["gift_name"]), 'danger')
     else:
@@ -1307,6 +1312,8 @@ def manage_users():
             budgets = load_budgets()
             if deleted_user and retire_user(budgets, deleted_user):
                 save_budgets(budgets)
+            if deleted_user:
+                discord_bot.unbind_user(username)
             
             flash(_('User deleted successfully!'), 'success')
 
@@ -1694,6 +1701,7 @@ def setup_advanced():
     
     return render_template('advanced.html', 
                          enable_budget=enable_budget,
+                         enable_discord=discord_bot.discord_enabled(),
                          current_reorder=current_reorder, 
                          images=images, 
                          current_currency_symbol=current_currency_symbol,
@@ -1733,6 +1741,191 @@ def reset_all_budgets():
     save_budgets(empty_budgets())
     flash(_('All budgets, expenses and reimbursements have been reset.'), 'success')
     return redirect(url_for('setup_advanced'))
+
+# --- Discord bot (one channel per recipient, see discord_bot.py) ------------------------------
+
+@app.route('/update_discord_setting', methods=['POST'])
+@admin_required
+def update_discord_setting():
+    enable_discord = request.form.get('enable_discord', 'false').lower() == 'true'
+    set_env_variable("ENABLE_DISCORD", str(enable_discord).lower())
+    flash(_('Discord settings updated!'), 'success')
+    return redirect(url_for('setup_advanced'))
+
+
+def request_root_url():
+    """Root URL of the app as the browser sees it (scheme from the reverse proxy, as for share links)."""
+    scheme = request.headers.get('X-Forwarded-Proto', request.scheme).split(',')[0].strip()
+    return url_for('index', _external=True, _scheme=scheme).rstrip('/')
+
+
+@app.route('/setup_discord')
+@admin_required
+def setup_discord():
+    settings = discord_bot.discord_settings()
+    state = discord_bot.load_discord()
+    users = load_users()
+    recipients = sorted(discord_bot.eligible_recipients(users), key=lambda u: (u.get('full_name') or u['username']).lower())
+    names = {user['username']: user.get('full_name') or user['username'] for user in users}
+
+    # Servers and text channels the bot can see (nothing is listed before the token is set)
+    guilds, api_error = [], None
+    if settings['bot_token']:
+        try:
+            guilds = discord_bot.list_all_channels()
+        except discord_bot.DiscordError as e:
+            api_error = str(e)
+    free_channels, suggestions = [], []
+    for guild in guilds:
+        for channel in guild['channels']:
+            if channel['id'] in state['channels']:
+                continue
+            free_channels.append({'guild': guild, 'channel': channel})
+            suggested = discord_bot.suggest_recipient(channel['name'], users)
+            if suggested:
+                suggestions.append({'guild': guild, 'channel': channel, 'recipient': suggested})
+
+    public_url = settings['public_url'] or request_root_url()
+    return render_template(
+        'setup_discord.html',
+        enabled=discord_bot.discord_enabled(),
+        settings=settings,
+        configured=discord_bot.is_configured(settings),
+        masked_token=discord_bot.masked_token(settings['bot_token']),
+        public_url=public_url,
+        interactions_url=public_url + url_for('discord_interactions'),
+        invite_url=discord_bot.invite_url(settings['application_id']) if settings['application_id'] else None,
+        bound=sorted(state['channels'].items(), key=lambda item: (item[1].get('guild_name', ''), item[1].get('channel_name', ''))),
+        suggestions=suggestions,
+        free_channels=free_channels,
+        recipients=recipients,
+        names=names,
+        api_error=api_error,
+    )
+
+
+@app.route('/setup_discord/credentials', methods=['POST'])
+@admin_required
+def setup_discord_credentials():
+    application_id = request.form.get('application_id', '').strip()
+    public_key = request.form.get('public_key', '').strip()
+    bot_token = request.form.get('bot_token', '').strip()
+    public_url = request.form.get('public_url', '').strip().rstrip('/')
+
+    errors = []
+    if not discord_bot.is_snowflake(application_id):
+        errors.append(_('The application ID must be a number.'))
+    if not discord_bot.valid_public_key(public_key):
+        errors.append(_('The public key must be 64 hexadecimal characters.'))
+    if not discord_bot.valid_public_url(public_url):
+        errors.append(_('The public URL must start with https:// (or http://).'))
+    if not bot_token and not discord_bot.discord_settings()['bot_token']:
+        errors.append(_('The bot token is required.'))
+    if errors:
+        for error in errors:
+            flash(error, 'danger')
+        return redirect(url_for('setup_discord'))
+
+    set_env_variable('DISCORD_APPLICATION_ID', application_id)
+    set_env_variable('DISCORD_PUBLIC_KEY', public_key.lower())
+    set_env_variable('APP_PUBLIC_URL', public_url)
+    if bot_token:  # an empty field keeps the current token (it is never shown back)
+        set_env_variable('DISCORD_BOT_TOKEN', bot_token)
+    flash(_('Discord settings saved.'), 'success')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/setup_discord/bind', methods=['POST'])
+@admin_required
+def setup_discord_bind():
+    users = load_users()
+    recipient = request.form.get('recipient', '')
+    guild_id, _sep, channel_id = request.form.get('channel', '').partition(':')
+    language = request.form.get('language', '')
+
+    if not discord_bot.is_eligible(recipient, users):
+        flash(_('Choose a person for this channel.'), 'danger')
+        return redirect(url_for('setup_discord'))
+    if request.form.get('confirm') != 'on':
+        flash(_('Confirm that %(name)s cannot read this channel.', name=get_full_name(recipient)), 'danger')
+        return redirect(url_for('setup_discord'))
+    if not (discord_bot.is_snowflake(guild_id) and discord_bot.is_snowflake(channel_id)):
+        flash(_('Channel not found.'), 'danger')
+        return redirect(url_for('setup_discord'))
+
+    # Only a text channel the bot really sees on that server can be bound
+    try:
+        guild = next((g for g in discord_bot.list_guilds() if g['id'] == guild_id), None)
+        channel = guild and next((c for c in discord_bot.list_text_channels(guild_id) if c['id'] == channel_id), None)
+    except discord_bot.DiscordError as e:
+        flash(_('Discord error: %(error)s', error=str(e)), 'danger')
+        return redirect(url_for('setup_discord'))
+    if not channel:
+        flash(_('Channel not found.'), 'danger')
+        return redirect(url_for('setup_discord'))
+
+    if not discord_bot.bind_channel(guild, channel, recipient, language, session['username']):
+        flash(_('This channel is already bound: detach it first.'), 'danger')
+        return redirect(url_for('setup_discord'))
+
+    error = discord_bot.post_warning(channel_id, recipient, users)
+    if error:
+        flash(_('Channel #%(channel)s bound to %(name)s, but the warning could not be posted and pinned: %(error)s',
+                channel=channel['name'], name=get_full_name(recipient), error=error), 'warning')
+    else:
+        flash(_('Channel #%(channel)s bound to %(name)s.', channel=channel['name'], name=get_full_name(recipient)), 'success')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/setup_discord/unbind/<channel_id>', methods=['POST'])
+@admin_required
+def setup_discord_unbind(channel_id):
+    if discord_bot.unbind_channel(channel_id):
+        flash(_('Channel detached.'), 'success')
+    else:
+        flash(_('Channel not found.'), 'danger')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/setup_discord/language/<channel_id>', methods=['POST'])
+@admin_required
+def setup_discord_language(channel_id):
+    if discord_bot.set_channel_language(channel_id, request.form.get('language', '')):
+        flash(_('Channel language updated.'), 'success')
+    else:
+        flash(_('Channel not found.'), 'danger')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/setup_discord/test/<channel_id>', methods=['POST'])
+@admin_required
+def setup_discord_test(channel_id):
+    error = discord_bot.send_test(channel_id, load_users())
+    if error:
+        flash(_('The test message could not be sent: %(error)s', error=error), 'danger')
+    else:
+        flash(_('Test message sent.'), 'success')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/discord/interactions', methods=['POST'])
+def discord_interactions():
+    """Called by Discord, not by browsers: every request must carry a valid signature."""
+    settings = discord_bot.discord_settings()
+    if not discord_bot.verify_signature(settings['public_key'], request.headers.get('X-Signature-Ed25519'),
+                                        request.headers.get('X-Signature-Timestamp'), request.get_data(cache=True)):
+        return jsonify({'error': 'invalid request signature'}), 401
+    interaction = request.get_json(silent=True) or {}
+    if interaction.get('type') == 1:  # PING, sent by Discord when the endpoint URL is saved
+        return jsonify({'type': 1})
+
+    with force_locale(discord_bot.channel_language((interaction.get('locale') or '')[:2])):
+        if not discord_bot.discord_enabled():
+            content = _('The Discord bot is disabled on this instance.')
+        else:
+            content = _('This command is not available yet.')
+    return jsonify({'type': 4, 'data': {'content': content, 'flags': 64, 'allowed_mentions': {'parse': []}}})
+
 
 @app.route('/rundl')
 def run_script():
@@ -2244,7 +2437,8 @@ def mark_shared_bought(token, idea_id):
         
         save_gift_ideas(gift_ideas_data)
         save_users(users)
-        
+        discord_bot.enqueue('bought', idea, idea['bought_by'])
+
         return jsonify({
             'success': True, 
             'message': 'Item marked as purchased',
@@ -2282,6 +2476,7 @@ def mark_shared_not_bought(token, idea_id):
     # Check if this visitor made the purchase
     # bought_by is null (not missing) on ideas that are not bought
     if (idea.get('bought_by') or '').startswith('visitor:') and idea.get('visitor_id') == visitor_id:
+        buyer = idea['bought_by']
         idea['bought_by'] = None
         idea.pop('date_bought', None)
         idea.pop('date_bought_unknown', None)
@@ -2296,7 +2491,8 @@ def mark_shared_not_bought(token, idea_id):
         
         save_gift_ideas(gift_ideas_data)
         save_users(users)
-        
+        discord_bot.enqueue('cancelled', idea, buyer)
+
         return jsonify({'success': True, 'message': 'Purchase cancelled'})
     else:
         return jsonify({'error': _('You can only cancel your own purchases')}), 403
@@ -2546,6 +2742,11 @@ def budget_close():
     save_budgets(budgets)
     flash(_('Budgets, expenses and reimbursements of this family have been reset.'), 'success')
     return redirect(url_for('budget_overview', scope=scope))
+
+
+# Background thread posting the queued Discord alerts (one per process: gunicorn runs a single worker)
+if discord_bot.should_start_worker():
+    discord_bot.start_worker(app)
 
 
 if __name__ == "__main__":

@@ -267,6 +267,9 @@
                     <a href="{{ url_for('setup_advanced') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
                         <i class="fas fa-user-cog"></i> {{ _('Advanced') }}
                     </a>
+                    <a href="{{ url_for('setup_discord') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition">
+                        <i class="fab fa-discord"></i> {{ _('Discord') }}
+                    </a>
                 </div>
             </nav>
         </div>
@@ -358,6 +361,28 @@
                         <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition">
                             {{ _('Reset all budgets') }}
                         </button>
+                    </form>
+
+                    <div class="my-6 border-t border-gray-300"></div>
+
+                    <!-- Discord bot Section -->
+                    <form method="post" action="{{ url_for('update_discord_setting') }}">
+                        <div class="mb-4">
+                            <p class="mb-2">{{ _('Post the new ideas and purchases of each person in a Discord channel read by their family, and answer commands there.') }}</p>
+                            <label for="enable_discord" class="block sec-text font-medium">{{ _('Discord bot') }}</label>
+                            <select id="enable_discord" name="enable_discord" class="p-3 w-full border rounded-lg inputer">
+                                <option value="true" {% if enable_discord %}selected{% endif %}>{{ _('True') }}</option>
+                                <option value="false" {% if not enable_discord %}selected{% endif %}>{{ _('False') }}</option>
+                            </select>
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                            {{ _('Save') }}
+                        </button>
+                        <a href="{{ url_for('setup_discord') }}" class="ml-4 text-blue-500 hover:underline">
+                            <i class="fab fa-discord"></i> {{ _('Discord settings') }}
+                        </a>
                     </form>
 
                     <div class="my-6 border-t border-gray-300"></div>

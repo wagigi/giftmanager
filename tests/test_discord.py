@@ -1,0 +1,504 @@
+"""Discord bot: admin setup, channel bindings, delayed alerts and the signed interactions endpoint.
+
+The Discord API is faked (FakeDiscord replaces `requests` in discord_bot): no network access."""
+import json
+import re
+import time
+from datetime import datetime, timedelta
+
+import pytest
+import requests
+from nacl.signing import SigningKey
+
+from smoke_helpers import SHARE_TOKEN, flashes, is_redirect_to, login
+
+API = "https://discord.com/api/v10"
+GUILD = {"id": "100", "name": "Famille Smith"}
+ALICE_CHANNEL = "201"   # cadeaux_alice
+BOB_CHANNEL = "202"     # gifts-for-bob
+OTHER_CHANNEL = "203"   # general
+SECOND_ALICE_CHANNEL = "301"
+
+
+class FakeResponse:
+    def __init__(self, status_code, data=None):
+        self.status_code = status_code
+        self._data = data
+        self.content = b"" if data is None else json.dumps(data).encode()
+        self.text = self.content.decode()
+
+    def json(self):
+        if self._data is None:
+            raise ValueError("no body")
+        return self._data
+
+
+class FakeDiscord:
+    """Just enough of the Discord REST API. `fail` maps a path to an HTTP error status."""
+    RequestException = requests.RequestException
+
+    def __init__(self):
+        self.calls = []
+        self.fail = {}
+        self.guilds = [GUILD, {"id": "300", "name": "Famille maternelle"}]
+        self.channels = {
+            "100": [
+                {"id": ALICE_CHANNEL, "name": "cadeaux_alice", "type": 0, "position": 1},
+                {"id": BOB_CHANNEL, "name": "gifts-for-bob", "type": 0, "position": 2},
+                {"id": OTHER_CHANNEL, "name": "general", "type": 0, "position": 0},
+                {"id": "204", "name": "Vocal", "type": 2, "position": 3},
+            ],
+            "300": [{"id": SECOND_ALICE_CHANNEL, "name": "kado-alice", "type": 0, "position": 0}],
+        }
+
+    def request(self, method, url, json=None, headers=None, timeout=None):
+        assert url.startswith(API)
+        assert headers["Authorization"] == "Bot test-token"
+        path = url[len(API):]
+        self.calls.append((method, path, json))
+        if path in self.fail:
+            return FakeResponse(self.fail[path], {"message": "Missing Access"})
+        if path == "/users/@me/guilds":
+            return FakeResponse(200, self.guilds)
+        match = re.fullmatch(r"/guilds/(\d+)/channels", path)
+        if match:
+            return FakeResponse(200, self.channels.get(match.group(1), []))
+        if method == "POST" and path.endswith("/messages"):
+            return FakeResponse(200, {"id": str(9000 + len(self.calls))})
+        if method == "PUT" and "/messages/pins/" in path:
+            return FakeResponse(204)
+        return FakeResponse(404, {"message": "Unknown"})
+
+    def posts(self, channel_id=None):
+        return [body for method, path, body in self.calls
+                if method == "POST" and path.endswith("/messages")
+                and (channel_id is None or path == f"/channels/{channel_id}/messages")]
+
+
+@pytest.fixture
+def signing_key():
+    return SigningKey.generate()
+
+
+@pytest.fixture
+def fake_discord(env, discord_module, monkeypatch, signing_key):
+    """Bot enabled and configured, Discord API faked."""
+    fake = FakeDiscord()
+    monkeypatch.setattr(discord_module, "requests", fake)
+    env.set_env("ENABLE_DISCORD", "true")
+    env.set_env("DISCORD_APPLICATION_ID", "123456789")
+    env.set_env("DISCORD_PUBLIC_KEY", signing_key.verify_key.encode().hex())
+    env.set_env("DISCORD_BOT_TOKEN", "test-token")
+    env.set_env("APP_PUBLIC_URL", "https://gifts.example.com")
+    return fake
+
+
+def bind(env, channel_id, recipient, language="en", guild=GUILD, name=None):
+    """Bind a channel directly in discord.json."""
+    state = env.discord()
+    state["channels"][channel_id] = {
+        "guild_id": guild["id"], "guild_name": guild["name"], "channel_name": name or f"cadeaux_{recipient}",
+        "recipient": recipient, "language": language, "validated_at": "2026-12-01 20:00:00", "validated_by": "admin",
+    }
+    env.write_discord(state)
+
+
+def run_queue(env, discord_module, now):
+    with env.module.app.app_context():
+        return discord_module.process_queue(now=now)
+
+
+def later(minutes):
+    return datetime.now() + timedelta(minutes=minutes)
+
+
+def signed_post(client, key, payload, timestamp=None, signature=None):
+    body = json.dumps(payload).encode()
+    timestamp = str(int(time.time()) if timestamp is None else timestamp)
+    signature = signature or key.sign(timestamp.encode() + body).signature.hex()
+    return client.post("/discord/interactions", data=body, content_type="application/json",
+                       headers={"X-Signature-Ed25519": signature, "X-Signature-Timestamp": timestamp})
+
+
+# --- Admin setup ----------------------------------------------------------------------------
+
+def test_setup_discord_is_admin_only(client, env):
+    assert is_redirect_to(client.get("/setup_discord"), "/login")
+    login(client, "alice")
+    response = client.get("/setup_discord")
+    assert response.status_code in (302, 403)
+
+
+def test_setup_discord_lists_suggestions_without_posting(client, env, fake_discord):
+    client.get("/set_language/en")
+    login(client, "admin")
+    page = client.get("/setup_discord").get_data(as_text=True)
+    assert "Suggested channels" in page
+    assert 'value="100:201"' in page and 'value="100:202"' in page  # cadeaux_alice, gifts-for-bob
+    assert "#general" in page and "Vocal" not in page                 # bindable by hand; voice channels never
+    assert "test-token" not in page                                    # the token is never shown back
+    assert "https://gifts.example.com/discord/interactions" in page
+    assert fake_discord.posts() == []
+    assert env.discord()["channels"] == {}
+
+
+def test_setup_discord_renders_without_credentials(client, env, discord_module, monkeypatch):
+    monkeypatch.setattr(discord_module, "requests", FakeDiscord())
+    login(client, "admin")
+    response = client.get("/setup_discord")
+    assert response.status_code == 200
+    assert discord_module.requests.calls == []  # no token: no call to Discord
+
+
+def test_setup_discord_shows_api_errors(client, env, fake_discord):
+    fake_discord.fail["/users/@me/guilds"] = 401
+    client.get("/set_language/en")
+    login(client, "admin")
+    page = client.get("/setup_discord").get_data(as_text=True)
+    assert "Discord error: 401 Missing Access" in page
+
+
+def test_suggest_recipient(discord_module):
+    users = [
+        {"username": "john", "full_name": "John Doe"},
+        {"username": "elodie", "full_name": "Élodie Martin"},
+        {"username": "jdupont", "full_name": "Jean Dupont"},
+        {"username": "jmartin", "full_name": "Jean Martin"},
+        {"username": "shared_smith", "full_name": "Smith Shared List", "shared_list": True},
+        {"username": "guest_smith", "full_name": "Smith Guest", "guest": True},
+        {"username": "deleted:old:2026-01-01", "full_name": "Old"},
+    ]
+    suggest = discord_module.suggest_recipient
+    assert suggest("cadeaux_john", users) == "john"
+    assert suggest("cadeau-john", users) == "john"
+    assert suggest("Gifts-for-John", users) == "john"
+    assert suggest("cadeaux-pour-john", users) == "john"
+    assert suggest("julklappar_john", users) == "john"
+    assert suggest("kado_john-doe", users) == "john"            # full name
+    assert suggest("cadeaux_élodie", users) == "elodie"         # accents ignored
+    assert suggest("cadeaux_elodie-martin", users) == "elodie"
+    assert suggest("cadeaux_jean", users) is None               # two Jeans: bound by hand
+    assert suggest("cadeaux_jean-dupont", users) == "jdupont"
+    assert suggest("cadeaux_shared_smith", users) is None       # shared lists have no channel
+    assert suggest("cadeaux_guest_smith", users) is None
+    assert suggest("cadeaux_old", users) is None
+    assert suggest("general", users) is None
+    assert suggest("cadeaux", users) is None
+    assert suggest("john_cadeaux", users) is None
+
+
+def test_credentials_are_validated(client, env, discord_module):
+    login(client, "admin")
+    response = client.post("/setup_discord/credentials", data={
+        "application_id": "abc", "public_key": "xyz", "bot_token": "", "public_url": "gifts.example.com"})
+    assert is_redirect_to(response, "/setup_discord")
+    assert len([f for f in flashes(client) if f[0] == "danger"]) == 4
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["application_id"] == ""
+
+
+def test_credentials_saved_and_empty_token_kept(client, env, discord_module):
+    login(client, "admin")
+    data = {"application_id": "123", "public_key": "AB" * 32, "bot_token": "secret-1",
+            "public_url": "https://gifts.example.com/"}
+    client.post("/setup_discord/credentials", data=data)
+    client.post("/setup_discord/credentials", data=dict(data, bot_token=""))
+    with env.module.app.app_context():
+        settings = discord_module.discord_settings()
+    assert settings == {"application_id": "123", "public_key": "ab" * 32, "bot_token": "secret-1",
+                        "public_url": "https://gifts.example.com"}
+
+
+def test_enable_discord_setting(client, env, discord_module):
+    login(client, "admin")
+    assert is_redirect_to(client.post("/update_discord_setting", data={"enable_discord": "true"}), "/setup_advanced")
+    with env.module.app.app_context():
+        assert discord_module.discord_enabled()
+    client.post("/update_discord_setting", data={"enable_discord": "false"})
+    with env.module.app.app_context():
+        assert not discord_module.discord_enabled()
+
+
+def test_bind_requires_confirmation(client, env, fake_discord):
+    login(client, "admin")
+    response = client.post("/setup_discord/bind", data={"channel": "100:201", "recipient": "alice", "language": "fr"})
+    assert is_redirect_to(response, "/setup_discord")
+    assert env.discord()["channels"] == {}
+    assert fake_discord.posts() == []
+
+
+@pytest.mark.parametrize("recipient", ["guest_smith", "shared_smith", "nobody", ""])
+def test_bind_refuses_non_regular_accounts(client, env, fake_discord, recipient):
+    login(client, "admin")
+    client.post("/setup_discord/bind", data={"channel": "100:201", "recipient": recipient, "confirm": "on"})
+    assert env.discord()["channels"] == {}
+
+
+@pytest.mark.parametrize("channel", ["100:999", "999:201", "100:204", "100", "a:b"])
+def test_bind_refuses_channels_the_bot_does_not_see(client, env, fake_discord, channel):
+    login(client, "admin")
+    client.post("/setup_discord/bind", data={"channel": channel, "recipient": "alice", "confirm": "on"})
+    assert env.discord()["channels"] == {}
+    assert fake_discord.posts() == []
+
+
+def test_bind_posts_and_pins_the_warning(client, env, fake_discord):
+    login(client, "admin")
+    response = client.post("/setup_discord/bind",
+                           data={"channel": "100:201", "recipient": "alice", "language": "en", "confirm": "on"})
+    assert is_redirect_to(response, "/setup_discord")
+    channel = env.discord()["channels"][ALICE_CHANNEL]
+    assert channel["recipient"] == "alice" and channel["language"] == "en"
+    assert channel["guild_name"] == "Famille Smith" and channel["channel_name"] == "cadeaux_alice"
+    assert channel["validated_by"] == "admin"
+    [warning] = fake_discord.posts(ALICE_CHANNEL)
+    assert "Alice Smith" in warning["content"] and "cannot read it" in warning["content"]
+    assert warning["allowed_mentions"] == {"parse": []}
+    assert ("PUT", f"/channels/{ALICE_CHANNEL}/messages/pins/{channel['pinned_message_id']}", None) in fake_discord.calls
+
+    # Bound once: the same channel cannot be bound to someone else
+    client.post("/setup_discord/bind", data={"channel": "100:201", "recipient": "bob", "confirm": "on"})
+    assert env.discord()["channels"][ALICE_CHANNEL]["recipient"] == "alice"
+
+
+def test_bind_keeps_the_channel_when_pinning_fails(client, env, fake_discord):
+    fake_discord.fail[f"/channels/{ALICE_CHANNEL}/messages"] = 403
+    login(client, "admin")
+    client.post("/setup_discord/bind", data={"channel": "100:201", "recipient": "alice", "confirm": "on"})
+    channel = env.discord()["channels"][ALICE_CHANNEL]
+    assert channel["last_error"]["message"] == "403 Missing Access"
+    assert any(category == "warning" for category, _ in flashes(client))
+
+
+def test_unbind_language_and_test_message(client, env, fake_discord):
+    bind(env, ALICE_CHANNEL, "alice", language="fr")
+    login(client, "admin")
+    client.post(f"/setup_discord/language/{ALICE_CHANNEL}", data={"language": "sv"})
+    assert env.discord()["channels"][ALICE_CHANNEL]["language"] == "sv"
+    client.post(f"/setup_discord/language/{ALICE_CHANNEL}", data={"language": "xx"})
+    assert env.discord()["channels"][ALICE_CHANNEL]["language"] == "fr"  # unsupported: default language
+
+    client.post(f"/setup_discord/test/{ALICE_CHANNEL}")
+    assert len(fake_discord.posts(ALICE_CHANNEL)) == 1
+
+    client.post(f"/setup_discord/unbind/{ALICE_CHANNEL}")
+    assert env.discord()["channels"] == {}
+
+
+def test_deleting_a_user_unbinds_their_channels(client, env, fake_discord):
+    bind(env, ALICE_CHANNEL, "alice")
+    bind(env, BOB_CHANNEL, "bob")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    login(client, "admin")
+    client.post("/users", data={"username": "alice", "delete_user": "1"})
+    state = env.discord()
+    assert list(state["channels"]) == [BOB_CHANNEL]
+    assert state["queue"] == []
+
+
+# --- Alerts ---------------------------------------------------------------------------------
+
+def test_alerts_are_queued_by_the_routes(client, env, fake_discord):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Drone"})
+    client.post("/add2/", data={"user": "alice", "name": "Book"})
+    client.post("/mark_as_bought/1")
+    client.post("/add_idea/bob", data={"user": "bob", "name": "Own idea"})  # bob has no channel
+    queue = env.discord()["queue"]
+    assert [(item["event"], item["recipient"], item["actor"]) for item in queue] == [
+        ("added", "alice", "bob"), ("added", "alice", "bob"), ("bought", "alice", "bob")]
+    assert fake_discord.calls == []  # queueing never calls Discord
+
+
+def test_nothing_is_queued_when_disabled(client, env, fake_discord):
+    bind(env, ALICE_CHANNEL, "alice")
+    env.set_env("ENABLE_DISCORD", "false")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert env.discord()["queue"] == []
+
+
+def test_purchase_cancelled_within_the_delay_posts_nothing(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    client.post("/mark_as_not_bought/1")
+    assert env.discord()["queue"] == []
+    assert run_queue(env, discord_module, later(10)) == 0
+    assert fake_discord.posts() == []
+
+
+def test_cancellation_undone_within_the_delay_posts_nothing(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_not_bought/2")  # bought by bob before the channel existed
+    client.post("/mark_as_bought/2")
+    assert env.discord()["queue"] == []
+
+
+def test_alerts_wait_for_the_delay_and_go_to_the_recipient_channels_only(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    bind(env, SECOND_ALICE_CHANNEL, "alice", guild={"id": "300", "name": "Famille maternelle"})
+    bind(env, BOB_CHANNEL, "bob")
+    login(client, "bob")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Drone", "value": "25",
+                                         "link": "shop.example.com/drone", "imagePath": "https://img.example.com/d.png"})
+
+    assert run_queue(env, discord_module, later(4)) == 0
+    assert run_queue(env, discord_module, later(6)) == 2
+    assert fake_discord.posts(BOB_CHANNEL) == []
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    assert len(fake_discord.posts(SECOND_ALICE_CHANNEL)) == 1
+    assert message["content"] == "**Bob Smith** added an idea for **Alice Smith**"
+    [embed] = message["embeds"]
+    assert embed["title"] == "Drone"
+    assert embed["url"] == "https://shop.example.com/drone"
+    assert embed["thumbnail"] == {"url": "https://img.example.com/d.png"}
+    assert embed["fields"] == [{"name": "Price", "value": "$25", "inline": True}]
+    assert embed["description"] == "[See the list](https://gifts.example.com/user_gift_ideas/alice)"
+    assert message["allowed_mentions"] == {"parse": []}
+    assert env.discord()["queue"] == []
+    assert run_queue(env, discord_module, later(7)) == 0  # sent once
+
+
+def test_alert_for_an_idea_added_by_the_recipient(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "alice")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Scarf"})
+    run_queue(env, discord_module, later(6))
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    assert message["content"] == "**Alice Smith** added a gift to their list"
+    assert "fields" not in message["embeds"][0] and "url" not in message["embeds"][0]
+
+
+def test_alerts_are_posted_in_the_channel_language(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice", language="fr")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    run_queue(env, discord_module, later(6))
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    assert message["content"] == "**Bob Smith** a acheté *Alice own idea* pour **Alice Smith**"
+
+
+def test_bought_alert_shows_the_price_paid_read_when_sent(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1", data={"price": "20"})
+    client.post("/update_purchase/1", data={"price": "31.5"})  # corrected within the delay
+    run_queue(env, discord_module, later(6))
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    assert message["content"] == "**Bob Smith** bought *Alice own idea* for **Alice Smith** ($31.50)"
+
+
+def test_purchase_through_the_share_link(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    response = client.post(f"/shared/{SHARE_TOKEN}/mark_bought/1", json={"visitor_name": "Uncle Joe"})
+    assert response.status_code == 200
+    run_queue(env, discord_module, later(6))
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    assert message["content"] == "**Uncle Joe (via the share link)** bought *Alice own idea* for **Alice Smith**"
+
+    visitor_id = response.get_json()["visitor_id"]
+    client.post(f"/shared/{SHARE_TOKEN}/mark_not_bought/1", json={"visitor_id": visitor_id})
+    run_queue(env, discord_module, later(12))
+    assert fake_discord.posts(ALICE_CHANNEL)[-1]["content"] == (
+        "**Uncle Joe (via the share link)** cancelled the purchase of *Alice own idea* for **Alice Smith**")
+
+
+def test_ideas_deleted_or_changed_before_the_delay_are_not_announced(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Drone"})
+    client.post("/mark_as_bought/1")
+    new_id = max(idea["gift_idea_id"] for idea in env.ideas())
+    env.write_ideas([idea for idea in env.ideas() if idea["gift_idea_id"] != new_id])  # deleted
+    env.update_idea(1, bought_by="carol")                                               # bought by someone else
+    assert run_queue(env, discord_module, later(6)) == 0
+    assert fake_discord.posts() == []
+
+
+def test_late_alerts_are_dropped(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, datetime.now() + timedelta(hours=25)) == 0
+    assert env.discord()["queue"] == []
+
+
+def test_send_errors_are_recorded_and_other_channels_still_served(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    bind(env, SECOND_ALICE_CHANNEL, "alice", guild={"id": "300", "name": "Famille maternelle"})
+    fake_discord.fail[f"/channels/{ALICE_CHANNEL}/messages"] = 403
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, later(6)) == 1
+    channels = env.discord()["channels"]
+    assert channels[ALICE_CHANNEL]["last_error"]["message"] == "403 Missing Access"
+    assert "last_error" not in channels[SECOND_ALICE_CHANNEL]
+    assert len(fake_discord.posts(SECOND_ALICE_CHANNEL)) == 1
+
+
+def test_routes_work_when_queueing_fails(client, env, fake_discord, discord_module, monkeypatch):
+    bind(env, ALICE_CHANNEL, "alice")
+
+    def broken():
+        raise OSError("disk full")
+    monkeypatch.setattr(discord_module, "load_discord", broken)
+    login(client, "bob")
+    response = client.post("/mark_as_bought/1")
+    assert is_redirect_to(response, "/user_gift_ideas/alice")
+    assert env.idea(1)["bought_by"] == "bob"
+
+
+def test_no_call_to_discord_when_disabled(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    env.set_env("ENABLE_DISCORD", "false")
+    assert run_queue(env, discord_module, later(6)) == 0
+    assert fake_discord.calls == []
+
+
+def test_user_text_cannot_inject_markdown_or_invalid_urls(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "**Big** [x](https://evil.example)",
+                                         "link": "not a url", "imagePath": "javascript:alert(1)"})
+    run_queue(env, discord_module, later(6))
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    [embed] = message["embeds"]
+    assert "url" not in embed and "thumbnail" not in embed
+    with env.module.app.app_context():
+        assert discord_module.md("**Big** [x](y)") == r"\*\*Big\*\* \[x\](y)"
+
+
+# --- Interactions endpoint ------------------------------------------------------------------
+
+def test_interactions_refuse_missing_or_bad_signatures(client, env, fake_discord, signing_key):
+    body = json.dumps({"type": 1})
+    assert client.post("/discord/interactions", data=body, content_type="application/json").status_code == 401
+    assert signed_post(client, SigningKey.generate(), {"type": 1}).status_code == 401  # another key
+    assert signed_post(client, signing_key, {"type": 1}, signature="00" * 64).status_code == 401
+    old = int(time.time()) - 600
+    assert signed_post(client, signing_key, {"type": 1}, timestamp=old).status_code == 401
+
+
+def test_interactions_ping(client, env, fake_discord, signing_key):
+    response = signed_post(client, signing_key, {"type": 1})
+    assert response.status_code == 200
+    assert response.get_json() == {"type": 1}
+
+
+def test_interactions_ping_answered_when_disabled(client, env, fake_discord, signing_key):
+    env.set_env("ENABLE_DISCORD", "false")
+    assert signed_post(client, signing_key, {"type": 1}).get_json() == {"type": 1}
+    response = signed_post(client, signing_key, {"type": 2, "locale": "en-US", "channel_id": ALICE_CHANNEL})
+    data = response.get_json()["data"]
+    assert data["flags"] == 64 and data["content"] == "The Discord bot is disabled on this instance."
+
+
+def test_interactions_without_public_key_refuse_everything(client, env, discord_module, signing_key):
+    response = signed_post(client, signing_key, {"type": 1})
+    assert response.status_code == 401
