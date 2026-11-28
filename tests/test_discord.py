@@ -502,3 +502,42 @@ def test_interactions_ping_answered_when_disabled(client, env, fake_discord, sig
 def test_interactions_without_public_key_refuse_everything(client, env, discord_module, signing_key):
     response = signed_post(client, signing_key, {"type": 1})
     assert response.status_code == 401
+
+
+def test_long_names_are_cut_before_escaping(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    env.update_user("bob", full_name="*" * 3000)
+    login(client, "bob")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "_" * 5000})
+    run_queue(env, discord_module, later(6))
+    [message] = fake_discord.posts(ALICE_CHANNEL)
+    assert len(message["content"]) <= 2000
+    assert message["content"].startswith("**" + "\\*" * 99 + "…**")  # escapes and bold span kept whole
+
+
+def test_channel_detached_before_sending_gets_nothing(client, env, fake_discord, discord_module, monkeypatch):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+
+    # The admin detaches the channel while the worker is about to send
+    load_ideas = discord_module.load_gift_ideas
+
+    def detach_then_load():
+        discord_module.unbind_channel(ALICE_CHANNEL)
+        return load_ideas()
+    monkeypatch.setattr(discord_module, "load_gift_ideas", detach_then_load)
+    assert run_queue(env, discord_module, later(6)) == 0
+    assert fake_discord.posts() == []
+
+
+def test_worker_starts_once_from_a_request_and_never_in_tests(client, env, discord_module, monkeypatch):
+    started = []
+    monkeypatch.setattr(discord_module, "start_worker", lambda app: started.append(app) or object())
+    client.get("/login")
+    assert started == []  # GIFTMANAGER_DISABLE_WORKER (set by conftest)
+
+    monkeypatch.delenv("GIFTMANAGER_DISABLE_WORKER")
+    client.get("/login")
+    client.get("/login")
+    assert started == [env.module.app]

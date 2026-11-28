@@ -47,6 +47,11 @@ app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # Reject request bodies (up
 babel = Babel(app, locale_selector=get_locale) # Initialize Flask-Babel
 migrate_ideas_file(app.config['IDEAS_FILE'])  # Fill in the dates older versions did not record
 
+@app.before_request
+def start_discord_worker():
+    # Background thread posting the queued Discord alerts (one per process: gunicorn runs a single worker)
+    discord_bot.ensure_worker(app)
+
 @app.context_processor
 def inject_languages():
     return {'supported_languages': SUPPORTED_LANGUAGES, 'current_locale': str(current_babel_locale())}
@@ -2744,9 +2749,6 @@ def budget_close():
     return redirect(url_for('budget_overview', scope=scope))
 
 
-# Background thread posting the queued Discord alerts (one per process: gunicorn runs a single worker)
-if discord_bot.should_start_worker():
-    discord_bot.start_worker(app)
 
 
 if __name__ == "__main__":

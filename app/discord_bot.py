@@ -38,6 +38,8 @@ API_TIMEOUT = 5                          # seconds, per Discord call
 MAX_RETRY_AFTER = 5                      # seconds waited at most on a 429 before the single retry
 SIGNATURE_MAX_AGE = 300                  # seconds: older signed interactions are refused (replays)
 DEFAULT_LANGUAGE = 'fr'
+NAME_LIMIT = 100                         # characters of a person's name in a message
+GIFT_NAME_LIMIT = 300                    # characters of a gift name in a message (Discord: 2000 per message)
 VISITOR_PREFIX = 'visitor:'
 DELETED_PREFIX = 'deleted:'
 
@@ -387,9 +389,10 @@ def _price_paid(idea, budgets):
 
 def build_alert(item, idea, users, budgets):
     """Message for one queued event, in the current (forced) locale."""
-    recipient = md(display_name(item['recipient'], users))
-    actor = md(display_name(item.get('actor'), users))
-    gift = md(idea.get('gift_name'))
+    # Raw text cut before escaping, so the 2000-character limit never splits markdown
+    recipient = md(_truncate(display_name(item['recipient'], users), NAME_LIMIT))
+    actor = md(_truncate(display_name(item.get('actor'), users), NAME_LIMIT))
+    gift = md(_truncate(idea.get('gift_name'), GIFT_NAME_LIMIT))
 
     if item['event'] == 'added':
         if item.get('actor') == item['recipient']:
@@ -421,7 +424,7 @@ def build_alert(item, idea, users, budgets):
     url = list_url(item['recipient'])
     if url:
         embed['description'] = f"[{_('See the list')}]({url})"
-    return {'content': _truncate(headline, 2000), 'embeds': [embed]}
+    return {'content': headline, 'embeds': [embed]}
 
 
 def warning_text(recipient_name):
@@ -429,7 +432,7 @@ def warning_text(recipient_name):
              'Make sure %(name)s cannot read it, with none of their Discord accounts and through no role. '
              'Private threads of this channel are not supported. Giftmanager does not check who reads '
              'this channel: this is the responsibility of the Discord server administrators.',
-             name=md(recipient_name))
+             name=md(_truncate(recipient_name, NAME_LIMIT)))
 
 
 def post_warning(channel_id, recipient, users):
@@ -461,7 +464,7 @@ def send_test(channel_id, users):
         return _('This channel is not bound.')
     with force_locale(channel_language(channel.get('language'))):
         content = _('Test message from Giftmanager: the alerts for **%(name)s** will be posted here.',
-                    name=md(display_name(channel['recipient'], users)))
+                    name=md(_truncate(display_name(channel['recipient'], users), NAME_LIMIT)))
     try:
         post_message(channel_id, {'content': content})
     except DiscordError as e:
@@ -545,7 +548,8 @@ def process_queue(now=None):
         idea = ideas.get(item['idea_id'])
         if not _still_relevant(item, idea, users):
             continue
-        for channel_id, channel in channels_for(state, item['recipient']):
+        # Bindings read again for each alert: a channel detached meanwhile gets nothing
+        for channel_id, channel in channels_for(load_discord(), item['recipient']):
             with force_locale(channel_language(channel.get('language'))):
                 payload = build_alert(item, idea, users, budgets)
             try:
@@ -562,12 +566,22 @@ def process_queue(now=None):
 
 # --- Background worker ----------------------------------------------------------------------
 
-def should_start_worker():
-    """No worker in the tests, nor in the parent process of the Flask debug reloader."""
-    if os.environ.get('GIFTMANAGER_DISABLE_WORKER'):
-        return False
-    debug = os.environ.get('FLASK_DEBUG', '').lower() in ('1', 'true', 'yes')
-    return not debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true'
+_worker = None
+_worker_lock = threading.Lock()
+
+
+def ensure_worker(app):
+    """Start the worker thread once per process, from the first request it serves.
+
+    Started on a request rather than at import, so that only a process that serves the app runs
+    it: not the parent of the Flask reloader, nor a script or tool importing app. Never in the
+    tests (GIFTMANAGER_DISABLE_WORKER)."""
+    global _worker
+    if _worker is not None or os.environ.get('GIFTMANAGER_DISABLE_WORKER'):
+        return
+    with _worker_lock:
+        if _worker is None:
+            _worker = start_worker(app)
 
 
 def start_worker(app):
