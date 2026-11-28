@@ -1764,6 +1764,12 @@ def request_root_url():
     return url_for('index', _external=True, _scheme=scheme).rstrip('/')
 
 
+def save_default_public_url():
+    """Links in the alerts need the public URL: on a first binding, keep the one the page suggested."""
+    if not discord_bot.discord_settings()['public_url']:
+        set_env_variable('APP_PUBLIC_URL', request_root_url())
+
+
 @app.route('/setup_discord')
 @admin_required
 def setup_discord():
@@ -1884,6 +1890,7 @@ def setup_discord_webhooks_preview():
             continue
         rows.append({
             'url': line, 'name': webhook['name'], 'masked': discord_bot.masked_webhook(webhook),
+            'channel_id': webhook['channel_id'],
             'guild_id': webhook['guild_id'], 'bound': webhook['channel_id'] in bound,
             'suggested': discord_bot.suggest_webhook_recipient(webhook['name'], users),
         })
@@ -1900,6 +1907,7 @@ def setup_discord_webhooks_bind():
     if request.form.get('confirm') != 'on':
         flash(_('Confirm that each person cannot read the channel chosen for them.'), 'danger')
         return redirect(url_for('setup_discord'))
+    save_default_public_url()
     users = load_users()
     try:
         count = min(int(request.form.get('count', 0)), MAX_WEBHOOKS_PER_PASTE)
@@ -1918,6 +1926,10 @@ def setup_discord_webhooks_bind():
             webhook = discord_bot.fetch_webhook(*parsed)
         except discord_bot.DiscordError as e:
             problems.append(_('Row %(number)s: %(error)s', number=index + 1, error=str(e)))
+            continue
+        if webhook['channel_id'] != request.form.get(f'channel_{index}'):
+            # Moved to another channel since the review: the admin confirmed another channel
+            problems.append(_('Webhook %(name)s now posts in another channel: check it again.', name=webhook['name']))
             continue
         if not discord_bot.bind_webhook(webhook, recipient, request.form.get(f'language_{index}', ''), session['username']):
             problems.append(_('Webhook %(name)s: this channel is already bound.', name=webhook['name']))
@@ -1967,6 +1979,7 @@ def setup_discord_bind():
         flash(_('Channel not found.'), 'danger')
         return redirect(url_for('setup_discord'))
 
+    save_default_public_url()
     if not discord_bot.bind_channel(guild, channel, recipient, language, session['username']):
         flash(_('This channel is already bound: detach it first.'), 'danger')
         return redirect(url_for('setup_discord'))
@@ -1983,7 +1996,10 @@ def setup_discord_bind():
 @app.route('/setup_discord/unbind/<channel_id>', methods=['POST'])
 @admin_required
 def setup_discord_unbind(channel_id):
-    if discord_bot.unbind_channel(channel_id):
+    removed = discord_bot.unbind_channel(channel_id)
+    if removed and removed.get('kind') == 'webhook':
+        flash(_('Channel detached. Also delete its webhook in Discord (Edit Channel → Integrations): its URL still lets anyone post there.'), 'success')
+    elif removed:
         flash(_('Channel detached.'), 'success')
     else:
         flash(_('Channel not found.'), 'danger')

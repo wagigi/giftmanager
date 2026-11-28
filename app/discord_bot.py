@@ -267,6 +267,10 @@ def send_to_channel(channel_id, channel, payload):
     payload = dict(payload, allowed_mentions={'parse': []})
     webhook = channel.get('webhook') if channel.get('kind') == 'webhook' else None
     if webhook:
+        # A webhook can be moved to another channel in Discord, maybe one the recipient reads:
+        # check where it posts now, and post nothing unless it is still the bound channel
+        if fetch_webhook(webhook['id'], webhook['token'])['channel_id'] != channel_id:
+            raise DiscordError(None, 'the webhook was moved to another channel: bind it again')
         return _api('POST', f"/webhooks/{webhook['id']}/{webhook['token']}?wait=true",
                     dict(payload, username='Giftmanager'), secret=webhook['token'])
     return post_message(channel_id, payload)

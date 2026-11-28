@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 23:50+0100\n"
+"POT-Creation-Date: 2026-11-28 23:58+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -167,7 +167,7 @@ msgstr "VERWIJDERDE IDEEËN"
 msgid "User data not found"
 msgstr "Gebruikersgegevens niet gevonden"
 
-#: app/app.py:822 app/app.py:2351
+#: app/app.py:822 app/app.py:2368
 msgid "User not found"
 msgstr "Gebruiker niet gevonden"
 
@@ -201,7 +201,7 @@ msgstr "Ongeldig bedrag: de betaalde prijs is niet opgeslagen."
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr "\"%(name)s\" is al gekocht door %(buyer)s."
 
-#: app/app.py:896 app/app.py:939 app/app.py:1140 app/app.py:2757
+#: app/app.py:896 app/app.py:939 app/app.py:1140 app/app.py:2774
 msgid "Idea not found"
 msgstr "Idee niet gevonden"
 
@@ -396,74 +396,79 @@ msgstr "Alle budgetten, uitgaven en terugbetalingen zijn gewist."
 msgid "Discord settings updated!"
 msgstr "Discord-instellingen bijgewerkt!"
 
-#: app/app.py:1822
+#: app/app.py:1828
 msgid "The application ID must be a number."
 msgstr "De applicatie-ID moet een getal zijn."
 
-#: app/app.py:1824
+#: app/app.py:1830
 msgid "The public key must be 64 hexadecimal characters."
 msgstr "De publieke sleutel moet uit 64 hexadecimale tekens bestaan."
 
-#: app/app.py:1826
+#: app/app.py:1832
 msgid "The bot token is required."
 msgstr "Het bottoken is verplicht."
 
-#: app/app.py:1836 app/app.py:1849
+#: app/app.py:1842 app/app.py:1855
 msgid "Discord settings saved."
 msgstr "Discord-instellingen opgeslagen."
 
-#: app/app.py:1846
+#: app/app.py:1852
 msgid "The public URL must start with https:// (or http://)."
 msgstr "De publieke URL moet beginnen met https:// (of http://)."
 
-#: app/app.py:1862
+#: app/app.py:1868
 msgid "Paste at least one webhook URL."
 msgstr "Plak minstens één webhook-URL."
 
-#: app/app.py:1865
+#: app/app.py:1871
 #, python-format
 msgid "At most %(count)s webhook URLs at a time."
 msgstr "Maximaal %(count)s webhook-URL's tegelijk."
 
-#: app/app.py:1875
+#: app/app.py:1881
 #, python-format
 msgid "Line %(number)s is not a Discord webhook URL."
 msgstr "Regel %(number)s is geen Discord-webhook-URL."
 
-#: app/app.py:1883
+#: app/app.py:1889
 #, python-format
 msgid "Line %(number)s: %(error)s"
 msgstr "Regel %(number)s: %(error)s"
 
-#: app/app.py:1901
+#: app/app.py:1908
 msgid "Confirm that each person cannot read the channel chosen for them."
 msgstr ""
 "Bevestig dat elke persoon het voor hem of haar gekozen kanaal niet kan "
 "lezen."
 
-#: app/app.py:1915
+#: app/app.py:1923
 #, python-format
 msgid "Row %(number)s: invalid webhook or person."
 msgstr "Rij %(number)s: ongeldige webhook of persoon."
 
-#: app/app.py:1920
+#: app/app.py:1928
 #, python-format
 msgid "Row %(number)s: %(error)s"
 msgstr "Rij %(number)s: %(error)s"
 
-#: app/app.py:1923
+#: app/app.py:1932
+#, python-format
+msgid "Webhook %(name)s now posts in another channel: check it again."
+msgstr "Webhook %(name)s plaatst nu in een ander kanaal: controleer hem opnieuw."
+
+#: app/app.py:1935
 #, python-format
 msgid "Webhook %(name)s: this channel is already bound."
 msgstr "Webhook %(name)s: dit kanaal is al gekoppeld."
 
-#: app/app.py:1927
+#: app/app.py:1939
 #, python-format
 msgid "Webhook %(name)s bound, but the warning could not be posted: %(error)s"
 msgstr ""
 "Webhook %(name)s gekoppeld, maar de waarschuwing kon niet worden "
 "geplaatst: %(error)s"
 
-#: app/app.py:1931
+#: app/app.py:1944
 #, python-format
 msgid ""
 "Channels bound by webhook for: %(names)s. Pin the warning posted in each "
@@ -472,33 +477,33 @@ msgstr ""
 "Kanalen gekoppeld via webhook voor: %(names)s. Zet de geplaatste "
 "waarschuwing in elk kanaal vast als u dat kunt: een webhook kan dat niet."
 
-#: app/app.py:1936
+#: app/app.py:1949
 msgid "No webhook was bound: choose a person for at least one."
 msgstr "Er is geen webhook gekoppeld: kies voor minstens één een persoon."
 
-#: app/app.py:1949
+#: app/app.py:1962
 msgid "Choose a person for this channel."
 msgstr "Kies een persoon voor dit kanaal."
 
-#: app/app.py:1952
+#: app/app.py:1965
 #, python-format
 msgid "Confirm that %(name)s cannot read this channel."
 msgstr "Bevestig dat %(name)s dit kanaal niet kan lezen."
 
-#: app/app.py:1955 app/app.py:1966 app/app.py:1988 app/app.py:1998
+#: app/app.py:1968 app/app.py:1979 app/app.py:2005 app/app.py:2015
 msgid "Channel not found."
 msgstr "Kanaal niet gevonden."
 
-#: app/app.py:1963 app/templates/setup_discord.html:329
+#: app/app.py:1976 app/templates/setup_discord.html:329
 #, python-format
 msgid "Discord error: %(error)s"
 msgstr "Discord-fout: %(error)s"
 
-#: app/app.py:1970 app/templates/setup_discord_webhooks.html:272
+#: app/app.py:1984 app/templates/setup_discord_webhooks.html:272
 msgid "This channel is already bound: detach it first."
 msgstr "Dit kanaal is al gekoppeld: ontkoppel het eerst."
 
-#: app/app.py:1975
+#: app/app.py:1989
 #, python-format
 msgid ""
 "Channel #%(channel)s bound to %(name)s, but the warning could not be "
@@ -507,59 +512,67 @@ msgstr ""
 "Kanaal #%(channel)s gekoppeld aan %(name)s, maar de waarschuwing kon niet"
 " worden geplaatst en vastgezet: %(error)s"
 
-#: app/app.py:1978
+#: app/app.py:1992
 #, python-format
 msgid "Channel #%(channel)s bound to %(name)s."
 msgstr "Kanaal #%(channel)s gekoppeld aan %(name)s."
 
-#: app/app.py:1986
+#: app/app.py:2001
+msgid ""
+"Channel detached. Also delete its webhook in Discord (Edit Channel → "
+"Integrations): its URL still lets anyone post there."
+msgstr ""
+"Kanaal ontkoppeld. Verwijder ook de webhook in Discord (Kanaal bewerken →"
+" Integraties): met de URL kan nog steeds iedereen er posten."
+
+#: app/app.py:2003
 msgid "Channel detached."
 msgstr "Kanaal ontkoppeld."
 
-#: app/app.py:1996
+#: app/app.py:2013
 msgid "Channel language updated."
 msgstr "Taal van het kanaal bijgewerkt."
 
-#: app/app.py:2007
+#: app/app.py:2024
 #, python-format
 msgid "The test message could not be sent: %(error)s"
 msgstr "Het testbericht kon niet worden verzonden: %(error)s"
 
-#: app/app.py:2009
+#: app/app.py:2026
 msgid "Test message sent."
 msgstr "Testbericht verzonden."
 
-#: app/app.py:2026
+#: app/app.py:2043
 msgid "The Discord bot is disabled on this instance."
 msgstr "De Discord-bot is uitgeschakeld op deze instantie."
 
-#: app/app.py:2028
+#: app/app.py:2045
 msgid "This command is not available yet."
 msgstr "Deze opdracht is nog niet beschikbaar."
 
-#: app/app.py:2039
+#: app/app.py:2056
 #, python-format
 msgid "Successfully removed %(count)s gift ideas."
 msgstr "%(count)s cadeau-ideeën succesvol verwijderd."
 
-#: app/app.py:2045
+#: app/app.py:2062
 #, python-format
 msgid "Error occurred while running delete_old_gift_ideas: %(error)s"
 msgstr "Fout bij het uitvoeren van delete_old_gift_ideas: %(error)s"
 
-#: app/app.py:2055
+#: app/app.py:2072
 msgid "URL parameter is required"
 msgstr "URL-parameter is vereist"
 
-#: app/app.py:2061
+#: app/app.py:2078
 msgid "No OG image found"
 msgstr "Geen OG-afbeelding gevonden"
 
-#: app/app.py:2103
+#: app/app.py:2120
 msgid "Guest user created successfully!"
 msgstr "Gastgebruiker succesvol aangemaakt!"
 
-#: app/app.py:2152
+#: app/app.py:2169
 #, python-format
 msgid ""
 "Guest user %(username)s deleted successfully! %(count)s purchased gift "
@@ -568,147 +581,147 @@ msgstr ""
 "Gastgebruiker %(username)s succesvol verwijderd! %(count)s gekochte "
 "cadeau-ideeën verwijderd."
 
-#: app/app.py:2154
+#: app/app.py:2171
 msgid "Guest user not found."
 msgstr "Gastgebruiker niet gevonden."
 
-#: app/app.py:2169
+#: app/app.py:2186
 msgid "Guest login successful!"
 msgstr "Gast login succesvol!"
 
-#: app/app.py:2172
+#: app/app.py:2189
 msgid "Invalid guest password"
 msgstr "Ongeldig gast wachtwoord"
 
-#: app/app.py:2184
+#: app/app.py:2201
 msgid "Currency settings updated! Please restart to see changes"
 msgstr "Valuta-instellingen bijgewerkt! Herstart om de wijzigingen te zien"
 
-#: app/app.py:2197
+#: app/app.py:2214
 msgid "Self-registration settings updated successfully!"
 msgstr "Instellingen voor zelfregistratie succesvol bijgewerkt!"
 
-#: app/app.py:2240
+#: app/app.py:2257
 #, python-format
 msgid "Shared list \"%(name)s\" created successfully!"
 msgstr "Gedeelde lijst \"%(name)s\" succesvol aangemaakt!"
 
-#: app/app.py:2277 app/app.py:2305
+#: app/app.py:2294 app/app.py:2322
 msgid "Shared list not found."
 msgstr "Gedeelde lijst niet gevonden."
 
-#: app/app.py:2282
+#: app/app.py:2299
 msgid "Only the list owner can delete this shared list."
 msgstr "Alleen de eigenaar van de lijst kan deze gedeelde lijst verwijderen."
 
-#: app/app.py:2293
+#: app/app.py:2310
 #, python-format
 msgid "Shared list \"%(name)s\" deleted successfully!"
 msgstr "Gedeelde lijst \"%(name)s\" succesvol verwijderd!"
 
-#: app/app.py:2310
+#: app/app.py:2327
 msgid "Only the list owner can edit members."
 msgstr "Alleen de eigenaar van de lijst kan leden bewerken."
 
-#: app/app.py:2322
+#: app/app.py:2339
 #, python-format
 msgid "Members updated for \"%(name)s\"!"
 msgstr "Leden bijgewerkt voor \"%(name)s\"!"
 
-#: app/app.py:2334
+#: app/app.py:2351
 msgid "Link sharing settings updated!"
 msgstr "Instellingen voor delen via link bijgewerkt!"
 
-#: app/app.py:2343
+#: app/app.py:2360
 msgid "Link sharing feature is currently disabled by administrator."
 msgstr "Delen via link is momenteel uitgeschakeld door de beheerder."
 
-#: app/app.py:2359
+#: app/app.py:2376
 msgid "Target not found"
 msgstr "Doel niet gevonden"
 
-#: app/app.py:2366
+#: app/app.py:2383
 msgid "You are not a member of this shared list"
 msgstr "U bent geen lid van deze gedeelde lijst"
 
-#: app/app.py:2371
+#: app/app.py:2388
 msgid "You can only manage your own sharing settings"
 msgstr "U kunt alleen uw eigen deelinstellingen beheren"
 
-#: app/app.py:2398
+#: app/app.py:2415
 msgid "New share link created!"
 msgstr "Nieuwe deellink aangemaakt!"
 
-#: app/app.py:2407
+#: app/app.py:2424
 msgid "Share link activated!"
 msgstr "Deellink geactiveerd!"
 
-#: app/app.py:2407
+#: app/app.py:2424
 msgid "Share link deactivated!"
 msgstr "Deellink gedeactiveerd!"
 
-#: app/app.py:2421
+#: app/app.py:2438
 #, python-format
 msgid "Share link extended by %(days)s days! New expiry: %(expiry)s"
 msgstr "Deellink verlengd met %(days)s dagen! Nieuwe vervaldatum: %(expiry)s"
 
-#: app/app.py:2432
+#: app/app.py:2449
 msgid "Share link deleted!"
 msgstr "Deellink verwijderd!"
 
-#: app/app.py:2497 app/app.py:2504 app/app.py:2557 app/app.py:2564
+#: app/app.py:2514 app/app.py:2521 app/app.py:2574 app/app.py:2581
 msgid "Share link not found or expired"
 msgstr "Deellink niet gevonden of verlopen"
 
-#: app/app.py:2508
+#: app/app.py:2525
 msgid "Purchases not allowed for this share link"
 msgstr "Aankopen zijn niet toegestaan voor deze deellink"
 
-#: app/app.py:2513 app/app.py:2571
+#: app/app.py:2530 app/app.py:2588
 msgid "Gift idea not found"
 msgstr "Cadeau-idee niet gevonden"
 
-#: app/app.py:2518
+#: app/app.py:2535
 msgid "Visitor name is required"
 msgstr "Naam van de bezoeker is vereist"
 
-#: app/app.py:2550
+#: app/app.py:2567
 msgid "Item already purchased"
 msgstr "Artikel al gekocht"
 
-#: app/app.py:2576
+#: app/app.py:2593
 msgid "Visitor ID required"
 msgstr "Bezoekers-ID vereist"
 
-#: app/app.py:2600
+#: app/app.py:2617
 msgid "You can only cancel your own purchases"
 msgstr "U kunt alleen uw eigen aankopen annuleren"
 
-#: app/app.py:2678 app/app.py:2702 app/app.py:2763
+#: app/app.py:2695 app/app.py:2719 app/app.py:2780
 msgid "Invalid amount."
 msgstr "Ongeldig bedrag."
 
-#: app/app.py:2684
+#: app/app.py:2701
 msgid "Budget saved."
 msgstr "Budget opgeslagen."
 
-#: app/app.py:2690
+#: app/app.py:2707
 msgid "Budget removed."
 msgstr "Budget verwijderd."
 
-#: app/app.py:2708
+#: app/app.py:2725
 msgid "Expense added."
 msgstr "Uitgave toegevoegd."
 
-#: app/app.py:2724
+#: app/app.py:2741
 msgid "Expense deleted."
 msgstr "Uitgave verwijderd."
 
-#: app/app.py:2726
+#: app/app.py:2743
 msgid "Expense not found."
 msgstr "Uitgave niet gevonden."
 
-#: app/app.py:2740
+#: app/app.py:2757
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
@@ -716,25 +729,25 @@ msgstr ""
 "Er zijn terugbetalingen geregistreerd in deze familie: sluit in plaats "
 "daarvan de familie af op de pagina \"Wie moet wie betalen\"."
 
-#: app/app.py:2744
+#: app/app.py:2761
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr "De budgetten en uitgaven voor %(name)s zijn gewist."
 
-#: app/app.py:2770
+#: app/app.py:2787
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr "Aankoop van \"%(name)s\" bijgewerkt."
 
-#: app/app.py:2829
+#: app/app.py:2846
 msgid "This reimbursement cannot be recorded."
 msgstr "Deze terugbetaling kan niet worden opgeslagen."
 
-#: app/app.py:2833
+#: app/app.py:2850
 msgid "Reimbursement recorded."
 msgstr "Terugbetaling opgeslagen."
 
-#: app/app.py:2845
+#: app/app.py:2862
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr "De budgetten, uitgaven en terugbetalingen van deze familie zijn gewist."
 
@@ -755,47 +768,47 @@ msgstr "Admin toegang vereist."
 msgid "%(name)s (deleted)"
 msgstr "%(name)s (verwijderd)"
 
-#: app/discord_bot.py:451
+#: app/discord_bot.py:457
 #, python-format
 msgid "%(name)s (via the share link)"
 msgstr "%(name)s (via de deellink)"
 
-#: app/discord_bot.py:474
+#: app/discord_bot.py:480
 #, python-format
 msgid "**%(name)s** added a gift to their list"
 msgstr "**%(name)s** heeft een cadeau aan zijn/haar lijst toegevoegd"
 
-#: app/discord_bot.py:476
+#: app/discord_bot.py:482
 #, python-format
 msgid "**%(adder)s** added an idea for **%(name)s**"
 msgstr "**%(adder)s** heeft een idee voor **%(name)s** toegevoegd"
 
-#: app/discord_bot.py:480
+#: app/discord_bot.py:486
 #, python-format
 msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s** (%(price)s)"
 msgstr "**%(buyer)s** heeft *%(gift)s* voor **%(name)s** gekocht (%(price)s)"
 
-#: app/discord_bot.py:483
+#: app/discord_bot.py:489
 #, python-format
 msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s**"
 msgstr "**%(buyer)s** heeft *%(gift)s* voor **%(name)s** gekocht"
 
-#: app/discord_bot.py:485
+#: app/discord_bot.py:491
 #, python-format
 msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
 msgstr ""
 "**%(buyer)s** heeft de aankoop van *%(gift)s* voor **%(name)s** "
 "geannuleerd"
 
-#: app/discord_bot.py:494
+#: app/discord_bot.py:500
 msgid "Price"
 msgstr "Prijs"
 
-#: app/discord_bot.py:502
+#: app/discord_bot.py:508
 msgid "See the list"
 msgstr "Bekijk de lijst"
 
-#: app/discord_bot.py:507
+#: app/discord_bot.py:513
 #, python-format
 msgid ""
 "**This channel will receive the purchases and the ideas added for "
@@ -811,11 +824,11 @@ msgstr ""
 "leest: dat is de verantwoordelijkheid van de beheerders van de Discord-"
 "server."
 
-#: app/discord_bot.py:542
+#: app/discord_bot.py:548
 msgid "This channel is not bound."
 msgstr "Dit kanaal is niet gekoppeld."
 
-#: app/discord_bot.py:544
+#: app/discord_bot.py:550
 #, python-format
 msgid ""
 "Test message from Giftmanager: the alerts for **%(name)s** will be posted"
@@ -923,7 +936,7 @@ msgstr "Ongeldige afbeeldings-URL. Voer een geldige URL in."
 #: app/templates/manage_sharing.html:116 app/templates/my_ideas.html:206
 #: app/templates/noideas.html:166 app/templates/register.html:120
 #: app/templates/secret_santa_assignment.html:124
-#: app/templates/setup_discord_webhooks.html:305
+#: app/templates/setup_discord_webhooks.html:306
 #: app/templates/table_view.html:129 app/templates/user_gift_ideas.html:255
 msgid "Back"
 msgstr "Terug"
@@ -1762,7 +1775,7 @@ msgstr "Voer de geschatte waarde in"
 
 #: app/templates/edit_idea.html:268 app/templates/manage_shared_lists.html:284
 #: app/templates/manage_sharing.html:311 app/templates/manage_users.html:319
-#: app/templates/setup_discord_webhooks.html:300
+#: app/templates/setup_discord_webhooks.html:301
 #: app/templates/shared_list_public.html:287
 #: app/templates/user_gift_ideas.html:450
 msgid "Cancel"
@@ -2559,7 +2572,7 @@ msgid "Detach"
 msgstr "Ontkoppelen"
 
 #: app/templates/setup_discord.html:364 app/templates/setup_discord.html:390
-#: app/templates/setup_discord_webhooks.html:285
+#: app/templates/setup_discord_webhooks.html:286
 msgid "Language of the alerts"
 msgstr "Taal van de meldingen"
 
@@ -2569,7 +2582,7 @@ msgid "Last error (%(date)s): %(error)s"
 msgstr "Laatste fout (%(date)s): %(error)s"
 
 #: app/templates/setup_discord.html:381
-#: app/templates/setup_discord_webhooks.html:276
+#: app/templates/setup_discord_webhooks.html:277
 msgid "Person this channel is about"
 msgstr "Persoon over wie dit kanaal gaat"
 
@@ -2606,7 +2619,7 @@ msgid "Channel"
 msgstr "Kanaal"
 
 #: app/templates/setup_discord.html:437
-#: app/templates/setup_discord_webhooks.html:301
+#: app/templates/setup_discord_webhooks.html:302
 msgid "Bind"
 msgstr "Koppelen"
 
@@ -2673,11 +2686,11 @@ msgstr ""
 "een kanaal leest: dat is de verantwoordelijkheid van de beheerders van de"
 " Discord-server."
 
-#: app/templates/setup_discord_webhooks.html:278
+#: app/templates/setup_discord_webhooks.html:279
 msgid "— Ignore this webhook —"
 msgstr "— Deze webhook negeren —"
 
-#: app/templates/setup_discord_webhooks.html:297
+#: app/templates/setup_discord_webhooks.html:298
 msgid ""
 "I confirm that each person cannot read the channel chosen for them. "
 "Giftmanager does not check it."

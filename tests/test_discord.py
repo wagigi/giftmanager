@@ -729,10 +729,14 @@ def test_webhook_preview_limits(client, env, webhook_only):
     assert webhook_only.calls == []
 
 
+WEBHOOK_CHANNELS = {"801": "701", "802": "702", "803": "703"}
+
+
 def bind_form(rows, confirm=True):
     data = {"count": str(len(rows))}
     for index, (url, recipient) in enumerate(rows):
-        data.update({f"url_{index}": url, f"recipient_{index}": recipient, f"language_{index}": "en"})
+        data.update({f"url_{index}": url, f"recipient_{index}": recipient, f"language_{index}": "en",
+                     f"channel_{index}": WEBHOOK_CHANNELS.get(url.split("/")[-2], "")})
     if confirm:
         data["confirm"] = "on"
     return data
@@ -782,7 +786,8 @@ def test_alerts_through_webhooks(client, env, webhook_only, discord_module):
     login(client, "bob")
     client.post("/mark_as_bought/1")
     assert run_queue(env, discord_module, later(6)) == 1
-    [(method, path, body)] = webhook_only.calls
+    assert [method for method, _, _ in webhook_only.calls] == ["GET", "POST"]  # where it posts, then post
+    method, path, body = webhook_only.calls[1]
     assert path == f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"
     assert body["content"] == "**Bob Smith** bought *Alice own idea* for **Alice Smith**"
 
@@ -813,7 +818,7 @@ def test_webhook_test_message(client, env, webhook_only):
     client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
     webhook_only.calls.clear()
     client.post("/setup_discord/test/701")
-    assert [path for method, path, _ in webhook_only.calls] == [f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"]
+    assert [path for method, path, _ in webhook_only.calls if method == "POST"] == [f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"]
 
 
 def test_setup_page_with_bot_and_webhook_channels(client, env, fake_discord):
@@ -853,3 +858,41 @@ def test_network_error_chain_hides_the_token(env, discord_module, monkeypatch):
         with pytest.raises(discord_module.DiscordError) as error:
             discord_module.fetch_webhook("801", WEBHOOK_TOKEN)
     assert error.value.__suppress_context__ and error.value.__cause__ is None
+
+
+def test_webhook_moved_since_the_review_is_not_bound(client, env, webhook_only):
+    webhook_only.webhooks[("801", WEBHOOK_TOKEN)]["channel_id"] = "777"  # moved after the preview
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    assert env.discord()["channels"] == {}
+
+
+def test_nothing_is_posted_through_a_moved_webhook(client, env, webhook_only, discord_module):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    webhook_only.webhooks[("801", WEBHOOK_TOKEN)]["channel_id"] = "777"  # moved to a channel alice may read
+    webhook_only.calls.clear()
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, later(6)) == 0
+    assert not any(method == "POST" for method, _, _ in webhook_only.calls)
+    assert "moved to another channel" in env.discord()["channels"]["701"]["last_error"]["message"]
+
+
+def test_first_binding_saves_the_public_url(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == "http://localhost"
+
+
+def test_detaching_a_webhook_channel_says_to_delete_the_webhook(client, env, webhook_only):
+    client.get("/set_language/en")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    flashes(client)
+    with client.session_transaction() as sess:
+        sess.pop("_flashes", None)
+    client.post("/setup_discord/unbind/701")
+    assert any("delete its webhook" in message for _, message in flashes(client))

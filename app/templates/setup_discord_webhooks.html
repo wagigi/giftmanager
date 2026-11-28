@@ -272,6 +272,7 @@
                         <p class="text-sm text-red-600">{{ _('This channel is already bound: detach it first.') }}</p>
                         {% else %}
                         <input type="hidden" name="url_{{ loop.index0 }}" value="{{ row.url }}">
+                        <input type="hidden" name="channel_{{ loop.index0 }}" value="{{ row.channel_id }}">
                         <div class="flex flex-col space-y-2">
                             <label for="recipient_{{ loop.index0 }}" class="sec-text">{{ _('Person this channel is about') }}</label>
                             <select id="recipient_{{ loop.index0 }}" name="recipient_{{ loop.index0 }}" class="p-3 w-full border rounded-lg inputer">
