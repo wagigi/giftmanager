@@ -1318,7 +1318,10 @@ def manage_users():
             if deleted_user and retire_user(budgets, deleted_user):
                 save_budgets(budgets)
             if deleted_user:
-                discord_bot.unbind_user(username)
+                webhooks = discord_bot.unbind_user(username)
+                if webhooks:
+                    flash(_('Discord channels detached. Also delete their webhooks in Discord: %(names)s.',
+                            names=', '.join(webhooks)), 'warning')
             
             flash(_('User deleted successfully!'), 'success')
 
@@ -1907,7 +1910,6 @@ def setup_discord_webhooks_bind():
     if request.form.get('confirm') != 'on':
         flash(_('Confirm that each person cannot read the channel chosen for them.'), 'danger')
         return redirect(url_for('setup_discord'))
-    save_default_public_url()
     users = load_users()
     try:
         count = min(int(request.form.get('count', 0)), MAX_WEBHOOKS_PER_PASTE)
@@ -1941,6 +1943,7 @@ def setup_discord_webhooks_bind():
         else:
             done.append(get_full_name(recipient))
     if done:
+        save_default_public_url()
         flash(_('Channels bound by webhook for: %(names)s. Pin the warning posted in each channel if you can: a webhook cannot pin it.',
                 names=', '.join(done)), 'success')
     for problem in problems:
@@ -1979,10 +1982,10 @@ def setup_discord_bind():
         flash(_('Channel not found.'), 'danger')
         return redirect(url_for('setup_discord'))
 
-    save_default_public_url()
     if not discord_bot.bind_channel(guild, channel, recipient, language, session['username']):
         flash(_('This channel is already bound: detach it first.'), 'danger')
         return redirect(url_for('setup_discord'))
+    save_default_public_url()
 
     error = discord_bot.post_warning(channel_id, recipient, users)
     if error:

@@ -269,10 +269,20 @@ def send_to_channel(channel_id, channel, payload):
     if webhook:
         # A webhook can be moved to another channel in Discord, maybe one the recipient reads:
         # check where it posts now, and post nothing unless it is still the bound channel
+        moved = DiscordError(None, 'the webhook was moved to another channel: detach this channel, then bind it again')
         if fetch_webhook(webhook['id'], webhook['token'])['channel_id'] != channel_id:
-            raise DiscordError(None, 'the webhook was moved to another channel: bind it again')
-        return _api('POST', f"/webhooks/{webhook['id']}/{webhook['token']}?wait=true",
-                    dict(payload, username='Giftmanager'), secret=webhook['token'])
+            raise moved
+        message = _api('POST', f"/webhooks/{webhook['id']}/{webhook['token']}?wait=true",
+                       dict(payload, username='Giftmanager'), secret=webhook['token']) or {}
+        if str(message.get('channel_id') or channel_id) != channel_id:
+            # Moved between the check and the post: take the message back at once
+            try:
+                _api('DELETE', f"/webhooks/{webhook['id']}/{webhook['token']}/messages/{message.get('id')}",
+                     secret=webhook['token'])
+            except DiscordError:
+                pass
+            raise moved
+        return message
     return post_message(channel_id, payload)
 
 
@@ -380,15 +390,20 @@ def unbind_channel(channel_id):
 
 
 def unbind_user(username):
-    """Forget the channels and pending alerts of a deleted account. Never raises."""
+    """Forget the channels and pending alerts of a deleted account. Returns the names of the webhooks
+    of the channels detached (to be deleted in Discord). Never raises."""
+    webhooks = []
     try:
         with discord_data() as state:
-            for channel_id, _channel in channels_for(state, username):
+            for channel_id, channel in channels_for(state, username):
+                if channel.get('kind') == 'webhook':
+                    webhooks.append(channel.get('channel_name') or channel_id)
                 state['channels'].pop(channel_id, None)
                 state['birthdays_sent'].pop(channel_id, None)
             state['queue'] = [item for item in state['queue'] if item.get('recipient') != username]
     except Exception:
         current_app.logger.exception('Discord: could not unbind the channels of %s', username)
+    return webhooks
 
 
 def set_channel_language(channel_id, language):

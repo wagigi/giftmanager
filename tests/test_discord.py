@@ -56,7 +56,7 @@ class FakeDiscord:
         assert url.startswith(API)
         path = url[len(API):]
         self.calls.append((method, path, json))
-        webhook = re.fullmatch(r"/webhooks/(\d+)/([\w-]+)(\?wait=true)?", path)
+        webhook = re.fullmatch(r"/webhooks/(\d+)/([\w-]+)(\?wait=true|/messages/\d+)?", path)
         if webhook:
             assert "Authorization" not in headers  # a webhook call never carries the bot token
             key = webhook.group(1, 2)
@@ -64,8 +64,13 @@ class FakeDiscord:
             if failing or key not in self.webhooks:
                 return FakeResponse(self.fail.get(path.split("?")[0], 404), {"message": "Unknown Webhook"})
             if method == "GET":
-                return FakeResponse(200, dict({"type": 1}, **self.webhooks[key], id=key[0]))
-            return FakeResponse(200, {"id": str(9000 + len(self.calls))})
+                answer = dict({"type": 1}, **self.webhooks[key], id=key[0])
+                if getattr(self, "move_after_get", None):  # moved in Discord right after this read
+                    self.webhooks[key]["channel_id"] = self.move_after_get
+                return FakeResponse(200, answer)
+            if method == "DELETE":
+                return FakeResponse(204)
+            return FakeResponse(200, {"id": str(9000 + len(self.calls)), "channel_id": self.webhooks[key]["channel_id"]})
         assert headers["Authorization"] == "Bot test-token"
         if path in self.fail:
             return FakeResponse(self.fail[path], {"message": "Missing Access"})
@@ -896,3 +901,35 @@ def test_detaching_a_webhook_channel_says_to_delete_the_webhook(client, env, web
         sess.pop("_flashes", None)
     client.post("/setup_discord/unbind/701")
     assert any("delete its webhook" in message for _, message in flashes(client))
+
+
+def test_post_through_a_webhook_moved_during_the_send_is_taken_back(client, env, webhook_only, discord_module):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    webhook_only.calls.clear()
+    webhook_only.move_after_get = "777"  # moved between the check and the post
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, later(6)) == 0
+    methods = [method for method, _, _ in webhook_only.calls]
+    assert methods == ["GET", "POST", "DELETE"]
+    assert "detach this channel" in env.discord()["channels"]["701"]["last_error"]["message"]
+
+
+def test_deleting_a_user_reminds_to_delete_their_webhooks(client, env, webhook_only):
+    client.get("/set_language/en")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    with client.session_transaction() as sess:
+        sess.pop("_flashes", None)
+    response = client.post("/users", data={"username": "alice", "delete_user": "1"}, follow_redirects=True)
+    assert "Also delete their webhooks in Discord: cadeaux_alice." in response.get_data(as_text=True)
+    assert env.discord()["channels"] == {}
+
+
+def test_public_url_not_saved_when_nothing_is_bound(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "")]))
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == ""
