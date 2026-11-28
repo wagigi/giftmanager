@@ -933,3 +933,14 @@ def test_public_url_not_saved_when_nothing_is_bound(client, env, webhook_only, d
     client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "")]))
     with env.module.app.app_context():
         assert discord_module.discord_settings()["public_url"] == ""
+
+
+def test_public_url_saved_even_when_the_warning_fails(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    webhook_only.fail[f"/webhooks/801/{WEBHOOK_TOKEN}"] = 500
+    webhook_only.fail_methods = {"POST"}
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    assert "701" in env.discord()["channels"]
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == "http://localhost"

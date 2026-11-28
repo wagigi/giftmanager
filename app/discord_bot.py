@@ -277,10 +277,13 @@ def send_to_channel(channel_id, channel, payload):
         if str(message.get('channel_id') or channel_id) != channel_id:
             # Moved between the check and the post: take the message back at once
             try:
-                _api('DELETE', f"/webhooks/{webhook['id']}/{webhook['token']}/messages/{message.get('id')}",
+                if not is_snowflake(str(message.get('id') or '')):
+                    raise DiscordError(None, 'no message id')
+                _api('DELETE', f"/webhooks/{webhook['id']}/{webhook['token']}/messages/{message['id']}",
                      secret=webhook['token'])
-            except DiscordError:
-                pass
+            except DiscordError as e:
+                current_app.logger.error('Discord: a message posted through the moved webhook %s could not be '
+                                         'deleted from channel %s: %s', webhook.get('name'), message.get('channel_id'), e)
             raise moved
         return message
     return post_message(channel_id, payload)

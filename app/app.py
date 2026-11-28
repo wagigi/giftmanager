@@ -1915,7 +1915,7 @@ def setup_discord_webhooks_bind():
         count = min(int(request.form.get('count', 0)), MAX_WEBHOOKS_PER_PASTE)
     except ValueError:
         count = 0
-    done, problems = [], []
+    done, problems, bound_any = [], [], False
     for index in range(count):
         recipient = request.form.get(f'recipient_{index}', '')
         if not recipient:
@@ -1936,14 +1936,16 @@ def setup_discord_webhooks_bind():
         if not discord_bot.bind_webhook(webhook, recipient, request.form.get(f'language_{index}', ''), session['username']):
             problems.append(_('Webhook %(name)s: this channel is already bound.', name=webhook['name']))
             continue
+        bound_any = True
         error = discord_bot.post_warning(webhook['channel_id'], recipient, users)
         if error:
             problems.append(_('Webhook %(name)s bound, but the warning could not be posted: %(error)s',
                               name=webhook['name'], error=error))
         else:
             done.append(get_full_name(recipient))
-    if done:
+    if bound_any:
         save_default_public_url()
+    if done:
         flash(_('Channels bound by webhook for: %(names)s. Pin the warning posted in each channel if you can: a webhook cannot pin it.',
                 names=', '.join(done)), 'success')
     for problem in problems:
