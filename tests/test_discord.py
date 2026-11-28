@@ -60,10 +60,11 @@ class FakeDiscord:
         if webhook:
             assert "Authorization" not in headers  # a webhook call never carries the bot token
             key = webhook.group(1, 2)
-            if path.split("?")[0] in self.fail or key not in self.webhooks:
+            failing = path.split("?")[0] in self.fail and method in getattr(self, "fail_methods", {"GET", "POST"})
+            if failing or key not in self.webhooks:
                 return FakeResponse(self.fail.get(path.split("?")[0], 404), {"message": "Unknown Webhook"})
             if method == "GET":
-                return FakeResponse(200, dict(self.webhooks[key], id=key[0], type=1))
+                return FakeResponse(200, dict({"type": 1}, **self.webhooks[key], id=key[0]))
             return FakeResponse(200, {"id": str(9000 + len(self.calls))})
         assert headers["Authorization"] == "Bot test-token"
         if path in self.fail:
@@ -813,3 +814,42 @@ def test_webhook_test_message(client, env, webhook_only):
     webhook_only.calls.clear()
     client.post("/setup_discord/test/701")
     assert [path for method, path, _ in webhook_only.calls] == [f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"]
+
+
+def test_setup_page_with_bot_and_webhook_channels(client, env, fake_discord):
+    bind(env, ALICE_CHANNEL, "alice")  # bound through the bot
+    fake_discord.webhooks = {("802", WEBHOOK_TOKEN): {"channel_id": "702", "guild_id": "600", "name": "cadeaux_bob"}}
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("802"), "bob")]))
+    assert client.get("/setup_discord").status_code == 200
+
+
+def test_follower_webhooks_are_refused(client, env, webhook_only):
+    webhook_only.webhooks[("801", WEBHOOK_TOKEN)]["type"] = 2  # channel follower: cannot post with a token
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    assert env.discord()["channels"] == {}
+
+
+def test_warning_failure_is_not_reported_as_success(client, env, webhook_only):
+    client.get("/set_language/en")
+    webhook_only.fail[f"/webhooks/801/{WEBHOOK_TOKEN}"] = 500
+    webhook_only.fail_methods = {"POST"}
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    messages = flashes(client)
+    assert not any(category == "success" for category, _ in messages)
+    assert any("warning could not be posted" in message for _, message in messages)
+
+
+def test_network_error_chain_hides_the_token(env, discord_module, monkeypatch):
+    class Unreachable:
+        RequestException = requests.RequestException
+
+        def request(self, method, url, **kwargs):
+            raise requests.ConnectionError(f"cannot reach {url}")
+    monkeypatch.setattr(discord_module, "requests", Unreachable())
+    with env.module.app.app_context():
+        with pytest.raises(discord_module.DiscordError) as error:
+            discord_module.fetch_webhook("801", WEBHOOK_TOKEN)
+    assert error.value.__suppress_context__ and error.value.__cause__ is None

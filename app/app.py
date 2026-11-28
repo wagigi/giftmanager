@@ -1800,7 +1800,7 @@ def setup_discord():
         public_url=public_url,
         interactions_url=public_url + url_for('discord_interactions'),
         invite_url=discord_bot.invite_url(settings['application_id']) if settings['application_id'] else None,
-        bound=sorted(state['channels'].items(), key=lambda item: (item[1].get('guild_name', ''), item[1].get('channel_name', ''))),
+        bound=sorted(state['channels'].items(), key=lambda item: (item[1].get('guild_name') or '', item[1].get('channel_name') or '')),
         suggestions=suggestions,
         free_channels=free_channels,
         recipients=recipients,
@@ -1926,7 +1926,8 @@ def setup_discord_webhooks_bind():
         if error:
             problems.append(_('Webhook %(name)s bound, but the warning could not be posted: %(error)s',
                               name=webhook['name'], error=error))
-        done.append(get_full_name(recipient))
+        else:
+            done.append(get_full_name(recipient))
     if done:
         flash(_('Channels bound by webhook for: %(names)s. Pin the warning posted in each channel if you can: a webhook cannot pin it.',
                 names=', '.join(done)), 'success')

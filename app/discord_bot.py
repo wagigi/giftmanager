@@ -181,7 +181,8 @@ def _api(method, path, payload=None, token=None, secret=None):
             response = requests.request(method, API_BASE + path, json=payload, headers=headers, timeout=API_TIMEOUT)
         except requests.RequestException as e:
             message = str(e)
-            raise DiscordError(None, message.replace(secret, '…') if secret else message)
+            # "from None": the original exception holds the URL, with the webhook token, for the logs
+            raise DiscordError(None, message.replace(secret, '…') if secret else message) from None
         if response.status_code == 429 and attempt == 0:
             try:
                 retry_after = float(response.json().get('retry_after', 1))
@@ -250,8 +251,9 @@ def parse_webhook_url(url):
 def fetch_webhook(webhook_id, token):
     """Channel, server and name of a webhook (read with its own token, no bot needed)."""
     data = _api('GET', f'/webhooks/{webhook_id}/{token}', secret=token) or {}
-    if not is_snowflake(str(data.get('channel_id') or '')):
-        raise DiscordError(None, 'not a channel webhook')
+    # Type 1 = incoming webhook (the only kind that can post with its token)
+    if data.get('type') != 1 or not is_snowflake(str(data.get('channel_id') or '')):
+        raise DiscordError(None, 'not an incoming channel webhook')
     return {'id': webhook_id, 'token': token, 'name': str(data.get('name') or ''),
             'channel_id': str(data['channel_id']), 'guild_id': str(data.get('guild_id') or '')}
 
@@ -358,7 +360,7 @@ def bind_webhook(webhook, recipient, language, admin, now=None):
         if webhook['channel_id'] in state['channels']:
             return False
         state['channels'][webhook['channel_id']] = {
-            'guild_id': webhook['guild_id'], 'guild_name': None, 'channel_name': webhook['name'],
+            'guild_id': webhook['guild_id'], 'guild_name': '', 'channel_name': webhook['name'],
             'recipient': recipient, 'language': channel_language(language),
             'validated_at': _now_text(now), 'validated_by': admin,
             'kind': 'webhook', 'webhook': {'id': webhook['id'], 'token': webhook['token'], 'name': webhook['name']},
