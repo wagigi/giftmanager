@@ -54,3 +54,5 @@ data/
 
 # Budgets written by a local dev run (created on startup)
 app/budgets.json
+
+featuresSpecs/
