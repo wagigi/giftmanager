@@ -601,3 +601,21 @@ def test_web_url(discord_module, value, expected):
 @pytest.mark.parametrize("value, valid", [("123", True), ("١٢٣", False), ("²", False), ("1" * 21, False), ("", False)])
 def test_is_snowflake(discord_module, value, valid):
     assert discord_module.is_snowflake(value) is valid
+
+
+def test_reused_idea_id_is_not_announced_twice(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Drone"})
+    new_id = max(idea["gift_idea_id"] for idea in env.ideas())
+    env.write_ideas([idea for idea in env.ideas() if idea["gift_idea_id"] != new_id])  # deleted
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Kite"})  # gets the same id
+    state = env.discord()
+    state["queue"][0]["idea_date_added"] = "2026-12-24 09:59:00"  # the deleted idea was added earlier
+    env.write_discord(state)
+    run_queue(env, discord_module, later(6))
+    assert [m["embeds"][0]["title"] for m in fake_discord.posts(ALICE_CHANNEL)] == ["Kite"]
+
+
+def test_names_are_kept_on_one_line(discord_module):
+    assert discord_module.md("x\n# BIG\n> quote") == "x # BIG > quote"

@@ -346,8 +346,8 @@ _MARKDOWN = re.compile(r'([\\*_~`|\[\]])')
 
 
 def md(text):
-    """User text shown as is in Discord markdown."""
-    return _MARKDOWN.sub(r'\\\1', str(text or ''))
+    """User text shown as is in Discord markdown (on one line: no heading, quote or list)."""
+    return _MARKDOWN.sub(r'\\\1', ' '.join(str(text or '').split()))
 
 
 def _truncate(text, limit):
@@ -515,6 +515,8 @@ def enqueue(event, idea, actor, now=None):
                 state['queue'].append({
                     'id': max((item['id'] for item in state['queue']), default=0) + 1,
                     'event': event, 'idea_id': idea['gift_idea_id'], 'recipient': recipient, 'actor': actor,
+                    # Idea ids are reused after a deletion: the date tells a new idea from the queued one
+                    'idea_date_added': idea.get('date_added'),
                     'created_at': _now_text(now), 'send_at': _now_text(now + ALERT_DELAY),
                 })
             save_discord(state)
@@ -526,6 +528,8 @@ def _still_relevant(item, idea, users):
     """The queued event still describes the idea: otherwise nothing is posted."""
     if not idea or idea.get('user_id') != item['recipient'] or not is_eligible(item['recipient'], users):
         return False
+    if 'idea_date_added' in item and idea.get('date_added') != item['idea_date_added']:
+        return False  # the queued idea was deleted and its id reused
     if item['event'] == 'bought':
         return idea.get('bought_by') == item.get('actor')
     if item['event'] == 'cancelled':
