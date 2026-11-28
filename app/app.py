@@ -1768,9 +1768,11 @@ def request_root_url():
 
 
 def save_default_public_url():
-    """Links in the alerts need the public URL: on a first binding, keep the one the page suggested."""
-    if not discord_bot.discord_settings()['public_url']:
-        set_env_variable('APP_PUBLIC_URL', request_root_url())
+    """Links in the alerts need the public URL: on a first binding, keep the one the page suggested,
+    if it is an HTTPS address (not http://localhost or a local IP the admin happens to browse on)."""
+    url = request_root_url()
+    if not discord_bot.discord_settings()['public_url'] and url.startswith('https://'):
+        set_env_variable('APP_PUBLIC_URL', url)
 
 
 @app.route('/setup_discord')

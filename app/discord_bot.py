@@ -198,7 +198,10 @@ def _api(method, path, payload=None, token=None, secret=None):
             raise DiscordError(response.status_code, str(message)[:200])
         if response.status_code == 204 or not response.content:
             return None
-        return response.json()
+        try:
+            return response.json()
+        except ValueError:  # an HTML page from a proxy, for instance
+            raise DiscordError(response.status_code, 'unexpected answer from Discord') from None
     raise DiscordError(429, 'rate limited')
 
 
@@ -250,7 +253,9 @@ def parse_webhook_url(url):
 
 def fetch_webhook(webhook_id, token):
     """Channel, server and name of a webhook (read with its own token, no bot needed)."""
-    data = _api('GET', f'/webhooks/{webhook_id}/{token}', secret=token) or {}
+    data = _api('GET', f'/webhooks/{webhook_id}/{token}', secret=token)
+    if not isinstance(data, dict):
+        raise DiscordError(None, 'unexpected answer from Discord')
     # Type 1 = incoming webhook (the only kind that can post with its token)
     if data.get('type') != 1 or not is_snowflake(str(data.get('channel_id') or '')):
         raise DiscordError(None, 'not an incoming channel webhook')
@@ -265,15 +270,18 @@ def masked_webhook(webhook):
 def send_to_channel(channel_id, channel, payload):
     """Post a message in a bound channel, through the bot or through its webhook. Returns the message."""
     payload = dict(payload, allowed_mentions={'parse': []})
-    webhook = channel.get('webhook') if channel.get('kind') == 'webhook' else None
-    if webhook:
+    if channel.get('kind') == 'webhook':
+        webhook = channel.get('webhook')
+        if not isinstance(webhook, dict) or not webhook.get('id') or not webhook.get('token'):
+            raise DiscordError(None, 'webhook missing: detach this channel, then bind it again')
         # A webhook can be moved to another channel in Discord, maybe one the recipient reads:
         # check where it posts now, and post nothing unless it is still the bound channel
         moved = DiscordError(None, 'the webhook was moved to another channel: detach this channel, then bind it again')
         if fetch_webhook(webhook['id'], webhook['token'])['channel_id'] != channel_id:
             raise moved
         message = _api('POST', f"/webhooks/{webhook['id']}/{webhook['token']}?wait=true",
-                       dict(payload, username='Giftmanager'), secret=webhook['token']) or {}
+                       dict(payload, username='Giftmanager'), secret=webhook['token'])
+        message = message if isinstance(message, dict) else {}
         if str(message.get('channel_id') or channel_id) != channel_id:
             # Moved between the check and the post: take the message back at once
             try:

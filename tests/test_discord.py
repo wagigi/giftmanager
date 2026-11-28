@@ -887,9 +887,10 @@ def test_nothing_is_posted_through_a_moved_webhook(client, env, webhook_only, di
 def test_first_binding_saves_the_public_url(client, env, webhook_only, discord_module):
     env.set_env("APP_PUBLIC_URL", "")
     login(client, "admin")
-    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]),
+                headers={"X-Forwarded-Proto": "https"})
     with env.module.app.app_context():
-        assert discord_module.discord_settings()["public_url"] == "http://localhost"
+        assert discord_module.discord_settings()["public_url"] == "https://localhost"
 
 
 def test_detaching_a_webhook_channel_says_to_delete_the_webhook(client, env, webhook_only):
@@ -940,7 +941,35 @@ def test_public_url_saved_even_when_the_warning_fails(client, env, webhook_only,
     webhook_only.fail[f"/webhooks/801/{WEBHOOK_TOKEN}"] = 500
     webhook_only.fail_methods = {"POST"}
     login(client, "admin")
-    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]),
+                headers={"X-Forwarded-Proto": "https"})
     assert "701" in env.discord()["channels"]
     with env.module.app.app_context():
-        assert discord_module.discord_settings()["public_url"] == "http://localhost"
+        assert discord_module.discord_settings()["public_url"] == "https://localhost"
+
+
+def test_public_url_not_saved_from_a_plain_http_address(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))  # http://localhost
+    assert "701" in env.discord()["channels"]
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == ""
+
+
+def test_unexpected_answers_from_discord(client, env, webhook_only, discord_module):
+    class Html(FakeResponse):
+        def json(self):
+            raise ValueError("not JSON")
+    real_request = webhook_only.request
+    webhook_only.request = lambda method, url, **kwargs: Html(200, {"html": True}) if method == "GET" else real_request(method, url, **kwargs)
+    login(client, "admin")
+    response = client.post("/setup_discord/webhooks/preview", data={"webhook_urls": webhook_url("801")})
+    assert response.status_code == 200
+    assert "unexpected answer from Discord" in response.get_data(as_text=True)
+
+
+def test_webhook_channel_without_its_webhook_never_uses_the_bot(env, discord_module):
+    with env.module.app.app_context():
+        with pytest.raises(discord_module.DiscordError):
+            discord_module.send_to_channel("701", {"kind": "webhook"}, {"content": "x"})
