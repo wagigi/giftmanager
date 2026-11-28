@@ -619,3 +619,25 @@ def test_reused_idea_id_is_not_announced_twice(client, env, fake_discord, discor
 
 def test_names_are_kept_on_one_line(discord_module):
     assert discord_module.md("x\n# BIG\n> quote") == "x # BIG > quote"
+
+
+def test_an_odd_alert_does_not_stop_the_others(client, env, fake_discord, discord_module):
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    client.post("/add_idea/alice", data={"user": "alice", "name": "Drone"})
+    state = env.discord()
+    del state["queue"][0]["recipient"]  # unexpected data
+    env.write_discord(state)
+    assert run_queue(env, discord_module, later(6)) == 1
+    assert fake_discord.posts(ALICE_CHANNEL)[0]["embeds"][0]["title"] == "Drone"
+
+
+def test_discord_json_keeps_a_readable_mode(client, env, fake_discord):
+    import os, stat
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    umask = os.umask(0)
+    os.umask(umask)
+    assert stat.S_IMODE(os.stat(env.discord_file).st_mode) == 0o666 & ~umask

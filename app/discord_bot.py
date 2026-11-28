@@ -55,6 +55,9 @@ CHANNEL_PREFIXES = {'cadeau', 'cadeaux', 'gift', 'gifts', 'cadeaus', 'kado', 'ka
 CHANNEL_CONNECTORS = {'pour', 'for', 'voor', 'till'}
 
 _LOCK = threading.RLock()
+# Read once at import (single-threaded then): os.umask() can only be read by setting it
+_UMASK = os.umask(0)
+os.umask(_UMASK)
 
 
 class DiscordError(Exception):
@@ -133,6 +136,8 @@ def save_discord(state):
     try:
         with os.fdopen(fd, 'w') as file:
             json.dump(state, file, indent=4)
+        # mkstemp creates the file owner-only: keep the mode the data files get from open()
+        os.chmod(tmp_path, 0o666 & ~_UMASK)
         os.replace(tmp_path, path)
     except BaseException:
         if os.path.exists(tmp_path):
@@ -561,23 +566,27 @@ def process_queue(now=None):
     errors = {}
     posted = 0
     for item in due:
-        created = _parse_date(item.get('created_at')) or now
-        if now - created > MAX_LATENESS:
-            continue
-        idea = ideas.get(item['idea_id'])
-        if not _still_relevant(item, idea, users):
-            continue
-        # Bindings read again for each alert: a channel detached meanwhile gets nothing
-        for channel_id, channel in channels_for(load_discord(), item['recipient']):
-            with force_locale(channel_language(channel.get('language'))):
-                payload = build_alert(item, idea, users, budgets)
-            try:
-                post_message(channel_id, payload)
-                posted += 1
-                errors[channel_id] = None  # the last attempt decides
-            except DiscordError as e:
-                current_app.logger.warning('Discord: alert %s to channel %s failed: %s', item['event'], channel_id, e)
-                errors[channel_id] = e
+        try:
+            created = _parse_date(item.get('created_at')) or now
+            if now - created > MAX_LATENESS:
+                continue
+            idea = ideas.get(item.get('idea_id'))
+            if not _still_relevant(item, idea, users):
+                continue
+            # Bindings read again for each alert: a channel detached meanwhile gets nothing
+            for channel_id, channel in channels_for(load_discord(), item['recipient']):
+                with force_locale(channel_language(channel.get('language'))):
+                    payload = build_alert(item, idea, users, budgets)
+                try:
+                    post_message(channel_id, payload)
+                    posted += 1
+                    errors[channel_id] = None  # the last attempt decides
+                except DiscordError as e:
+                    current_app.logger.warning('Discord: alert %s to channel %s failed: %s', item['event'], channel_id, e)
+                    errors[channel_id] = e
+        except Exception:
+            # One odd alert (unexpected data) never stops the others
+            current_app.logger.exception('Discord: alert %s dropped', item.get('event'))
     for channel_id, error in errors.items():
         record_channel_error(channel_id, error, now)
     return posted
