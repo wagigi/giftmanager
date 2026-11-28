@@ -167,16 +167,22 @@ def _parse_date(text):
 
 # --- Discord REST API -----------------------------------------------------------------------
 
-def _api(method, path, payload=None, token=None):
-    token = token or discord_settings()['bot_token']
-    if not token:
-        raise DiscordError(None, 'bot token not set')
-    headers = {'Authorization': f'Bot {token}', 'User-Agent': 'DiscordBot (Giftmanager, 1.0)'}
+def _api(method, path, payload=None, token=None, secret=None):
+    """Call the Discord API with the bot token, or without any token for a webhook path (`secret`
+    is then the webhook token, kept out of the error messages)."""
+    headers = {'User-Agent': 'DiscordBot (Giftmanager, 1.0)'}
+    if secret is None:
+        token = token or discord_settings()['bot_token']
+        if not token:
+            raise DiscordError(None, 'bot token not set')
+        headers['Authorization'] = f'Bot {token}'
     for attempt in range(2):
         try:
             response = requests.request(method, API_BASE + path, json=payload, headers=headers, timeout=API_TIMEOUT)
         except requests.RequestException as e:
-            raise DiscordError(None, str(e))
+            message = str(e)
+            # "from None": the original exception holds the URL, with the webhook token, for the logs
+            raise DiscordError(None, message.replace(secret, '…') if secret else message) from None
         if response.status_code == 429 and attempt == 0:
             try:
                 retry_after = float(response.json().get('retry_after', 1))
@@ -192,7 +198,10 @@ def _api(method, path, payload=None, token=None):
             raise DiscordError(response.status_code, str(message)[:200])
         if response.status_code == 204 or not response.content:
             return None
-        return response.json()
+        try:
+            return response.json()
+        except ValueError:  # an HTML page from a proxy, for instance
+            raise DiscordError(response.status_code, 'unexpected answer from Discord') from None
     raise DiscordError(429, 'rate limited')
 
 
@@ -228,6 +237,64 @@ def post_message(channel_id, payload):
 
 def pin_message(channel_id, message_id):
     _api('PUT', f'/channels/{channel_id}/messages/pins/{message_id}')
+
+
+# --- Webhooks (servers where nobody can invite the bot) --------------------------------------
+
+WEBHOOK_URL = re.compile(r'https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api(?:/v[0-9]+)?'
+                         r'/webhooks/([0-9]{1,20})/([A-Za-z0-9_-]{20,200})/?')
+
+
+def parse_webhook_url(url):
+    """(id, token) of a Discord webhook URL, or None. Only Discord hosts: the app never calls another address."""
+    match = WEBHOOK_URL.fullmatch((url or '').strip())
+    return (match.group(1), match.group(2)) if match else None
+
+
+def fetch_webhook(webhook_id, token):
+    """Channel, server and name of a webhook (read with its own token, no bot needed)."""
+    data = _api('GET', f'/webhooks/{webhook_id}/{token}', secret=token)
+    if not isinstance(data, dict):
+        raise DiscordError(None, 'unexpected answer from Discord')
+    # Type 1 = incoming webhook (the only kind that can post with its token)
+    if data.get('type') != 1 or not is_snowflake(str(data.get('channel_id') or '')):
+        raise DiscordError(None, 'not an incoming channel webhook')
+    return {'id': webhook_id, 'token': token, 'name': str(data.get('name') or ''),
+            'channel_id': str(data['channel_id']), 'guild_id': str(data.get('guild_id') or '')}
+
+
+def masked_webhook(webhook):
+    return '…' + webhook['token'][-4:]
+
+
+def send_to_channel(channel_id, channel, payload):
+    """Post a message in a bound channel, through the bot or through its webhook. Returns the message."""
+    payload = dict(payload, allowed_mentions={'parse': []})
+    if channel.get('kind') == 'webhook':
+        webhook = channel.get('webhook')
+        if not isinstance(webhook, dict) or not webhook.get('id') or not webhook.get('token'):
+            raise DiscordError(None, 'webhook missing: detach this channel, then bind it again')
+        # A webhook can be moved to another channel in Discord, maybe one the recipient reads:
+        # check where it posts now, and post nothing unless it is still the bound channel
+        moved = DiscordError(None, 'the webhook was moved to another channel: detach this channel, then bind it again')
+        if fetch_webhook(webhook['id'], webhook['token'])['channel_id'] != channel_id:
+            raise moved
+        message = _api('POST', f"/webhooks/{webhook['id']}/{webhook['token']}?wait=true",
+                       dict(payload, username='Giftmanager'), secret=webhook['token'])
+        message = message if isinstance(message, dict) else {}
+        if str(message.get('channel_id') or channel_id) != channel_id:
+            # Moved between the check and the post: take the message back at once
+            try:
+                if not is_snowflake(str(message.get('id') or '')):
+                    raise DiscordError(None, 'no message id')
+                _api('DELETE', f"/webhooks/{webhook['id']}/{webhook['token']}/messages/{message['id']}",
+                     secret=webhook['token'])
+            except DiscordError as e:
+                current_app.logger.error('Discord: a message posted through the moved webhook %s could not be '
+                                         'deleted from channel %s: %s', webhook.get('name'), message.get('channel_id'), e)
+            raise moved
+        return message
+    return post_message(channel_id, payload)
 
 
 # --- Interactions signature -----------------------------------------------------------------
@@ -307,6 +374,25 @@ def bind_channel(guild, channel, recipient, language, admin, now=None):
     return True
 
 
+def suggest_webhook_recipient(webhook_name, users):
+    """Person a webhook named after its channel points to: cadeaux_john, or just john."""
+    return suggest_recipient(webhook_name, users) or suggest_recipient('cadeaux_' + (webhook_name or ''), users)
+
+
+def bind_webhook(webhook, recipient, language, admin, now=None):
+    """Bind a webhook's channel to a recipient. False if the channel is already bound."""
+    with discord_data() as state:
+        if webhook['channel_id'] in state['channels']:
+            return False
+        state['channels'][webhook['channel_id']] = {
+            'guild_id': webhook['guild_id'], 'guild_name': '', 'channel_name': webhook['name'],
+            'recipient': recipient, 'language': channel_language(language),
+            'validated_at': _now_text(now), 'validated_by': admin,
+            'kind': 'webhook', 'webhook': {'id': webhook['id'], 'token': webhook['token'], 'name': webhook['name']},
+        }
+    return True
+
+
 def unbind_channel(channel_id):
     with discord_data() as state:
         removed = state['channels'].pop(channel_id, None)
@@ -315,15 +401,20 @@ def unbind_channel(channel_id):
 
 
 def unbind_user(username):
-    """Forget the channels and pending alerts of a deleted account. Never raises."""
+    """Forget the channels and pending alerts of a deleted account. Returns the names of the webhooks
+    of the channels detached (to be deleted in Discord). Never raises."""
+    webhooks = []
     try:
         with discord_data() as state:
-            for channel_id, _channel in channels_for(state, username):
+            for channel_id, channel in channels_for(state, username):
+                if channel.get('kind') == 'webhook':
+                    webhooks.append(channel.get('channel_name') or channel_id)
                 state['channels'].pop(channel_id, None)
                 state['birthdays_sent'].pop(channel_id, None)
             state['queue'] = [item for item in state['queue'] if item.get('recipient') != username]
     except Exception:
         current_app.logger.exception('Discord: could not unbind the channels of %s', username)
+    return webhooks
 
 
 def set_channel_language(channel_id, language):
@@ -453,16 +544,18 @@ def warning_text(recipient_name):
 
 
 def post_warning(channel_id, recipient, users):
-    """Post and pin the warning in a newly bound channel. Returns an error text, or None."""
-    state = load_discord()
-    language = channel_language(state['channels'].get(channel_id, {}).get('language'))
-    with force_locale(language):
+    """Post the warning in a newly bound channel, and pin it (not through a webhook, which cannot pin).
+    Returns an error text, or None."""
+    channel = load_discord()['channels'].get(channel_id, {})
+    with force_locale(channel_language(channel.get('language'))):
         content = warning_text(display_name(recipient, users))
     try:
-        message = post_message(channel_id, {'content': content})
+        message = send_to_channel(channel_id, channel, {'content': content})
     except DiscordError as e:
         record_channel_error(channel_id, e)
         return str(e)
+    if channel.get('kind') == 'webhook':
+        return None
     try:
         pin_message(channel_id, message['id'])
     except DiscordError as e:
@@ -483,7 +576,7 @@ def send_test(channel_id, users):
         content = _('Test message from Giftmanager: the alerts for **%(name)s** will be posted here.',
                     name=md(_truncate(display_name(channel['recipient'], users), NAME_LIMIT)))
     try:
-        post_message(channel_id, {'content': content})
+        send_to_channel(channel_id, channel, {'content': content})
     except DiscordError as e:
         record_channel_error(channel_id, e)
         return str(e)
@@ -578,7 +671,7 @@ def process_queue(now=None):
                 with force_locale(channel_language(channel.get('language'))):
                     payload = build_alert(item, idea, users, budgets)
                 try:
-                    post_message(channel_id, payload)
+                    send_to_channel(channel_id, channel, payload)
                     posted += 1
                     errors[channel_id] = None  # the last attempt decides
                 except DiscordError as e:

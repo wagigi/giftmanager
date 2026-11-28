@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 22:25+0100\n"
+"POT-Creation-Date: 2026-11-29 00:02+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -167,7 +167,7 @@ msgstr "IDÉES SUPPRIMÉES"
 msgid "User data not found"
 msgstr "Données utilisateur non trouvées"
 
-#: app/app.py:822 app/app.py:2255
+#: app/app.py:822 app/app.py:2371
 msgid "User not found"
 msgstr "Utilisateur non trouvé"
 
@@ -201,7 +201,7 @@ msgstr "Montant invalide : le prix payé n'a pas été enregistré."
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr "« %(name)s » a déjà été acheté par %(buyer)s."
 
-#: app/app.py:896 app/app.py:939 app/app.py:1140 app/app.py:2661
+#: app/app.py:896 app/app.py:939 app/app.py:1140 app/app.py:2777
 msgid "Idea not found"
 msgstr "Idée non trouvée"
 
@@ -272,75 +272,84 @@ msgid "No specific instructions provided."
 msgstr "Aucune instruction spécifique fournie."
 
 #: app/app.py:1323
+#, python-format
+msgid ""
+"Discord channels detached. Also delete their webhooks in Discord: "
+"%(names)s."
+msgstr ""
+"Canaux Discord détachés. Supprimez aussi leurs webhooks dans Discord : "
+"%(names)s."
+
+#: app/app.py:1326
 msgid "User deleted successfully!"
 msgstr "Utilisateur supprimé avec succès !"
 
-#: app/app.py:1334
+#: app/app.py:1337
 msgid "Admin status updated successfully!"
 msgstr "Statut administrateur mis à jour avec succès !"
 
-#: app/app.py:1357
+#: app/app.py:1360
 msgid "User updated successfully!"
 msgstr "Utilisateur mis à jour avec succès !"
 
-#: app/app.py:1398
+#: app/app.py:1401
 msgid "Email settings updated successfully!"
 msgstr "Paramètres email mis à jour avec succès !"
 
-#: app/app.py:1400
+#: app/app.py:1403
 #, python-format
 msgid "An error occurred: %(error)s"
 msgstr "Une erreur est survenue : %(error)s"
 
-#: app/app.py:1420
+#: app/app.py:1423
 msgid "Login message updated successfully!"
 msgstr "Message de connexion mis à jour avec succès !"
 
-#: app/app.py:1422
+#: app/app.py:1425
 #, python-format
 msgid "Error updating login message: %(error)s"
 msgstr "Erreur lors de la mise à jour du message de connexion : %(error)s"
 
-#: app/app.py:1424
+#: app/app.py:1427
 msgid "Message cannot be empty."
 msgstr "Le message ne peut pas être vide."
 
-#: app/app.py:1449 app/app.py:1481
+#: app/app.py:1452 app/app.py:1484
 msgid "Invalid number of days entered. Please enter a valid number."
 msgstr "Nombre de jours invalide. Veuillez entrer un nombre valide."
 
-#: app/app.py:1453
+#: app/app.py:1456
 msgid "Select at least one filter."
 msgstr "Sélectionnez au moins un filtre."
 
-#: app/app.py:1458
+#: app/app.py:1461
 #, python-format
 msgid "%(count)s gift ideas have been deleted."
 msgstr "%(count)s idées de cadeaux ont été supprimées."
 
-#: app/app.py:1460
+#: app/app.py:1463
 #, python-format
 msgid "Error deleting old gift ideas: %(error)s"
 msgstr "Erreur lors de la suppression des anciennes idées : %(error)s"
 
-#: app/app.py:1478
+#: app/app.py:1481
 #, python-format
 msgid "The number of days to delete old gift ideas has been updated to %(days)s."
 msgstr ""
 "Le nombre de jours avant suppression des anciennes idées est maintenant "
 "de %(days)s."
 
-#: app/app.py:1483
+#: app/app.py:1486
 msgid "Please provide a value for the number of days."
 msgstr "Veuillez fournir une valeur pour le nombre de jours."
 
-#: app/app.py:1496
+#: app/app.py:1499
 msgid "Users are already configured. Setup page is unavailable."
 msgstr ""
 "Les utilisateurs sont déjà configurés. La page de configuration est "
 "indisponible."
 
-#: app/app.py:1531
+#: app/app.py:1534
 msgid ""
 "Admin account created successfully. Please configure the environment "
 "variables."
@@ -348,15 +357,15 @@ msgstr ""
 "Compte administrateur créé avec succès. Veuillez configurer les variables"
 " d'environnement."
 
-#: app/app.py:1542
+#: app/app.py:1545
 msgid "You must access this page from the setupadmin route."
 msgstr "Vous devez accéder à cette page depuis l'itinéraire setupadmin."
 
-#: app/app.py:1570
+#: app/app.py:1573
 msgid "Environment variables saved successfully!"
 msgstr "Variables d'environnement sauvegardées avec succès !"
 
-#: app/app.py:1573 app/app.py:1613
+#: app/app.py:1576 app/app.py:1616
 msgid ""
 "Restart the application to apply the new client ID, client secret or "
 "server metadata URL."
@@ -364,83 +373,149 @@ msgstr ""
 "Redémarrez l'application pour appliquer le nouvel ID client, le nouveau "
 "secret client ou la nouvelle URL des métadonnées du serveur."
 
-#: app/app.py:1600
+#: app/app.py:1603
 #, python-format
 msgid "Missing required fields: %(fields)s"
 msgstr "Champs obligatoires manquants : %(fields)s"
 
-#: app/app.py:1611
+#: app/app.py:1614
 msgid "OIDC settings saved successfully!"
 msgstr "Paramètres OIDC sauvegardés avec succès !"
 
-#: app/app.py:1616
+#: app/app.py:1619
 #, python-format
 msgid "Error saving OIDC settings: %(error)s"
 msgstr "Erreur lors de l'enregistrement des paramètres OIDC : %(error)s"
 
-#: app/app.py:1663
+#: app/app.py:1666
 msgid "New group added successfully!"
 msgstr "Nouveau groupe ajouté avec succès !"
 
-#: app/app.py:1690
+#: app/app.py:1693
 msgid "Group assignments updated successfully!"
 msgstr "Attributions de groupe mises à jour avec succès !"
 
-#: app/app.py:1740
+#: app/app.py:1743
 msgid "Budget settings updated!"
 msgstr "Paramètres du budget mis à jour !"
 
-#: app/app.py:1747
+#: app/app.py:1750
 msgid "All budgets, expenses and reimbursements have been reset."
 msgstr "Tous les budgets, dépenses et remboursements ont été réinitialisés."
 
-#: app/app.py:1757
+#: app/app.py:1760
 msgid "Discord settings updated!"
 msgstr "Paramètres Discord mis à jour !"
 
-#: app/app.py:1823
+#: app/app.py:1831
 msgid "The application ID must be a number."
 msgstr "L'ID d'application doit être un nombre."
 
-#: app/app.py:1825
+#: app/app.py:1833
 msgid "The public key must be 64 hexadecimal characters."
 msgstr "La clé publique doit faire 64 caractères hexadécimaux."
 
-#: app/app.py:1827
-msgid "The public URL must start with https:// (or http://)."
-msgstr "L'URL publique doit commencer par https:// (ou http://)."
-
-#: app/app.py:1829
+#: app/app.py:1835
 msgid "The bot token is required."
 msgstr "Le token du bot est obligatoire."
 
-#: app/app.py:1840
+#: app/app.py:1845 app/app.py:1858
 msgid "Discord settings saved."
 msgstr "Paramètres Discord enregistrés."
 
-#: app/app.py:1853
+#: app/app.py:1855
+msgid "The public URL must start with https:// (or http://)."
+msgstr "L'URL publique doit commencer par https:// (ou http://)."
+
+#: app/app.py:1871
+msgid "Paste at least one webhook URL."
+msgstr "Collez au moins une URL de webhook."
+
+#: app/app.py:1874
+#, python-format
+msgid "At most %(count)s webhook URLs at a time."
+msgstr "%(count)s URL de webhook au maximum à la fois."
+
+#: app/app.py:1884
+#, python-format
+msgid "Line %(number)s is not a Discord webhook URL."
+msgstr "La ligne %(number)s n'est pas une URL de webhook Discord."
+
+#: app/app.py:1892
+#, python-format
+msgid "Line %(number)s: %(error)s"
+msgstr "Ligne %(number)s : %(error)s"
+
+#: app/app.py:1911
+msgid "Confirm that each person cannot read the channel chosen for them."
+msgstr "Confirmez que chaque personne ne peut pas lire le canal choisi pour elle."
+
+#: app/app.py:1925
+#, python-format
+msgid "Row %(number)s: invalid webhook or person."
+msgstr "Ligne %(number)s : webhook ou personne invalide."
+
+#: app/app.py:1930
+#, python-format
+msgid "Row %(number)s: %(error)s"
+msgstr "Ligne %(number)s : %(error)s"
+
+#: app/app.py:1934
+#, python-format
+msgid "Webhook %(name)s now posts in another channel: check it again."
+msgstr ""
+"Le webhook %(name)s poste maintenant dans un autre canal : vérifiez-le à "
+"nouveau."
+
+#: app/app.py:1937
+#, python-format
+msgid "Webhook %(name)s: this channel is already bound."
+msgstr "Webhook %(name)s : ce canal est déjà rattaché."
+
+#: app/app.py:1941
+#, python-format
+msgid "Webhook %(name)s bound, but the warning could not be posted: %(error)s"
+msgstr ""
+"Webhook %(name)s rattaché, mais l'avertissement n'a pas pu être posté : "
+"%(error)s"
+
+#: app/app.py:1947
+#, python-format
+msgid ""
+"Channels bound by webhook for: %(names)s. Pin the warning posted in each "
+"channel if you can: a webhook cannot pin it."
+msgstr ""
+"Canaux rattachés par webhook pour : %(names)s. Épinglez l'avertissement "
+"posté dans chaque canal si vous le pouvez : un webhook ne peut pas "
+"l'épingler."
+
+#: app/app.py:1952
+msgid "No webhook was bound: choose a person for at least one."
+msgstr "Aucun webhook rattaché : choisissez une personne pour au moins l'un d'eux."
+
+#: app/app.py:1965
 msgid "Choose a person for this channel."
 msgstr "Choisissez une personne pour ce canal."
 
-#: app/app.py:1856
+#: app/app.py:1968
 #, python-format
 msgid "Confirm that %(name)s cannot read this channel."
 msgstr "Confirmez que %(name)s ne peut pas lire ce canal."
 
-#: app/app.py:1859 app/app.py:1870 app/app.py:1892 app/app.py:1902
+#: app/app.py:1971 app/app.py:1982 app/app.py:2008 app/app.py:2018
 msgid "Channel not found."
 msgstr "Canal introuvable."
 
-#: app/app.py:1867 app/templates/setup_discord.html:322
+#: app/app.py:1979 app/templates/setup_discord.html:329
 #, python-format
 msgid "Discord error: %(error)s"
 msgstr "Erreur Discord : %(error)s"
 
-#: app/app.py:1874
+#: app/app.py:1986 app/templates/setup_discord_webhooks.html:272
 msgid "This channel is already bound: detach it first."
 msgstr "Ce canal est déjà rattaché : détachez-le d'abord."
 
-#: app/app.py:1879
+#: app/app.py:1992
 #, python-format
 msgid ""
 "Channel #%(channel)s bound to %(name)s, but the warning could not be "
@@ -449,59 +524,67 @@ msgstr ""
 "Canal #%(channel)s rattaché à %(name)s, mais l'avertissement n'a pas pu "
 "être posté et épinglé : %(error)s"
 
-#: app/app.py:1882
+#: app/app.py:1995
 #, python-format
 msgid "Channel #%(channel)s bound to %(name)s."
 msgstr "Canal #%(channel)s rattaché à %(name)s."
 
-#: app/app.py:1890
+#: app/app.py:2004
+msgid ""
+"Channel detached. Also delete its webhook in Discord (Edit Channel → "
+"Integrations): its URL still lets anyone post there."
+msgstr ""
+"Canal détaché. Supprimez aussi son webhook dans Discord (Modifier le "
+"salon → Intégrations) : son URL permet encore à n'importe qui d'y poster."
+
+#: app/app.py:2006
 msgid "Channel detached."
 msgstr "Canal détaché."
 
-#: app/app.py:1900
+#: app/app.py:2016
 msgid "Channel language updated."
 msgstr "Langue du canal mise à jour."
 
-#: app/app.py:1911
+#: app/app.py:2027
 #, python-format
 msgid "The test message could not be sent: %(error)s"
 msgstr "Le message de test n'a pas pu être envoyé : %(error)s"
 
-#: app/app.py:1913
+#: app/app.py:2029
 msgid "Test message sent."
 msgstr "Message de test envoyé."
 
-#: app/app.py:1930
+#: app/app.py:2046
 msgid "The Discord bot is disabled on this instance."
 msgstr "Le bot Discord est désactivé sur cette instance."
 
-#: app/app.py:1932
+#: app/app.py:2048
 msgid "This command is not available yet."
 msgstr "Cette commande n'est pas encore disponible."
 
-#: app/app.py:1943
+#: app/app.py:2059
 #, python-format
 msgid "Successfully removed %(count)s gift ideas."
 msgstr "%(count)s idées de cadeaux supprimées avec succès."
 
-#: app/app.py:1949
+#: app/app.py:2065
 #, python-format
 msgid "Error occurred while running delete_old_gift_ideas: %(error)s"
 msgstr "Erreur lors de l'exécution de delete_old_gift_ideas : %(error)s"
 
-#: app/app.py:1959
+#: app/app.py:2075
 msgid "URL parameter is required"
 msgstr "Le paramètre URL est requis"
 
-#: app/app.py:1965
+#: app/app.py:2081
 msgid "No OG image found"
 msgstr "Aucune image OG trouvée"
 
-#: app/app.py:2007
+#: app/app.py:2123
 msgid "Guest user created successfully!"
 msgstr "Utilisateur invité créé avec succès !"
 
-#: app/app.py:2056
+#: app/app.py:2172
 #, python-format
 msgid ""
 "Guest user %(username)s deleted successfully! %(count)s purchased gift "
@@ -510,149 +593,149 @@ msgstr ""
 "Invité %(username)s supprimé avec succès ! %(count)s idées achetées "
 "supprimées."
 
-#: app/app.py:2058
+#: app/app.py:2174
 msgid "Guest user not found."
 msgstr "Utilisateur invité non trouvé."
 
-#: app/app.py:2073
+#: app/app.py:2189
 msgid "Guest login successful!"
 msgstr "Connexion invité réussie !"
 
-#: app/app.py:2076
+#: app/app.py:2192
 msgid "Invalid guest password"
 msgstr "Mot de passe invité invalide"
 
-#: app/app.py:2088
+#: app/app.py:2204
 msgid "Currency settings updated! Please restart to see changes"
 msgstr "Paramètres de devise mis à jour ! Redémarrez pour voir les changements"
 
-#: app/app.py:2101
+#: app/app.py:2217
 msgid "Self-registration settings updated successfully!"
 msgstr "Paramètres d'auto-inscription mis à jour avec succès !"
 
-#: app/app.py:2144
+#: app/app.py:2260
 #, python-format
 msgid "Shared list \"%(name)s\" created successfully!"
 msgstr "Liste partagée « %(name)s » créée avec succès !"
 
-#: app/app.py:2181 app/app.py:2209
+#: app/app.py:2297 app/app.py:2325
 msgid "Shared list not found."
 msgstr "Liste partagée introuvable."
 
-#: app/app.py:2186
+#: app/app.py:2302
 msgid "Only the list owner can delete this shared list."
 msgstr "Seul le propriétaire de la liste peut supprimer cette liste partagée."
 
-#: app/app.py:2197
+#: app/app.py:2313
 #, python-format
 msgid "Shared list \"%(name)s\" deleted successfully!"
 msgstr "Liste partagée « %(name)s » supprimée avec succès !"
 
-#: app/app.py:2214
+#: app/app.py:2330
 msgid "Only the list owner can edit members."
 msgstr "Seul le propriétaire de la liste peut modifier les membres."
 
-#: app/app.py:2226
+#: app/app.py:2342
 #, python-format
 msgid "Members updated for \"%(name)s\"!"
 msgstr "Membres mis à jour pour « %(name)s » !"
 
-#: app/app.py:2238
+#: app/app.py:2354
 msgid "Link sharing settings updated!"
 msgstr "Paramètres de partage par lien mis à jour !"
 
-#: app/app.py:2247
+#: app/app.py:2363
 msgid "Link sharing feature is currently disabled by administrator."
 msgstr "Le partage par lien est actuellement désactivé par l'administrateur."
 
-#: app/app.py:2263
+#: app/app.py:2379
 msgid "Target not found"
 msgstr "Cible introuvable"
 
-#: app/app.py:2270
+#: app/app.py:2386
 msgid "You are not a member of this shared list"
 msgstr "Vous n'êtes pas membre de cette liste partagée"
 
-#: app/app.py:2275
+#: app/app.py:2391
 msgid "You can only manage your own sharing settings"
 msgstr "Vous ne pouvez gérer que vos propres paramètres de partage"
 
-#: app/app.py:2302
+#: app/app.py:2418
 msgid "New share link created!"
 msgstr "Nouveau lien de partage créé !"
 
-#: app/app.py:2311
+#: app/app.py:2427
 msgid "Share link activated!"
 msgstr "Lien de partage activé !"
 
-#: app/app.py:2311
+#: app/app.py:2427
 msgid "Share link deactivated!"
 msgstr "Lien de partage désactivé !"
 
-#: app/app.py:2325
+#: app/app.py:2441
 #, python-format
 msgid "Share link extended by %(days)s days! New expiry: %(expiry)s"
 msgstr ""
 "Lien de partage prolongé de %(days)s jours ! Nouvelle expiration : "
 "%(expiry)s"
 
-#: app/app.py:2336
+#: app/app.py:2452
 msgid "Share link deleted!"
 msgstr "Lien de partage supprimé !"
 
-#: app/app.py:2401 app/app.py:2408 app/app.py:2461 app/app.py:2468
+#: app/app.py:2517 app/app.py:2524 app/app.py:2577 app/app.py:2584
 msgid "Share link not found or expired"
 msgstr "Lien de partage introuvable ou expiré"
 
-#: app/app.py:2412
+#: app/app.py:2528
 msgid "Purchases not allowed for this share link"
 msgstr "Les achats ne sont pas autorisés pour ce lien de partage"
 
-#: app/app.py:2417 app/app.py:2475
+#: app/app.py:2533 app/app.py:2591
 msgid "Gift idea not found"
 msgstr "Idée de cadeau introuvable"
 
-#: app/app.py:2422
+#: app/app.py:2538
 msgid "Visitor name is required"
 msgstr "Le nom du visiteur est requis"
 
-#: app/app.py:2454
+#: app/app.py:2570
 msgid "Item already purchased"
 msgstr "Article déjà acheté"
 
-#: app/app.py:2480
+#: app/app.py:2596
 msgid "Visitor ID required"
 msgstr "Identifiant du visiteur requis"
 
-#: app/app.py:2504
+#: app/app.py:2620
 msgid "You can only cancel your own purchases"
 msgstr "Vous ne pouvez annuler que vos propres achats"
 
-#: app/app.py:2582 app/app.py:2606 app/app.py:2667
+#: app/app.py:2698 app/app.py:2722 app/app.py:2783
 msgid "Invalid amount."
 msgstr "Montant invalide."
 
-#: app/app.py:2588
+#: app/app.py:2704
 msgid "Budget saved."
 msgstr "Budget enregistré."
 
-#: app/app.py:2594
+#: app/app.py:2710
 msgid "Budget removed."
 msgstr "Budget supprimé."
 
-#: app/app.py:2612
+#: app/app.py:2728
 msgid "Expense added."
 msgstr "Dépense ajoutée."
 
-#: app/app.py:2628
+#: app/app.py:2744
 msgid "Expense deleted."
 msgstr "Dépense supprimée."
 
-#: app/app.py:2630
+#: app/app.py:2746
 msgid "Expense not found."
 msgstr "Dépense introuvable."
 
-#: app/app.py:2644
+#: app/app.py:2760
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
@@ -660,25 +743,25 @@ msgstr ""
 "Des remboursements sont enregistrés dans cette famille : clôturez plutôt "
 "la famille sur la page « Qui doit à qui »."
 
-#: app/app.py:2648
+#: app/app.py:2764
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr "Les budgets et dépenses pour %(name)s ont été réinitialisés."
 
-#: app/app.py:2674
+#: app/app.py:2790
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr "Achat de « %(name)s » mis à jour."
 
-#: app/app.py:2733
+#: app/app.py:2849
 msgid "This reimbursement cannot be recorded."
 msgstr "Ce remboursement ne peut pas être enregistré."
 
-#: app/app.py:2737
+#: app/app.py:2853
 msgid "Reimbursement recorded."
 msgstr "Remboursement enregistré."
 
-#: app/app.py:2749
+#: app/app.py:2865
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr ""
 "Les budgets, dépenses et remboursements de cette famille ont été "
@@ -701,45 +784,45 @@ msgstr "Accès administrateur requis."
 msgid "%(name)s (deleted)"
 msgstr "%(name)s (supprimé)"
 
-#: app/discord_bot.py:387
+#: app/discord_bot.py:472
 #, python-format
 msgid "%(name)s (via the share link)"
 msgstr "%(name)s (via le lien de partage)"
 
-#: app/discord_bot.py:410
+#: app/discord_bot.py:495
 #, python-format
 msgid "**%(name)s** added a gift to their list"
 msgstr "**%(name)s** a ajouté un cadeau à sa liste"
 
-#: app/discord_bot.py:412
+#: app/discord_bot.py:497
 #, python-format
 msgid "**%(adder)s** added an idea for **%(name)s**"
 msgstr "**%(adder)s** a ajouté une idée pour **%(name)s**"
 
-#: app/discord_bot.py:416
+#: app/discord_bot.py:501
 #, python-format
 msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s** (%(price)s)"
 msgstr "**%(buyer)s** a acheté *%(gift)s* pour **%(name)s** (%(price)s)"
 
-#: app/discord_bot.py:419
+#: app/discord_bot.py:504
 #, python-format
 msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s**"
 msgstr "**%(buyer)s** a acheté *%(gift)s* pour **%(name)s**"
 
-#: app/discord_bot.py:421
+#: app/discord_bot.py:506
 #, python-format
 msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
 msgstr "**%(buyer)s** a annulé l'achat de *%(gift)s* pour **%(name)s**"
 
-#: app/discord_bot.py:430
+#: app/discord_bot.py:515
 msgid "Price"
 msgstr "Prix"
 
-#: app/discord_bot.py:438
+#: app/discord_bot.py:523
 msgid "See the list"
 msgstr "Voir la liste"
 
-#: app/discord_bot.py:443
+#: app/discord_bot.py:528
 #, python-format
 msgid ""
 "**This channel will receive the purchases and the ideas added for "
@@ -754,11 +837,11 @@ msgstr ""
 "charge. Giftmanager ne vérifie pas qui lit ce canal : c'est la "
 "responsabilité des administrateurs du serveur Discord."
 
-#: app/discord_bot.py:476
+#: app/discord_bot.py:563
 msgid "This channel is not bound."
 msgstr "Ce canal n'est pas rattaché."
 
-#: app/discord_bot.py:478
+#: app/discord_bot.py:565
 #, python-format
 msgid ""
 "Test message from Giftmanager: the alerts for **%(name)s** will be posted"
@@ -866,6 +949,7 @@ msgstr "URL d'image invalide. Veuillez saisir une URL valide."
 #: app/templates/manage_sharing.html:116 app/templates/my_ideas.html:206
 #: app/templates/noideas.html:166 app/templates/register.html:120
 #: app/templates/secret_santa_assignment.html:124
+#: app/templates/setup_discord_webhooks.html:306
 #: app/templates/table_view.html:129 app/templates/user_gift_ideas.html:255
 msgid "Back"
 msgstr "Retour"
@@ -1009,6 +1093,7 @@ msgstr "Ajouter"
 #: app/templates/manage_groups.html:209
 #: app/templates/manage_guest_users.html:250
 #: app/templates/manage_users.html:181 app/templates/setup_discord.html:190
+#: app/templates/setup_discord_webhooks.html:190
 #: app/templates/setup_oidc.html:190
 msgid "Admin Dashboard"
 msgstr "Tableau de bord administrateur"
@@ -1020,6 +1105,7 @@ msgstr "Tableau de bord administrateur"
 #: app/templates/manage_groups.html:215
 #: app/templates/manage_guest_users.html:256
 #: app/templates/manage_users.html:187 app/templates/setup_discord.html:196
+#: app/templates/setup_discord_webhooks.html:196
 #: app/templates/setup_oidc.html:196
 msgid "Management"
 msgstr "Gestion"
@@ -1032,6 +1118,7 @@ msgstr "Gestion"
 #: app/templates/manage_groups.html:217
 #: app/templates/manage_guest_users.html:258
 #: app/templates/manage_users.html:189 app/templates/setup_discord.html:198
+#: app/templates/setup_discord_webhooks.html:198
 #: app/templates/setup_oidc.html:198
 msgid "Users"
 msgstr "Utilisateurs"
@@ -1044,7 +1131,9 @@ msgstr "Utilisateurs"
 #: app/templates/manage_groups.html:220
 #: app/templates/manage_guest_users.html:261
 #: app/templates/manage_users.html:192 app/templates/secret_santa.html:6
-#: app/templates/setup_discord.html:201 app/templates/setup_oidc.html:201
+#: app/templates/setup_discord.html:201
+#: app/templates/setup_discord_webhooks.html:201
+#: app/templates/setup_oidc.html:201
 msgid "Secret Santa"
 msgstr "Secret Santa"
 
@@ -1055,6 +1144,7 @@ msgstr "Secret Santa"
 #: app/templates/manage_groups.html:223
 #: app/templates/manage_guest_users.html:264
 #: app/templates/manage_users.html:195 app/templates/setup_discord.html:204
+#: app/templates/setup_discord_webhooks.html:204
 #: app/templates/setup_oidc.html:204
 msgid "Add User"
 msgstr "Ajouter un utilisateur"
@@ -1066,6 +1156,7 @@ msgstr "Ajouter un utilisateur"
 #: app/templates/manage_groups.html:226
 #: app/templates/manage_guest_users.html:267
 #: app/templates/manage_users.html:198 app/templates/setup_discord.html:207
+#: app/templates/setup_discord_webhooks.html:207
 #: app/templates/setup_oidc.html:207
 msgid "Families"
 msgstr "Familles"
@@ -1077,6 +1168,7 @@ msgstr "Familles"
 #: app/templates/manage_groups.html:229
 #: app/templates/manage_guest_users.html:270
 #: app/templates/manage_users.html:201 app/templates/setup_discord.html:210
+#: app/templates/setup_discord_webhooks.html:210
 #: app/templates/setup_oidc.html:210
 msgid "Guest Users"
 msgstr "Invités"
@@ -1088,6 +1180,7 @@ msgstr "Invités"
 #: app/templates/manage_groups.html:234
 #: app/templates/manage_guest_users.html:275
 #: app/templates/manage_users.html:206 app/templates/setup_discord.html:215
+#: app/templates/setup_discord_webhooks.html:215
 #: app/templates/setup_oidc.html:215
 msgid "Configuration & Maintenance"
 msgstr "Configuration et maintenance"
@@ -1100,6 +1193,7 @@ msgstr "Configuration et maintenance"
 #: app/templates/manage_groups.html:236
 #: app/templates/manage_guest_users.html:277
 #: app/templates/manage_users.html:208 app/templates/setup_discord.html:217
+#: app/templates/setup_discord_webhooks.html:217
 #: app/templates/setup_oidc.html:217
 msgid "Deletion Script"
 msgstr "Script de suppression"
@@ -1111,6 +1205,7 @@ msgstr "Script de suppression"
 #: app/templates/manage_groups.html:239
 #: app/templates/manage_guest_users.html:280
 #: app/templates/manage_users.html:211 app/templates/setup_discord.html:220
+#: app/templates/setup_discord_webhooks.html:220
 #: app/templates/setup_oidc.html:220
 msgid "Email Settings"
 msgstr "Paramètres email"
@@ -1122,6 +1217,7 @@ msgstr "Paramètres email"
 #: app/templates/manage_groups.html:242
 #: app/templates/manage_guest_users.html:283
 #: app/templates/manage_users.html:214 app/templates/setup_discord.html:223
+#: app/templates/setup_discord_webhooks.html:223
 #: app/templates/setup_oidc.html:223
 msgid "Login Settings"
 msgstr "Paramètres de connexion"
@@ -1133,6 +1229,7 @@ msgstr "Paramètres de connexion"
 #: app/templates/manage_groups.html:245
 #: app/templates/manage_guest_users.html:286
 #: app/templates/manage_users.html:217 app/templates/setup_discord.html:226
+#: app/templates/setup_discord_webhooks.html:226
 #: app/templates/setup_oidc.html:226
 msgid "OIDC Settings"
 msgstr "Paramètres OIDC"
@@ -1144,6 +1241,7 @@ msgstr "Paramètres OIDC"
 #: app/templates/manage_groups.html:248
 #: app/templates/manage_guest_users.html:289
 #: app/templates/manage_users.html:220 app/templates/setup_discord.html:229
+#: app/templates/setup_discord_webhooks.html:229
 #: app/templates/setup_oidc.html:229
 msgid "Advanced"
 msgstr "Avancé"
@@ -1155,6 +1253,7 @@ msgstr "Avancé"
 #: app/templates/manage_groups.html:251
 #: app/templates/manage_guest_users.html:292
 #: app/templates/manage_users.html:223 app/templates/setup_discord.html:232
+#: app/templates/setup_discord_webhooks.html:232
 #: app/templates/setup_oidc.html:232
 msgid "Discord"
 msgstr "Discord"
@@ -1166,6 +1265,7 @@ msgstr "Discord"
 #: app/templates/manage_groups.html:262
 #: app/templates/manage_guest_users.html:303
 #: app/templates/manage_users.html:234 app/templates/setup_discord.html:243
+#: app/templates/setup_discord_webhooks.html:243
 #: app/templates/setup_oidc.html:243
 msgid "Toggle menu"
 msgstr "Afficher/masquer le menu"
@@ -1181,6 +1281,7 @@ msgstr "Bienvenue !"
 #: app/templates/manage_groups.html:267
 #: app/templates/manage_guest_users.html:308
 #: app/templates/manage_users.html:239 app/templates/setup_discord.html:248
+#: app/templates/setup_discord_webhooks.html:248
 #: app/templates/setup_oidc.html:248
 msgid "To Dashboard"
 msgstr "Vers le tableau de bord"
@@ -1227,8 +1328,9 @@ msgstr "Non"
 #: app/templates/advanced.html:356 app/templates/advanced.html:381
 #: app/templates/bought_items.html:164
 #: app/templates/manage_shared_lists.html:280
-#: app/templates/setup_discord.html:304 app/templates/setup_discord.html:359
-#: app/templates/setup_profile.html:71 app/templates/user_gift_ideas.html:345
+#: app/templates/setup_discord.html:286 app/templates/setup_discord.html:311
+#: app/templates/setup_discord.html:370 app/templates/setup_profile.html:71
+#: app/templates/user_gift_ideas.html:345
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -1689,6 +1791,7 @@ msgstr "Saisissez la valeur estimée"
 
 #: app/templates/edit_idea.html:268 app/templates/manage_shared_lists.html:284
 #: app/templates/manage_sharing.html:311 app/templates/manage_users.html:319
+#: app/templates/setup_discord_webhooks.html:301
 #: app/templates/shared_list_public.html:287
 #: app/templates/user_gift_ideas.html:450
 msgid "Cancel"
@@ -2354,6 +2457,7 @@ msgid "Assigned to:"
 msgstr "Attribué à :"
 
 #: app/templates/setup_discord.html:268
+#: app/templates/setup_discord_webhooks.html:260
 msgid "Each channel is read by the family of one person, never by that person."
 msgstr ""
 "Chaque canal est lu par la famille d'une personne, jamais par cette "
@@ -2385,11 +2489,23 @@ msgstr ""
 msgid "Enable it in the advanced settings."
 msgstr "Activez-le dans les paramètres avancés."
 
-#: app/templates/setup_discord.html:281
+#: app/templates/setup_discord.html:282
+msgid "Public URL of Giftmanager"
+msgstr "URL publique de Giftmanager"
+
+#: app/templates/setup_discord.html:284
+msgid "Used for the links in the messages and for the interactions URL."
+msgstr "Utilisée pour les liens des messages et pour l'URL d'interactions."
+
+#: app/templates/setup_discord.html:293
 msgid "Discord application"
 msgstr "Application Discord"
 
-#: app/templates/setup_discord.html:282
+#: app/templates/setup_discord.html:294
+msgid "Not needed for channels bound by webhook."
+msgstr "Inutile pour les canaux rattachés par webhook."
+
+#: app/templates/setup_discord.html:294
 msgid ""
 "Create an application with a bot on the Discord developer portal, then "
 "copy its identifiers here."
@@ -2397,32 +2513,24 @@ msgstr ""
 "Créez une application avec un bot sur le portail développeur Discord, "
 "puis copiez ses identifiants ici."
 
-#: app/templates/setup_discord.html:286
+#: app/templates/setup_discord.html:298
 msgid "Application ID"
 msgstr "ID d'application"
 
-#: app/templates/setup_discord.html:290
+#: app/templates/setup_discord.html:302
 msgid "Public key"
 msgstr "Clé publique"
 
-#: app/templates/setup_discord.html:294
+#: app/templates/setup_discord.html:306
 msgid "Bot token"
 msgstr "Token du bot"
 
-#: app/templates/setup_discord.html:296
+#: app/templates/setup_discord.html:308
 #, python-format
 msgid "Set (%(end)s): leave empty to keep it"
 msgstr "Défini (%(end)s) : laisser vide pour le conserver"
 
-#: app/templates/setup_discord.html:299
-msgid "Public URL of Giftmanager"
-msgstr "URL publique de Giftmanager"
-
-#: app/templates/setup_discord.html:301
-msgid "Used for the links in the messages and for the interactions URL."
-msgstr "Utilisée pour les liens des messages et pour l'URL d'interactions."
-
-#: app/templates/setup_discord.html:311
+#: app/templates/setup_discord.html:318
 msgid ""
 "Interactions endpoint URL (to paste in the developer portal, General "
 "information)"
@@ -2430,59 +2538,73 @@ msgstr ""
 "URL d'interactions (à coller dans le portail développeur, General "
 "information)"
 
-#: app/templates/setup_discord.html:315
+#: app/templates/setup_discord.html:322
 msgid "Invite the bot to a Discord server"
 msgstr "Inviter le bot sur un serveur Discord"
 
-#: app/templates/setup_discord.html:325
+#: app/templates/setup_discord.html:332
 #, python-format
 msgid "Discord error on the server %(server)s: %(error)s"
 msgstr "Erreur Discord sur le serveur %(server)s : %(error)s"
 
-#: app/templates/setup_discord.html:330
+#: app/templates/setup_discord.html:337
 msgid "Bound channels"
 msgstr "Canaux rattachés"
 
-#: app/templates/setup_discord.html:332
+#: app/templates/setup_discord.html:339
 msgid "No channel is bound yet: nothing is posted."
 msgstr "Aucun canal n'est encore rattaché : rien n'est posté."
 
-#: app/templates/setup_discord.html:339
+#: app/templates/setup_discord.html:346
+#: app/templates/setup_discord_webhooks.html:269
+#, python-format
+msgid "Webhook %(name)s"
+msgstr "Webhook %(name)s"
+
+#: app/templates/setup_discord.html:346
+#: app/templates/setup_discord_webhooks.html:270
+#, python-format
+msgid "server %(id)s"
+msgstr "serveur %(id)s"
+
+#: app/templates/setup_discord.html:350
 #, python-format
 msgid "For %(name)s"
 msgstr "Pour %(name)s"
 
-#: app/templates/setup_discord.html:340
+#: app/templates/setup_discord.html:351
 #, python-format
 msgid "Bound on %(date)s by %(admin)s"
 msgstr "Rattaché le %(date)s par %(admin)s"
 
-#: app/templates/setup_discord.html:344
+#: app/templates/setup_discord.html:355
 msgid "Send a test message"
 msgstr "Envoyer un message de test"
 
-#: app/templates/setup_discord.html:347
+#: app/templates/setup_discord.html:358
 msgid "Detach this channel? Nothing will be posted there any more."
 msgstr "Détacher ce canal ? Plus rien n'y sera posté."
 
-#: app/templates/setup_discord.html:348
+#: app/templates/setup_discord.html:359
 msgid "Detach"
 msgstr "Détacher"
 
-#: app/templates/setup_discord.html:353 app/templates/setup_discord.html:379
+#: app/templates/setup_discord.html:364 app/templates/setup_discord.html:390
+#: app/templates/setup_discord_webhooks.html:286
 msgid "Language of the alerts"
 msgstr "Langue des alertes"
 
-#: app/templates/setup_discord.html:362
+#: app/templates/setup_discord.html:373
 #, python-format
 msgid "Last error (%(date)s): %(error)s"
 msgstr "Dernière erreur (%(date)s) : %(error)s"
 
-#: app/templates/setup_discord.html:370
+#: app/templates/setup_discord.html:381
+#: app/templates/setup_discord_webhooks.html:277
 msgid "Person this channel is about"
 msgstr "Personne concernée par ce canal"
 
-#: app/templates/setup_discord.html:388
+#: app/templates/setup_discord.html:399
 msgid ""
 "I confirm that this person cannot read this channel. Giftmanager does not"
 " check it."
@@ -2490,11 +2612,11 @@ msgstr ""
 "Je confirme que cette personne ne peut pas lire ce canal. Giftmanager ne "
 "le vérifie pas."
 
-#: app/templates/setup_discord.html:395
+#: app/templates/setup_discord.html:406
 msgid "Suggested channels"
 msgstr "Canaux proposés"
 
-#: app/templates/setup_discord.html:396
+#: app/templates/setup_discord.html:407
 msgid ""
 "These channels are named after a person (e.g. gifts_john). Nothing is "
 "posted in a channel until you validate it."
@@ -2502,29 +2624,100 @@ msgstr ""
 "Ces canaux portent le nom d'une personne (ex. cadeaux_john). Rien n'est "
 "posté dans un canal tant que vous ne l'avez pas validé."
 
-#: app/templates/setup_discord.html:403
+#: app/templates/setup_discord.html:414
 msgid "Validate"
 msgstr "Valider"
 
-#: app/templates/setup_discord.html:413
+#: app/templates/setup_discord.html:424
 msgid "Bind a channel"
 msgstr "Rattacher un canal"
 
-#: app/templates/setup_discord.html:416
+#: app/templates/setup_discord.html:427
 msgid "Channel"
 msgstr "Canal"
 
-#: app/templates/setup_discord.html:426
+#: app/templates/setup_discord.html:437
+#: app/templates/setup_discord_webhooks.html:302
 msgid "Bind"
 msgstr "Rattacher"
 
-#: app/templates/setup_discord.html:431
+#: app/templates/setup_discord.html:442
 msgid ""
 "No other text channel is visible to the bot. Invite it to a server, or "
 "give it access to the channel."
 msgstr ""
 "Le bot ne voit aucun autre salon textuel. Invitez-le sur un serveur, ou "
 "donnez-lui accès au salon."
+
+#: app/templates/setup_discord.html:447
+#: app/templates/setup_discord_webhooks.html:6
+#: app/templates/setup_discord_webhooks.html:246
+msgid "Bind channels by webhook"
+msgstr "Rattacher des canaux par webhook"
+
+#: app/templates/setup_discord.html:448
+msgid ""
+"For a server where nobody can invite the bot (no \"Manage Server\" "
+"permission). Only the alerts work this way: no commands."
+msgstr ""
+"Pour un serveur où personne ne peut inviter le bot (pas de permission « "
+"Gérer le serveur »). Seules les alertes fonctionnent ainsi : pas de "
+"commandes."
+
+#: app/templates/setup_discord.html:450
+msgid ""
+"In Discord, for each gifts channel: Edit Channel → Integrations → "
+"Webhooks → New Webhook (needs \"Manage Webhooks\")."
+msgstr ""
+"Dans Discord, pour chaque canal cadeaux : Modifier le salon → "
+"Intégrations → Webhooks → Nouveau webhook (il faut « Gérer les webhooks "
+"»)."
+
+#: app/templates/setup_discord.html:451
+msgid ""
+"Name the webhook after the channel (e.g. gifts_john): the person is "
+"suggested from this name."
+msgstr ""
+"Nommez le webhook comme le canal (ex. cadeaux_john) : la personne est "
+"proposée d'après ce nom."
+
+#: app/templates/setup_discord.html:452
+msgid ""
+"Copy the webhook URL and paste it below, one per line. A webhook URL lets"
+" anyone post in the channel: keep it secret."
+msgstr ""
+"Copiez l'URL du webhook et collez-la ci-dessous, une par ligne. Une URL "
+"de webhook permet à n'importe qui de poster dans le canal : gardez-la "
+"secrète."
+
+#: app/templates/setup_discord.html:455
+msgid "Webhook URLs"
+msgstr "URL des webhooks"
+
+#: app/templates/setup_discord.html:458
+msgid "Check the webhooks"
+msgstr "Vérifier les webhooks"
+
+#: app/templates/setup_discord_webhooks.html:261
+msgid ""
+"Check the person of each webhook. Giftmanager does not check who reads a "
+"channel: this is the responsibility of the Discord server administrators."
+msgstr ""
+"Vérifiez la personne de chaque webhook. Giftmanager ne vérifie pas qui "
+"lit un canal : c'est la responsabilité des administrateurs du serveur "
+"Discord."
+
+#: app/templates/setup_discord_webhooks.html:279
+msgid "— Ignore this webhook —"
+msgstr "— Ignorer ce webhook —"
+
+#: app/templates/setup_discord_webhooks.html:298
+msgid ""
+"I confirm that each person cannot read the channel chosen for them. "
+"Giftmanager does not check it."
+msgstr ""
+"Je confirme que chaque personne ne peut pas lire le canal choisi pour "
+"elle. Giftmanager ne le vérifie pas."
 
 #: app/templates/setup_oidc.html:6 app/templates/setup_oidc.html:246
 msgid "Setup OIDC Configuration"

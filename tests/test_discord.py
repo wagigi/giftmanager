@@ -40,6 +40,7 @@ class FakeDiscord:
     def __init__(self):
         self.calls = []
         self.fail = {}
+        self.webhooks = {}  # (id, token) -> {"channel_id", "guild_id", "name"}
         self.guilds = [GUILD, {"id": "300", "name": "Famille maternelle"}]
         self.channels = {
             "100": [
@@ -53,9 +54,24 @@ class FakeDiscord:
 
     def request(self, method, url, json=None, headers=None, timeout=None):
         assert url.startswith(API)
-        assert headers["Authorization"] == "Bot test-token"
         path = url[len(API):]
         self.calls.append((method, path, json))
+        webhook = re.fullmatch(r"/webhooks/(\d+)/([\w-]+)(\?wait=true|/messages/\d+)?", path)
+        if webhook:
+            assert "Authorization" not in headers  # a webhook call never carries the bot token
+            key = webhook.group(1, 2)
+            failing = path.split("?")[0] in self.fail and method in getattr(self, "fail_methods", {"GET", "POST"})
+            if failing or key not in self.webhooks:
+                return FakeResponse(self.fail.get(path.split("?")[0], 404), {"message": "Unknown Webhook"})
+            if method == "GET":
+                answer = dict({"type": 1}, **self.webhooks[key], id=key[0])
+                if getattr(self, "move_after_get", None):  # moved in Discord right after this read
+                    self.webhooks[key]["channel_id"] = self.move_after_get
+                return FakeResponse(200, answer)
+            if method == "DELETE":
+                return FakeResponse(204)
+            return FakeResponse(200, {"id": str(9000 + len(self.calls)), "channel_id": self.webhooks[key]["channel_id"]})
+        assert headers["Authorization"] == "Bot test-token"
         if path in self.fail:
             return FakeResponse(self.fail[path], {"message": "Missing Access"})
         if path == "/users/@me/guilds":
@@ -190,18 +206,18 @@ def test_suggest_recipient(discord_module):
 def test_credentials_are_validated(client, env, discord_module):
     login(client, "admin")
     response = client.post("/setup_discord/credentials", data={
-        "application_id": "abc", "public_key": "xyz", "bot_token": "", "public_url": "gifts.example.com"})
+        "application_id": "abc", "public_key": "xyz", "bot_token": ""})
     assert is_redirect_to(response, "/setup_discord")
-    assert len([f for f in flashes(client) if f[0] == "danger"]) == 4
+    assert len([f for f in flashes(client) if f[0] == "danger"]) == 3
     with env.module.app.app_context():
         assert discord_module.discord_settings()["application_id"] == ""
 
 
 def test_credentials_saved_and_empty_token_kept(client, env, discord_module):
     login(client, "admin")
-    data = {"application_id": "123", "public_key": "AB" * 32, "bot_token": "secret-1",
-            "public_url": "https://gifts.example.com/"}
+    data = {"application_id": "123", "public_key": "AB" * 32, "bot_token": "secret-1"}
     client.post("/setup_discord/credentials", data=data)
+    client.post("/setup_discord/public_url", data={"public_url": "https://gifts.example.com/"})
     client.post("/setup_discord/credentials", data=dict(data, bot_token=""))
     with env.module.app.app_context():
         settings = discord_module.discord_settings()
@@ -641,3 +657,319 @@ def test_discord_json_keeps_a_readable_mode(client, env, fake_discord):
     umask = os.umask(0)
     os.umask(umask)
     assert stat.S_IMODE(os.stat(env.discord_file).st_mode) == 0o666 & ~umask
+
+
+# --- Channels bound by webhook ---------------------------------------------------------------
+
+WEBHOOK_TOKEN = "tok_" + "a" * 60
+
+
+def webhook_url(webhook_id, token=WEBHOOK_TOKEN):
+    return f"https://discord.com/api/webhooks/{webhook_id}/{token}"
+
+
+@pytest.fixture
+def webhook_only(env, discord_module, monkeypatch):
+    """Bot not configured at all (nobody can invite it): only webhooks, alerts enabled."""
+    fake = FakeDiscord()
+    fake.webhooks = {
+        ("801", WEBHOOK_TOKEN): {"channel_id": "701", "guild_id": "600", "name": "cadeaux_alice"},
+        ("802", WEBHOOK_TOKEN): {"channel_id": "702", "guild_id": "600", "name": "Bob"},
+        ("803", WEBHOOK_TOKEN): {"channel_id": "703", "guild_id": "600", "name": "Captain Hook"},
+    }
+    monkeypatch.setattr(discord_module, "requests", fake)
+    env.set_env("ENABLE_DISCORD", "true")
+    env.set_env("APP_PUBLIC_URL", "https://gifts.example.com")
+    return fake
+
+
+@pytest.mark.parametrize("url, parsed", [
+    (webhook_url("801"), ("801", WEBHOOK_TOKEN)),
+    ("https://discordapp.com/api/webhooks/801/" + WEBHOOK_TOKEN, ("801", WEBHOOK_TOKEN)),
+    ("https://canary.discord.com/api/v10/webhooks/801/" + WEBHOOK_TOKEN + "/", ("801", WEBHOOK_TOKEN)),
+    ("https://evil.example.com/api/webhooks/801/" + WEBHOOK_TOKEN, None),
+    ("https://discord.com.evil.example/api/webhooks/801/" + WEBHOOK_TOKEN, None),
+    ("http://discord.com/api/webhooks/801/" + WEBHOOK_TOKEN, None),
+    ("https://discord.com/api/webhooks/801/short", None),
+    ("https://discord.com/api/webhooks/abc/" + WEBHOOK_TOKEN, None),
+    ("https://discord.com/api/webhooks/801/" + WEBHOOK_TOKEN + "/../../users", None),
+])
+def test_parse_webhook_url(discord_module, url, parsed):
+    assert discord_module.parse_webhook_url(url) == parsed
+
+
+def test_public_url_can_be_saved_without_bot_credentials(client, env, discord_module):
+    login(client, "admin")
+    client.post("/setup_discord/public_url", data={"public_url": "gifts.example.com"})
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == ""
+    client.post("/setup_discord/public_url", data={"public_url": "https://gifts.example.com/"})
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == "https://gifts.example.com"
+
+
+def test_webhook_preview_suggests_people_and_hides_tokens(client, env, webhook_only):
+    client.get("/set_language/en")
+    login(client, "admin")
+    response = client.post("/setup_discord/webhooks/preview", data={"webhook_urls": "\n".join([
+        webhook_url("801"), webhook_url("802"), webhook_url("803"), webhook_url("801"),
+        "https://evil.example.com/hook", webhook_url("899")])})
+    page = response.get_data(as_text=True)
+    assert response.headers["Cache-Control"] == "no-store"
+    assert page.count('name="url_') == 3                        # duplicates are read once
+    assert re.search(r'value="alice" selected', page)            # cadeaux_alice
+    assert re.search(r'value="bob" selected', page)              # "Bob": prefix added
+    assert "Line 5 is not a Discord webhook URL." in page        # and the line is not shown back
+    assert "evil.example.com" not in page
+    assert "Line 6: 404 Unknown Webhook" in page
+    assert env.discord()["channels"] == {}                       # nothing bound yet
+    assert [c for c in webhook_only.calls if c[0] == "POST"] == []
+
+
+def test_webhook_preview_limits(client, env, webhook_only):
+    login(client, "admin")
+    assert is_redirect_to(client.post("/setup_discord/webhooks/preview", data={"webhook_urls": "  "}), "/setup_discord")
+    too_many = "\n".join(webhook_url(str(900 + i)) for i in range(31))
+    assert is_redirect_to(client.post("/setup_discord/webhooks/preview", data={"webhook_urls": too_many}), "/setup_discord")
+    assert webhook_only.calls == []
+
+
+WEBHOOK_CHANNELS = {"801": "701", "802": "702", "803": "703"}
+
+
+def bind_form(rows, confirm=True):
+    data = {"count": str(len(rows))}
+    for index, (url, recipient) in enumerate(rows):
+        data.update({f"url_{index}": url, f"recipient_{index}": recipient, f"language_{index}": "en",
+                     f"channel_{index}": WEBHOOK_CHANNELS.get(url.split("/")[-2], "")})
+    if confirm:
+        data["confirm"] = "on"
+    return data
+
+
+def test_webhook_binding_requires_confirmation(client, env, webhook_only):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")], confirm=False))
+    assert env.discord()["channels"] == {}
+
+
+def test_webhooks_are_bound_and_warned_without_pinning(client, env, webhook_only):
+    client.get("/set_language/en")
+    login(client, "admin")
+    response = client.post("/setup_discord/webhooks/bind", data=bind_form([
+        (webhook_url("801"), "alice"), (webhook_url("802"), "bob"), (webhook_url("803"), ""),
+        (webhook_url("801"), "carol"),             # same channel twice: refused
+        (webhook_url("802"), "guest_smith"),       # not a regular account
+    ]))
+    assert is_redirect_to(response, "/setup_discord")
+    channels = env.discord()["channels"]
+    assert sorted(channels) == ["701", "702"]
+    assert channels["701"]["recipient"] == "alice" and channels["701"]["kind"] == "webhook"
+    assert channels["701"]["webhook"] == {"id": "801", "token": WEBHOOK_TOKEN, "name": "cadeaux_alice"}
+    posts = [(path, body) for method, path, body in webhook_only.calls if method == "POST"]
+    assert [path for path, _ in posts] == [f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true", f"/webhooks/802/{WEBHOOK_TOKEN}?wait=true"]
+    assert "Alice Smith" in posts[0][1]["content"] and posts[0][1]["username"] == "Giftmanager"
+    assert posts[0][1]["allowed_mentions"] == {"parse": []}
+    assert not any(method == "PUT" for method, _, _ in webhook_only.calls)  # a webhook cannot pin
+    messages = [message for _, message in flashes(client)]
+    assert any("Alice Smith, Bob Smith" in m for m in messages)
+    assert any("already bound" in m for m in messages)
+
+
+def test_page_never_shows_webhook_tokens(client, env, webhook_only):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    page = client.get("/setup_discord").get_data(as_text=True)
+    assert WEBHOOK_TOKEN not in page
+    assert "cadeaux_alice" in page
+
+
+def test_alerts_through_webhooks(client, env, webhook_only, discord_module):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    webhook_only.calls.clear()
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, later(6)) == 1
+    assert [method for method, _, _ in webhook_only.calls] == ["GET", "POST"]  # where it posts, then post
+    method, path, body = webhook_only.calls[1]
+    assert path == f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"
+    assert body["content"] == "**Bob Smith** bought *Alice own idea* for **Alice Smith**"
+
+    # Webhook deleted in Discord: the error is recorded, without the token
+    del webhook_only.webhooks[("801", WEBHOOK_TOKEN)]
+    client.post("/mark_as_not_bought/1")
+    client.post("/mark_as_bought/5")
+    run_queue(env, discord_module, later(6))
+    error = env.discord()["channels"]["701"]["last_error"]["message"]
+    assert error == "404 Unknown Webhook" and WEBHOOK_TOKEN not in error
+
+
+def test_webhook_network_errors_hide_the_token(env, discord_module, monkeypatch):
+    class Unreachable:
+        RequestException = requests.RequestException
+
+        def request(self, method, url, **kwargs):
+            raise requests.ConnectionError(f"cannot reach {url}")
+    monkeypatch.setattr(discord_module, "requests", Unreachable())
+    with env.module.app.app_context():
+        with pytest.raises(discord_module.DiscordError) as error:
+            discord_module.fetch_webhook("801", WEBHOOK_TOKEN)
+    assert WEBHOOK_TOKEN not in str(error.value)
+
+
+def test_webhook_test_message(client, env, webhook_only):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    webhook_only.calls.clear()
+    client.post("/setup_discord/test/701")
+    assert [path for method, path, _ in webhook_only.calls if method == "POST"] == [f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"]
+
+
+def test_setup_page_with_bot_and_webhook_channels(client, env, fake_discord):
+    bind(env, ALICE_CHANNEL, "alice")  # bound through the bot
+    fake_discord.webhooks = {("802", WEBHOOK_TOKEN): {"channel_id": "702", "guild_id": "600", "name": "cadeaux_bob"}}
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("802"), "bob")]))
+    assert client.get("/setup_discord").status_code == 200
+
+
+def test_follower_webhooks_are_refused(client, env, webhook_only):
+    webhook_only.webhooks[("801", WEBHOOK_TOKEN)]["type"] = 2  # channel follower: cannot post with a token
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    assert env.discord()["channels"] == {}
+
+
+def test_warning_failure_is_not_reported_as_success(client, env, webhook_only):
+    client.get("/set_language/en")
+    webhook_only.fail[f"/webhooks/801/{WEBHOOK_TOKEN}"] = 500
+    webhook_only.fail_methods = {"POST"}
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    messages = flashes(client)
+    assert not any(category == "success" for category, _ in messages)
+    assert any("warning could not be posted" in message for _, message in messages)
+
+
+def test_network_error_chain_hides_the_token(env, discord_module, monkeypatch):
+    class Unreachable:
+        RequestException = requests.RequestException
+
+        def request(self, method, url, **kwargs):
+            raise requests.ConnectionError(f"cannot reach {url}")
+    monkeypatch.setattr(discord_module, "requests", Unreachable())
+    with env.module.app.app_context():
+        with pytest.raises(discord_module.DiscordError) as error:
+            discord_module.fetch_webhook("801", WEBHOOK_TOKEN)
+    assert error.value.__suppress_context__ and error.value.__cause__ is None
+
+
+def test_webhook_moved_since_the_review_is_not_bound(client, env, webhook_only):
+    webhook_only.webhooks[("801", WEBHOOK_TOKEN)]["channel_id"] = "777"  # moved after the preview
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    assert env.discord()["channels"] == {}
+
+
+def test_nothing_is_posted_through_a_moved_webhook(client, env, webhook_only, discord_module):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    webhook_only.webhooks[("801", WEBHOOK_TOKEN)]["channel_id"] = "777"  # moved to a channel alice may read
+    webhook_only.calls.clear()
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, later(6)) == 0
+    assert not any(method == "POST" for method, _, _ in webhook_only.calls)
+    assert "moved to another channel" in env.discord()["channels"]["701"]["last_error"]["message"]
+
+
+def test_first_binding_saves_the_public_url(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]),
+                headers={"X-Forwarded-Proto": "https"})
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == "https://localhost"
+
+
+def test_detaching_a_webhook_channel_says_to_delete_the_webhook(client, env, webhook_only):
+    client.get("/set_language/en")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    flashes(client)
+    with client.session_transaction() as sess:
+        sess.pop("_flashes", None)
+    client.post("/setup_discord/unbind/701")
+    assert any("delete its webhook" in message for _, message in flashes(client))
+
+
+def test_post_through_a_webhook_moved_during_the_send_is_taken_back(client, env, webhook_only, discord_module):
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    webhook_only.calls.clear()
+    webhook_only.move_after_get = "777"  # moved between the check and the post
+    login(client, "bob")
+    client.post("/mark_as_bought/1")
+    assert run_queue(env, discord_module, later(6)) == 0
+    methods = [method for method, _, _ in webhook_only.calls]
+    assert methods == ["GET", "POST", "DELETE"]
+    assert "detach this channel" in env.discord()["channels"]["701"]["last_error"]["message"]
+
+
+def test_deleting_a_user_reminds_to_delete_their_webhooks(client, env, webhook_only):
+    client.get("/set_language/en")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))
+    with client.session_transaction() as sess:
+        sess.pop("_flashes", None)
+    response = client.post("/users", data={"username": "alice", "delete_user": "1"}, follow_redirects=True)
+    assert "Also delete their webhooks in Discord: cadeaux_alice." in response.get_data(as_text=True)
+    assert env.discord()["channels"] == {}
+
+
+def test_public_url_not_saved_when_nothing_is_bound(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "")]))
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == ""
+
+
+def test_public_url_saved_even_when_the_warning_fails(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    webhook_only.fail[f"/webhooks/801/{WEBHOOK_TOKEN}"] = 500
+    webhook_only.fail_methods = {"POST"}
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]),
+                headers={"X-Forwarded-Proto": "https"})
+    assert "701" in env.discord()["channels"]
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == "https://localhost"
+
+
+def test_public_url_not_saved_from_a_plain_http_address(client, env, webhook_only, discord_module):
+    env.set_env("APP_PUBLIC_URL", "")
+    login(client, "admin")
+    client.post("/setup_discord/webhooks/bind", data=bind_form([(webhook_url("801"), "alice")]))  # http://localhost
+    assert "701" in env.discord()["channels"]
+    with env.module.app.app_context():
+        assert discord_module.discord_settings()["public_url"] == ""
+
+
+def test_unexpected_answers_from_discord(client, env, webhook_only, discord_module):
+    class Html(FakeResponse):
+        def json(self):
+            raise ValueError("not JSON")
+    real_request = webhook_only.request
+    webhook_only.request = lambda method, url, **kwargs: Html(200, {"html": True}) if method == "GET" else real_request(method, url, **kwargs)
+    login(client, "admin")
+    response = client.post("/setup_discord/webhooks/preview", data={"webhook_urls": webhook_url("801")})
+    assert response.status_code == 200
+    assert "unexpected answer from Discord" in response.get_data(as_text=True)
+
+
+def test_webhook_channel_without_its_webhook_never_uses_the_bot(env, discord_module):
+    with env.module.app.app_context():
+        with pytest.raises(discord_module.DiscordError):
+            discord_module.send_to_channel("701", {"kind": "webhook"}, {"content": "x"})
