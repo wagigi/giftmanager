@@ -44,6 +44,10 @@ def test_parse_periods_and_custom_dates(filters_module):
     f = filters_module.parse_table_filters({"added": "custom"}, today=TODAY)
     assert not f["active"]
 
+    f = filters_module.parse_table_filters({"added": "custom", "from": "2026-02-10", "to": "2026-01-05"}, today=TODAY)
+    assert (f["from_date"], f["to_date"]) == (date(2026, 1, 5), date(2026, 2, 10))
+    assert (f["from"], f["to"]) == ("2026-01-05", "2026-02-10")
+
 
 def test_filter_bought(filters_module):
     ideas = [idea(1, "2026-01-01 10:00:00", "bob"), idea(2, "2026-01-01 10:00:00"), idea(3, "2026-01-01 10:00:00", "")]

@@ -19,10 +19,10 @@ def _parse_day(value):
 
 def parse_table_filters(args, today=None):
     """Filters read from the query string (`args`: any mapping with .get). Unknown values fall back to
-    the defaults (everything, list order); `from` / `to` are only read with added=custom and ignored
-    when they are not YYYY-MM-DD dates. Returns a dict with the form values to show again (`bought`,
-    `added`, `from`, `to`, `sort`), the date bounds (`from_date`, `to_date`, inclusive days or None)
-    and `active` (some idea may be hidden)."""
+    the defaults (everything, list order); `from` / `to` are only read with added=custom, ignored
+    when they are not YYYY-MM-DD dates and swapped when given the wrong way round. Returns a dict
+    with the form values to show again (`bought`, `added`, `from`, `to`, `sort`), the date bounds
+    (`from_date`, `to_date`, inclusive days or None) and `active` (some idea may be hidden)."""
     today = today or datetime.now().date()
 
     def choice(name, choices):
@@ -40,6 +40,8 @@ def parse_table_filters(args, today=None):
     elif added == 'custom':
         from_date = _parse_day(args.get('from'))
         to_date = _parse_day(args.get('to'))
+        if from_date and to_date and from_date > to_date:  # dates entered the wrong way round
+            from_date, to_date = to_date, from_date
         from_value = from_date.isoformat() if from_date else ''
         to_value = to_date.isoformat() if to_date else ''
 
