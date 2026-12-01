@@ -46,9 +46,9 @@
         /* Scrolls in both directions itself, so the row of names can stay on top (sticky) */
         .table-scroll {
             overflow: auto;
-            /* Room left under the header, title and margins (about 210px) */
-            max-height: max(200px, calc(100vh - 220px));
-            max-height: max(200px, calc(100dvh - 220px));
+            /* Room left under the header, title, filters and margins (about 280px) */
+            max-height: max(200px, calc(100vh - 290px));
+            max-height: max(200px, calc(100dvh - 290px));
         }
 
         table {
@@ -116,6 +116,61 @@
         .text-secondary {
             color: var(--secondary-text-color);
         }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .filters label {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.875rem;
+            color: var(--secondary-text-color);
+        }
+        .filters select, .filters input {
+            margin-top: 0.25rem;
+            height: 2.1rem;
+            padding: 0.35rem 0.5rem;
+            border: 1px solid var(--table-border-color);
+            border-radius: 6px;
+            background-color: var(--table-bg-color);
+            color: var(--text-color);
+            color-scheme: light;
+        }
+        [data-theme="dark"] .filters select, [data-theme="dark"] .filters input {
+            color-scheme: dark;
+        }
+        .filters .custom-dates.hidden {
+            display: none;
+        }
+        .filters .custom-dates {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+        .filters button {
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            background-color: #3b82f6;
+            color: #fff;
+        }
+        .filters button:hover {
+            background-color: #2563eb;
+        }
+        .filters .reset {
+            padding: 0.4rem 0.25rem;
+            font-size: 0.875rem;
+            color: var(--secondary-text-color);
+            text-decoration: underline;
+        }
+        .filter-note {
+            font-size: 0.75rem;
+            font-weight: normal;
+            font-style: italic;
+            margin-top: 4px;
+        }
         .budget-summary {
             font-size: 0.8rem;
             font-weight: normal;
@@ -131,6 +186,42 @@
     </header>
     <div class="table-container">
         <h1 class="text-2xl font-semibold mb-4">{{ _('Gift Summary') }}</h1>
+        <form method="get" action="{{ url_for('table_view') }}" class="filters" id="table-filters">
+            <label>{{ _('Bought') }}
+                <select name="bought" data-autosubmit>
+                    <option value="all"{% if filters.bought == 'all' %} selected{% endif %}>{{ _('All') }}</option>
+                    <option value="yes"{% if filters.bought == 'yes' %} selected{% endif %}>{{ _('Yes') }}</option>
+                    <option value="no"{% if filters.bought == 'no' %} selected{% endif %}>{{ _('No') }}</option>
+                </select>
+            </label>
+            <label>{{ _('Added') }}
+                <select name="added" id="filter-added" data-autosubmit>
+                    {% for value, label in [('all', _('Any time')), ('7', _('Last 7 days')), ('30', _('Last 30 days')),
+                                            ('90', _('Last 3 months')), ('365', _('Last year')), ('custom', _('Custom dates'))] %}
+                    <option value="{{ value }}"{% if filters.added == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="custom-dates{% if filters.added != 'custom' %} hidden{% endif %}" id="filter-custom-dates">
+                <label>{{ _('From') }}
+                    <input type="date" name="from" value="{{ filters['from'] }}">
+                </label>
+                <label>{{ _('To') }}
+                    <input type="date" name="to" value="{{ filters['to'] }}">
+                </label>
+            </div>
+            <label>{{ _('Sort') }}
+                <select name="sort" data-autosubmit>
+                    <option value="list"{% if filters.sort == 'list' %} selected{% endif %}>{{ _('List order') }}</option>
+                    <option value="newest"{% if filters.sort == 'newest' %} selected{% endif %}>{{ _('Newest first') }}</option>
+                    <option value="oldest"{% if filters.sort == 'oldest' %} selected{% endif %}>{{ _('Oldest first') }}</option>
+                </select>
+            </label>
+            <button type="submit">{{ _('Filter') }}</button>
+            {% if filters.active or filters.sort != 'list' or filters.added != 'all' %}
+            <a href="{{ url_for('table_view') }}" class="reset">{{ _('Reset') }}</a>
+            {% endif %}
+        </form>
         <div class="table-scroll">
         <table>
             <thead>
@@ -138,6 +229,9 @@
                     {% for user in users %}
                         <th{% if user.narrow %} class="empty-list"{% endif %}>
                             {{ user.full_name }}
+                            {% if user.username == current_user_username and filters.bought != 'all' %}
+                            <div class="filter-note text-secondary">{{ _('The bought filter does not apply to your own list') }}</div>
+                            {% endif %}
                             {% if user.has_budget %}
                             <div class="budget-summary text-secondary">
                                 <div>{{ _('Budget') }} {{ format_money(user.budget.total_budget) }}</div>
@@ -155,7 +249,7 @@
                         {% for user in users %}
                             <td{% if user.narrow %} class="empty-list"{% endif %}>
                                 {% if not user.gifts and i == 0 %}
-                                    <span class="text-secondary text-sm">{{ _('No ideas') }}</span>
+                                    <span class="text-secondary text-sm">{% if filters.active %}{{ _('No matching ideas') }}{% else %}{{ _('No ideas') }}{% endif %}</span>
                                 {% elif i < user.gifts|length %}
                                     {% set gift = user.gifts[i] %}
                                     {{ gift.gift_name }}
@@ -192,6 +286,22 @@
 
             const theme = getThemeFromCookie();
             document.documentElement.setAttribute('data-theme', theme);
+        })();
+
+        // Filters: a choice applies at once, except "Custom dates", which waits for the dates and the button
+        (function() {
+            const form = document.getElementById('table-filters');
+            const added = document.getElementById('filter-added');
+            const customDates = document.getElementById('filter-custom-dates');
+            form.querySelectorAll('select[data-autosubmit]').forEach(function(select) {
+                select.addEventListener('change', function() {
+                    if (select === added && added.value === 'custom') {
+                        customDates.classList.remove('hidden');
+                        return;
+                    }
+                    form.submit();
+                });
+            });
         })();
     </script>
 </body>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 00:02+0100\n"
+"POT-Creation-Date: 2026-12-01 22:50+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -18,57 +18,57 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/app.py:102 app/app.py:142 app/app.py:346
+#: app/app.py:103 app/app.py:143 app/app.py:347
 msgid "User not found."
 msgstr "Utilisateur non trouvé."
 
-#: app/app.py:108
+#: app/app.py:109
 msgid "Email updated successfully."
 msgstr "Email mis à jour avec succès."
 
-#: app/app.py:151
+#: app/app.py:152
 msgid "Profile picture removed."
 msgstr "Photo de profil supprimée."
 
-#: app/app.py:156
+#: app/app.py:157
 msgid "Please choose an image."
 msgstr "Veuillez choisir une image."
 
-#: app/app.py:166
+#: app/app.py:167
 msgid "Invalid image file."
 msgstr "Fichier image invalide."
 
-#: app/app.py:177
+#: app/app.py:178
 msgid "Profile picture updated."
 msgstr "Photo de profil mise à jour."
 
-#: app/app.py:182
+#: app/app.py:183
 msgid "File is too large (max 10 MB)."
 msgstr "Le fichier est trop volumineux (10 Mo max)."
 
-#: app/app.py:241
+#: app/app.py:242
 msgid "Authorization failed: invalid state."
 msgstr "Échec d'autorisation : état invalide."
 
-#: app/app.py:248
+#: app/app.py:249
 msgid "OIDC authorization failed."
 msgstr "Échec de l'autorisation OIDC."
 
-#: app/app.py:258
+#: app/app.py:259
 msgid "Failed to parse user information."
 msgstr "Échec de l'analyse des informations utilisateur."
 
-#: app/app.py:297
+#: app/app.py:298
 msgid "Login successful with OIDC!"
 msgstr "Connexion réussie avec OIDC !"
 
-#: app/app.py:306
+#: app/app.py:307
 msgid "Cannot create your account: the identity provider did not send a username."
 msgstr ""
 "Impossible de créer votre compte : le fournisseur d'identité n'a pas "
 "transmis de nom d'utilisateur."
 
-#: app/app.py:310
+#: app/app.py:311
 #, python-format
 msgid ""
 "Cannot create your account: the username \"%(username)s\" is already "
@@ -77,201 +77,201 @@ msgstr ""
 "Impossible de créer votre compte : le nom d'utilisateur « %(username)s » "
 "est déjà pris. Contactez un administrateur."
 
-#: app/app.py:326
+#: app/app.py:327
 msgid "New profile created. Please complete your profile setup."
 msgstr "Nouveau profil créé. Veuillez compléter la configuration de votre profil."
 
-#: app/app.py:329
+#: app/app.py:330
 msgid "User not found and auto-registration is disabled."
 msgstr "Utilisateur non trouvé et auto-inscription désactivée."
 
-#: app/app.py:351
+#: app/app.py:352
 msgid "Profile setup not required. Avatar already set."
 msgstr "Configuration du profil non requise. Avatar déjà défini."
 
-#: app/app.py:372
+#: app/app.py:373
 msgid "Profile setup complete!"
 msgstr "Configuration du profil terminée !"
 
-#: app/app.py:403 app/app.py:460
+#: app/app.py:404 app/app.py:461
 #, python-format
 msgid "Error reading users.json: %(error)s"
 msgstr "Erreur de lecture de users.json : %(error)s"
 
-#: app/app.py:423
+#: app/app.py:424
 msgid "No account? Contact a family member to create an account."
 msgstr "Pas de compte ? Contactez un membre de votre famille pour en créer un."
 
-#: app/app.py:440 app/app.py:458
+#: app/app.py:441 app/app.py:459
 msgid "User does not exist"
 msgstr "L'utilisateur n'existe pas"
 
-#: app/app.py:451
+#: app/app.py:452
 msgid "Login successful!"
 msgstr "Connexion réussie !"
 
-#: app/app.py:454
+#: app/app.py:455
 msgid "Wrong password"
 msgstr "Mot de passe incorrect"
 
-#: app/app.py:475
+#: app/app.py:476
 msgid "Self-registration is not enabled. Please contact an administrator."
 msgstr ""
 "L'auto-inscription n'est pas activée. Veuillez contacter un "
 "administrateur."
 
-#: app/app.py:494
+#: app/app.py:495
 msgid "Invalid joining code. Please check with your family."
 msgstr "Code de participation invalide. Veuillez vérifier auprès de votre famille."
 
-#: app/app.py:499
+#: app/app.py:500
 msgid "Please fill in all required fields."
 msgstr "Veuillez remplir tous les champs obligatoires."
 
-#: app/app.py:503
+#: app/app.py:504
 msgid "Passwords do not match."
 msgstr "Les mots de passe ne correspondent pas."
 
-#: app/app.py:513
+#: app/app.py:514
 msgid "Username already exists. Please choose a different one."
 msgstr "Ce nom d'utilisateur existe déjà. Veuillez en choisir un autre."
 
-#: app/app.py:518
+#: app/app.py:519
 msgid "Email already registered. Please use a different email or contact support."
 msgstr ""
 "Email déjà enregistré. Veuillez utiliser un email différent ou contacter "
 "le support."
 
-#: app/app.py:538
+#: app/app.py:539
 msgid "Registration successful! You can now log in."
 msgstr "Inscription réussie ! Vous pouvez maintenant vous connecter."
 
-#: app/app.py:557 app/app.py:635
+#: app/app.py:558 app/app.py:636
 msgid "Current user not found."
 msgstr "Utilisateur actuel non trouvé."
 
-#: app/app.py:578 app/app.py:656
+#: app/app.py:579 app/app.py:657
 msgid "You are not allowed to add ideas to this list."
 msgstr "Vous n'êtes pas autorisé à ajouter des idées à cette liste."
 
-#: app/app.py:687
+#: app/app.py:688
 #, python-format
 msgid "Idea \"%(name)s\" added for user %(user)s by %(added_by)s!"
 msgstr "Idée « %(name)s » ajoutée pour %(user)s par %(added_by)s !"
 
-#: app/app.py:713
+#: app/app.py:714
 msgid "IDEAS DELETED"
 msgstr "IDÉES SUPPRIMÉES"
 
-#: app/app.py:749
+#: app/app.py:750
 msgid "User data not found"
 msgstr "Données utilisateur non trouvées"
 
-#: app/app.py:822 app/app.py:2371
+#: app/app.py:823 app/app.py:2376
 msgid "User not found"
 msgstr "Utilisateur non trouvé"
 
-#: app/app.py:827
+#: app/app.py:828
 msgid "Current password is incorrect"
 msgstr "Le mot de passe actuel est incorrect"
 
-#: app/app.py:832
+#: app/app.py:833
 msgid "New password and confirmation do not match"
 msgstr "Le nouveau mot de passe et la confirmation ne correspondent pas"
 
-#: app/app.py:841
+#: app/app.py:842
 msgid "Password successfully changed"
 msgstr "Mot de passe modifié avec succès"
 
-#: app/app.py:862
+#: app/app.py:863
 msgid "You cannot mark your own gift ideas as bought."
 msgstr "Vous ne pouvez pas marquer vos propres idées cadeaux comme achetées."
 
-#: app/app.py:871
+#: app/app.py:872
 #, python-format
 msgid "Marked \"%(name)s\" as bought!"
 msgstr "« %(name)s » marqué comme acheté !"
 
-#: app/app.py:881
+#: app/app.py:882
 msgid "Invalid amount: the price paid was not recorded."
 msgstr "Montant invalide : le prix payé n'a pas été enregistré."
 
-#: app/app.py:894
+#: app/app.py:895
 #, python-format
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr "« %(name)s » a déjà été acheté par %(buyer)s."
 
-#: app/app.py:896 app/app.py:939 app/app.py:1140 app/app.py:2777
+#: app/app.py:897 app/app.py:940 app/app.py:1141 app/app.py:2789
 msgid "Idea not found"
 msgstr "Idée non trouvée"
 
-#: app/app.py:926
+#: app/app.py:927
 #, python-format
 msgid "Marked \"%(name)s\" as not bought."
 msgstr "« %(name)s » marqué comme non acheté."
 
-#: app/app.py:937
+#: app/app.py:938
 #, python-format
 msgid "You did not buy \"%(name)s\", so you cannot mark it as not bought."
 msgstr ""
 "Vous n'avez pas acheté « %(name)s », vous ne pouvez donc pas le marquer "
 "comme non acheté."
 
-#: app/app.py:984
+#: app/app.py:985
 msgid "You are not allowed to view this list."
 msgstr "Vous n'êtes pas autorisé à consulter cette liste."
 
-#: app/app.py:1009 app/templates/user_gift_ideas.html:316
+#: app/app.py:1010 app/templates/user_gift_ideas.html:316
 msgid "No gift ideas for this user."
 msgstr "Aucune idée de cadeau pour cet utilisateur."
 
-#: app/app.py:1040
+#: app/app.py:1041
 msgid "You haven't added any gift ideas."
 msgstr "Vous n'avez ajouté aucune idée de cadeau."
 
-#: app/app.py:1101
+#: app/app.py:1102
 msgid "Username already exists!"
 msgstr "Ce nom d'utilisateur existe déjà !"
 
-#: app/app.py:1122
+#: app/app.py:1123
 msgid "User added successfully!"
 msgstr "Utilisateur ajouté avec succès !"
 
-#: app/app.py:1164
+#: app/app.py:1165
 msgid "Idea updated successfully!"
 msgstr "Idée mise à jour avec succès !"
 
-#: app/app.py:1197
+#: app/app.py:1198
 #, python-format
 msgid "Pool \"%(name)s\" does not exist."
 msgstr "Le groupe « %(name)s » n'existe pas."
 
-#: app/app.py:1207
+#: app/app.py:1208
 #, python-format
 msgid "Pool \"%(name)s\" has been deleted!"
 msgstr "Le groupe « %(name)s » a été supprimé !"
 
-#: app/app.py:1218
+#: app/app.py:1219
 msgid "Pool name is required!"
 msgstr "Le nom du groupe est requis !"
 
-#: app/app.py:1222
+#: app/app.py:1223
 msgid "You need at least 2 participants for Secret Santa!"
 msgstr "Il faut au moins 2 participants pour le Secret Santa !"
 
-#: app/app.py:1248
+#: app/app.py:1249
 msgid "Secret Santa assignments have been made!"
 msgstr "Les attributions du Secret Santa ont été effectuées !"
 
-#: app/app.py:1269
+#: app/app.py:1270
 msgid "You don't have any Secret Santa assignments yet."
 msgstr "Vous n'avez pas encore d'attributions Secret Santa."
 
-#: app/app.py:1279
+#: app/app.py:1280
 msgid "No specific instructions provided."
 msgstr "Aucune instruction spécifique fournie."
 
-#: app/app.py:1323
+#: app/app.py:1324
 #, python-format
 msgid ""
 "Discord channels detached. Also delete their webhooks in Discord: "
@@ -280,76 +280,76 @@ msgstr ""
 "Canaux Discord détachés. Supprimez aussi leurs webhooks dans Discord : "
 "%(names)s."
 
-#: app/app.py:1326
+#: app/app.py:1327
 msgid "User deleted successfully!"
 msgstr "Utilisateur supprimé avec succès !"
 
-#: app/app.py:1337
+#: app/app.py:1338
 msgid "Admin status updated successfully!"
 msgstr "Statut administrateur mis à jour avec succès !"
 
-#: app/app.py:1360
+#: app/app.py:1361
 msgid "User updated successfully!"
 msgstr "Utilisateur mis à jour avec succès !"
 
-#: app/app.py:1401
+#: app/app.py:1402
 msgid "Email settings updated successfully!"
 msgstr "Paramètres email mis à jour avec succès !"
 
-#: app/app.py:1403
+#: app/app.py:1404
 #, python-format
 msgid "An error occurred: %(error)s"
 msgstr "Une erreur est survenue : %(error)s"
 
-#: app/app.py:1423
+#: app/app.py:1424
 msgid "Login message updated successfully!"
 msgstr "Message de connexion mis à jour avec succès !"
 
-#: app/app.py:1425
+#: app/app.py:1426
 #, python-format
 msgid "Error updating login message: %(error)s"
 msgstr "Erreur lors de la mise à jour du message de connexion : %(error)s"
 
-#: app/app.py:1427
+#: app/app.py:1428
 msgid "Message cannot be empty."
 msgstr "Le message ne peut pas être vide."
 
-#: app/app.py:1452 app/app.py:1484
+#: app/app.py:1453 app/app.py:1485
 msgid "Invalid number of days entered. Please enter a valid number."
 msgstr "Nombre de jours invalide. Veuillez entrer un nombre valide."
 
-#: app/app.py:1456
+#: app/app.py:1457
 msgid "Select at least one filter."
 msgstr "Sélectionnez au moins un filtre."
 
-#: app/app.py:1461
+#: app/app.py:1462
 #, python-format
 msgid "%(count)s gift ideas have been deleted."
 msgstr "%(count)s idées de cadeaux ont été supprimées."
 
-#: app/app.py:1463
+#: app/app.py:1464
 #, python-format
 msgid "Error deleting old gift ideas: %(error)s"
 msgstr "Erreur lors de la suppression des anciennes idées : %(error)s"
 
-#: app/app.py:1481
+#: app/app.py:1482
 #, python-format
 msgid "The number of days to delete old gift ideas has been updated to %(days)s."
 msgstr ""
 "Le nombre de jours avant suppression des anciennes idées est maintenant "
 "de %(days)s."
 
-#: app/app.py:1486
+#: app/app.py:1487
 msgid "Please provide a value for the number of days."
 msgstr "Veuillez fournir une valeur pour le nombre de jours."
 
-#: app/app.py:1499
+#: app/app.py:1500
 msgid "Users are already configured. Setup page is unavailable."
 msgstr ""
 "Les utilisateurs sont déjà configurés. La page de configuration est "
 "indisponible."
 
-#: app/app.py:1534
+#: app/app.py:1535
 msgid ""
 "Admin account created successfully. Please configure the environment "
 "variables."
@@ -357,15 +357,15 @@ msgstr ""
 "Compte administrateur créé avec succès. Veuillez configurer les variables"
 " d'environnement."
 
-#: app/app.py:1545
+#: app/app.py:1546
 msgid "You must access this page from the setupadmin route."
 msgstr "Vous devez accéder à cette page depuis l'itinéraire setupadmin."
 
-#: app/app.py:1573
+#: app/app.py:1574
 msgid "Environment variables saved successfully!"
 msgstr "Variables d'environnement sauvegardées avec succès !"
 
-#: app/app.py:1576 app/app.py:1616
+#: app/app.py:1577 app/app.py:1617
 msgid ""
 "Restart the application to apply the new client ID, client secret or "
 "server metadata URL."
@@ -373,113 +373,113 @@ msgstr ""
 "Redémarrez l'application pour appliquer le nouvel ID client, le nouveau "
 "secret client ou la nouvelle URL des métadonnées du serveur."
 
-#: app/app.py:1603
+#: app/app.py:1604
 #, python-format
 msgid "Missing required fields: %(fields)s"
 msgstr "Champs obligatoires manquants : %(fields)s"
 
-#: app/app.py:1614
+#: app/app.py:1615
 msgid "OIDC settings saved successfully!"
 msgstr "Paramètres OIDC sauvegardés avec succès !"
 
-#: app/app.py:1619
+#: app/app.py:1620
 #, python-format
 msgid "Error saving OIDC settings: %(error)s"
 msgstr "Erreur lors de l'enregistrement des paramètres OIDC : %(error)s"
 
-#: app/app.py:1666
+#: app/app.py:1667
 msgid "New group added successfully!"
 msgstr "Nouveau groupe ajouté avec succès !"
 
-#: app/app.py:1693
+#: app/app.py:1694
 msgid "Group assignments updated successfully!"
 msgstr "Attributions de groupe mises à jour avec succès !"
 
-#: app/app.py:1743
+#: app/app.py:1744
 msgid "Budget settings updated!"
 msgstr "Paramètres du budget mis à jour !"
 
-#: app/app.py:1750
+#: app/app.py:1751
 msgid "All budgets, expenses and reimbursements have been reset."
 msgstr "Tous les budgets, dépenses et remboursements ont été réinitialisés."
 
-#: app/app.py:1760
+#: app/app.py:1761
 msgid "Discord settings updated!"
 msgstr "Paramètres Discord mis à jour !"
 
-#: app/app.py:1831
+#: app/app.py:1834
 msgid "The application ID must be a number."
 msgstr "L'ID d'application doit être un nombre."
 
-#: app/app.py:1833
+#: app/app.py:1836
 msgid "The public key must be 64 hexadecimal characters."
 msgstr "La clé publique doit faire 64 caractères hexadécimaux."
 
-#: app/app.py:1835
+#: app/app.py:1838
 msgid "The bot token is required."
 msgstr "Le token du bot est obligatoire."
 
-#: app/app.py:1845 app/app.py:1858
+#: app/app.py:1848 app/app.py:1861
 msgid "Discord settings saved."
 msgstr "Paramètres Discord enregistrés."
 
-#: app/app.py:1855
+#: app/app.py:1858
 msgid "The public URL must start with https:// (or http://)."
 msgstr "L'URL publique doit commencer par https:// (ou http://)."
 
-#: app/app.py:1871
+#: app/app.py:1874
 msgid "Paste at least one webhook URL."
 msgstr "Collez au moins une URL de webhook."
 
-#: app/app.py:1874
+#: app/app.py:1877
 #, python-format
 msgid "At most %(count)s webhook URLs at a time."
 msgstr "%(count)s URL de webhook au maximum à la fois."
 
-#: app/app.py:1884
+#: app/app.py:1887
 #, python-format
 msgid "Line %(number)s is not a Discord webhook URL."
 msgstr "La ligne %(number)s n'est pas une URL de webhook Discord."
 
-#: app/app.py:1892
+#: app/app.py:1895
 #, python-format
 msgid "Line %(number)s: %(error)s"
 msgstr "Ligne %(number)s : %(error)s"
 
-#: app/app.py:1911
+#: app/app.py:1914
 msgid "Confirm that each person cannot read the channel chosen for them."
 msgstr "Confirmez que chaque personne ne peut pas lire le canal choisi pour elle."
 
-#: app/app.py:1925
+#: app/app.py:1928
 #, python-format
 msgid "Row %(number)s: invalid webhook or person."
 msgstr "Ligne %(number)s : webhook ou personne invalide."
 
-#: app/app.py:1930
+#: app/app.py:1933
 #, python-format
 msgid "Row %(number)s: %(error)s"
 msgstr "Ligne %(number)s : %(error)s"
 
-#: app/app.py:1934
+#: app/app.py:1937
 #, python-format
 msgid "Webhook %(name)s now posts in another channel: check it again."
 msgstr ""
 "Le webhook %(name)s poste maintenant dans un autre canal : vérifiez-le à "
 "nouveau."
 
-#: app/app.py:1937
+#: app/app.py:1940
 #, python-format
 msgid "Webhook %(name)s: this channel is already bound."
 msgstr "Webhook %(name)s : ce canal est déjà rattaché."
 
-#: app/app.py:1941
+#: app/app.py:1945
 #, python-format
 msgid "Webhook %(name)s bound, but the warning could not be posted: %(error)s"
 msgstr ""
 "Webhook %(name)s rattaché, mais l'avertissement n'a pas pu être posté : "
 "%(error)s"
 
-#: app/app.py:1947
+#: app/app.py:1952
 #, python-format
 msgid ""
 "Channels bound by webhook for: %(names)s. Pin the warning posted in each "
@@ -489,33 +489,33 @@ msgstr ""
 "posté dans chaque canal si vous le pouvez : un webhook ne peut pas "
 "l'épingler."
 
-#: app/app.py:1952
+#: app/app.py:1957
 msgid "No webhook was bound: choose a person for at least one."
 msgstr "Aucun webhook rattaché : choisissez une personne pour au moins l'un d'eux."
 
-#: app/app.py:1965
+#: app/app.py:1970
 msgid "Choose a person for this channel."
 msgstr "Choisissez une personne pour ce canal."
 
-#: app/app.py:1968
+#: app/app.py:1973
 #, python-format
 msgid "Confirm that %(name)s cannot read this channel."
 msgstr "Confirmez que %(name)s ne peut pas lire ce canal."
 
-#: app/app.py:1971 app/app.py:1982 app/app.py:2008 app/app.py:2018
+#: app/app.py:1976 app/app.py:1987 app/app.py:2013 app/app.py:2023
 msgid "Channel not found."
 msgstr "Canal introuvable."
 
-#: app/app.py:1979 app/templates/setup_discord.html:329
+#: app/app.py:1984 app/templates/setup_discord.html:329
 #, python-format
 msgid "Discord error: %(error)s"
 msgstr "Erreur Discord : %(error)s"
 
-#: app/app.py:1986 app/templates/setup_discord_webhooks.html:272
+#: app/app.py:1991 app/templates/setup_discord_webhooks.html:272
 msgid "This channel is already bound: detach it first."
 msgstr "Ce canal est déjà rattaché : détachez-le d'abord."
 
-#: app/app.py:1992
+#: app/app.py:1997
 #, python-format
 msgid ""
 "Channel #%(channel)s bound to %(name)s, but the warning could not be "
@@ -524,12 +524,12 @@ msgstr ""
 "Canal #%(channel)s rattaché à %(name)s, mais l'avertissement n'a pas pu "
 "être posté et épinglé : %(error)s"
 
-#: app/app.py:1995
+#: app/app.py:2000
 #, python-format
 msgid "Channel #%(channel)s bound to %(name)s."
 msgstr "Canal #%(channel)s rattaché à %(name)s."
 
-#: app/app.py:2004
+#: app/app.py:2009
 msgid ""
 "Channel detached. Also delete its webhook in Discord (Edit Channel → "
 "Integrations): its URL still lets anyone post there."
@@ -537,54 +537,54 @@ msgstr ""
 "Canal détaché. Supprimez aussi son webhook dans Discord (Modifier le "
 "salon → Intégrations) : son URL permet encore à n'importe qui d'y poster."
 
-#: app/app.py:2006
+#: app/app.py:2011
 msgid "Channel detached."
 msgstr "Canal détaché."
 
-#: app/app.py:2016
+#: app/app.py:2021
 msgid "Channel language updated."
 msgstr "Langue du canal mise à jour."
 
-#: app/app.py:2027
+#: app/app.py:2032
 #, python-format
 msgid "The test message could not be sent: %(error)s"
 msgstr "Le message de test n'a pas pu être envoyé : %(error)s"
 
-#: app/app.py:2029
+#: app/app.py:2034
 msgid "Test message sent."
 msgstr "Message de test envoyé."
 
-#: app/app.py:2046
+#: app/app.py:2051
 msgid "The Discord bot is disabled on this instance."
 msgstr "Le bot Discord est désactivé sur cette instance."
 
-#: app/app.py:2048
+#: app/app.py:2053
 msgid "This command is not available yet."
 msgstr "Cette commande n'est pas encore disponible."
 
-#: app/app.py:2059
+#: app/app.py:2064
 #, python-format
 msgid "Successfully removed %(count)s gift ideas."
 msgstr "%(count)s idées de cadeaux supprimées avec succès."
 
-#: app/app.py:2065
+#: app/app.py:2070
 #, python-format
 msgid "Error occurred while running delete_old_gift_ideas: %(error)s"
 msgstr "Erreur lors de l'exécution de delete_old_gift_ideas : %(error)s"
 
-#: app/app.py:2075
+#: app/app.py:2080
 msgid "URL parameter is required"
 msgstr "Le paramètre URL est requis"
 
-#: app/app.py:2081
+#: app/app.py:2086
 msgid "No OG image found"
 msgstr "Aucune image OG trouvée"
 
-#: app/app.py:2123
+#: app/app.py:2128
 msgid "Guest user created successfully!"
 msgstr "Utilisateur invité créé avec succès !"
 
-#: app/app.py:2172
+#: app/app.py:2177
 #, python-format
 msgid ""
 "Guest user %(username)s deleted successfully! %(count)s purchased gift "
@@ -593,149 +593,149 @@ msgstr ""
 "Invité %(username)s supprimé avec succès ! %(count)s idées achetées "
 "supprimées."
 
-#: app/app.py:2174
+#: app/app.py:2179
 msgid "Guest user not found."
 msgstr "Utilisateur invité non trouvé."
 
-#: app/app.py:2189
+#: app/app.py:2194
 msgid "Guest login successful!"
 msgstr "Connexion invité réussie !"
 
-#: app/app.py:2192
+#: app/app.py:2197
 msgid "Invalid guest password"
 msgstr "Mot de passe invité invalide"
 
-#: app/app.py:2204
+#: app/app.py:2209
 msgid "Currency settings updated! Please restart to see changes"
 msgstr "Paramètres de devise mis à jour ! Redémarrez pour voir les changements"
 
-#: app/app.py:2217
+#: app/app.py:2222
 msgid "Self-registration settings updated successfully!"
 msgstr "Paramètres d'auto-inscription mis à jour avec succès !"
 
-#: app/app.py:2260
+#: app/app.py:2265
 #, python-format
 msgid "Shared list \"%(name)s\" created successfully!"
 msgstr "Liste partagée « %(name)s » créée avec succès !"
 
-#: app/app.py:2297 app/app.py:2325
+#: app/app.py:2302 app/app.py:2330
 msgid "Shared list not found."
 msgstr "Liste partagée introuvable."
 
-#: app/app.py:2302
+#: app/app.py:2307
 msgid "Only the list owner can delete this shared list."
 msgstr "Seul le propriétaire de la liste peut supprimer cette liste partagée."
 
-#: app/app.py:2313
+#: app/app.py:2318
 #, python-format
 msgid "Shared list \"%(name)s\" deleted successfully!"
 msgstr "Liste partagée « %(name)s » supprimée avec succès !"
 
-#: app/app.py:2330
+#: app/app.py:2335
 msgid "Only the list owner can edit members."
 msgstr "Seul le propriétaire de la liste peut modifier les membres."
 
-#: app/app.py:2342
+#: app/app.py:2347
 #, python-format
 msgid "Members updated for \"%(name)s\"!"
 msgstr "Membres mis à jour pour « %(name)s » !"
 
-#: app/app.py:2354
+#: app/app.py:2359
 msgid "Link sharing settings updated!"
 msgstr "Paramètres de partage par lien mis à jour !"
 
-#: app/app.py:2363
+#: app/app.py:2368
 msgid "Link sharing feature is currently disabled by administrator."
 msgstr "Le partage par lien est actuellement désactivé par l'administrateur."
 
-#: app/app.py:2379
+#: app/app.py:2384
 msgid "Target not found"
 msgstr "Cible introuvable"
 
-#: app/app.py:2386
+#: app/app.py:2391
 msgid "You are not a member of this shared list"
 msgstr "Vous n'êtes pas membre de cette liste partagée"
 
-#: app/app.py:2391
+#: app/app.py:2396
 msgid "You can only manage your own sharing settings"
 msgstr "Vous ne pouvez gérer que vos propres paramètres de partage"
 
-#: app/app.py:2418
+#: app/app.py:2423
 msgid "New share link created!"
 msgstr "Nouveau lien de partage créé !"
 
-#: app/app.py:2427
+#: app/app.py:2432
 msgid "Share link activated!"
 msgstr "Lien de partage activé !"
 
-#: app/app.py:2427
+#: app/app.py:2432
 msgid "Share link deactivated!"
 msgstr "Lien de partage désactivé !"
 
-#: app/app.py:2441
+#: app/app.py:2446
 #, python-format
 msgid "Share link extended by %(days)s days! New expiry: %(expiry)s"
 msgstr ""
 "Lien de partage prolongé de %(days)s jours ! Nouvelle expiration : "
 "%(expiry)s"
 
-#: app/app.py:2452
+#: app/app.py:2457
 msgid "Share link deleted!"
 msgstr "Lien de partage supprimé !"
 
-#: app/app.py:2517 app/app.py:2524 app/app.py:2577 app/app.py:2584
+#: app/app.py:2522 app/app.py:2529 app/app.py:2582 app/app.py:2589
 msgid "Share link not found or expired"
 msgstr "Lien de partage introuvable ou expiré"
 
-#: app/app.py:2528
+#: app/app.py:2533
 msgid "Purchases not allowed for this share link"
 msgstr "Les achats ne sont pas autorisés pour ce lien de partage"
 
-#: app/app.py:2533 app/app.py:2591
+#: app/app.py:2538 app/app.py:2596
 msgid "Gift idea not found"
 msgstr "Idée de cadeau introuvable"
 
-#: app/app.py:2538
+#: app/app.py:2543
 msgid "Visitor name is required"
 msgstr "Le nom du visiteur est requis"
 
-#: app/app.py:2570
+#: app/app.py:2575
 msgid "Item already purchased"
 msgstr "Article déjà acheté"
 
-#: app/app.py:2596
+#: app/app.py:2601
 msgid "Visitor ID required"
 msgstr "Identifiant du visiteur requis"
 
-#: app/app.py:2620
+#: app/app.py:2625
 msgid "You can only cancel your own purchases"
 msgstr "Vous ne pouvez annuler que vos propres achats"
 
-#: app/app.py:2698 app/app.py:2722 app/app.py:2783
+#: app/app.py:2710 app/app.py:2734 app/app.py:2795
 msgid "Invalid amount."
 msgstr "Montant invalide."
 
-#: app/app.py:2704
+#: app/app.py:2716
 msgid "Budget saved."
 msgstr "Budget enregistré."
 
-#: app/app.py:2710
+#: app/app.py:2722
 msgid "Budget removed."
 msgstr "Budget supprimé."
 
-#: app/app.py:2728
+#: app/app.py:2740
 msgid "Expense added."
 msgstr "Dépense ajoutée."
 
-#: app/app.py:2744
+#: app/app.py:2756
 msgid "Expense deleted."
 msgstr "Dépense supprimée."
 
-#: app/app.py:2746
+#: app/app.py:2758
 msgid "Expense not found."
 msgstr "Dépense introuvable."
 
-#: app/app.py:2760
+#: app/app.py:2772
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
@@ -743,25 +743,25 @@ msgstr ""
 "Des remboursements sont enregistrés dans cette famille : clôturez plutôt "
 "la famille sur la page « Qui doit à qui »."
 
-#: app/app.py:2764
+#: app/app.py:2776
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr "Les budgets et dépenses pour %(name)s ont été réinitialisés."
 
-#: app/app.py:2790
+#: app/app.py:2802
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr "Achat de « %(name)s » mis à jour."
 
-#: app/app.py:2849
+#: app/app.py:2861
 msgid "This reimbursement cannot be recorded."
 msgstr "Ce remboursement ne peut pas être enregistré."
 
-#: app/app.py:2853
+#: app/app.py:2865
 msgid "Reimbursement recorded."
 msgstr "Remboursement enregistré."
 
-#: app/app.py:2865
+#: app/app.py:2877
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr ""
 "Les budgets, dépenses et remboursements de cette famille ont été "
@@ -784,45 +784,45 @@ msgstr "Accès administrateur requis."
 msgid "%(name)s (deleted)"
 msgstr "%(name)s (supprimé)"
 
-#: app/discord_bot.py:472
+#: app/discord_bot.py:483
 #, python-format
 msgid "%(name)s (via the share link)"
 msgstr "%(name)s (via le lien de partage)"
 
-#: app/discord_bot.py:495
+#: app/discord_bot.py:506
 #, python-format
 msgid "**%(name)s** added a gift to their list"
 msgstr "**%(name)s** a ajouté un cadeau à sa liste"
 
-#: app/discord_bot.py:497
+#: app/discord_bot.py:508
 #, python-format
 msgid "**%(adder)s** added an idea for **%(name)s**"
 msgstr "**%(adder)s** a ajouté une idée pour **%(name)s**"
 
-#: app/discord_bot.py:501
+#: app/discord_bot.py:512
 #, python-format
 msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s** (%(price)s)"
 msgstr "**%(buyer)s** a acheté *%(gift)s* pour **%(name)s** (%(price)s)"
 
-#: app/discord_bot.py:504
+#: app/discord_bot.py:515
 #, python-format
 msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s**"
 msgstr "**%(buyer)s** a acheté *%(gift)s* pour **%(name)s**"
 
-#: app/discord_bot.py:506
+#: app/discord_bot.py:517
 #, python-format
 msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
 msgstr "**%(buyer)s** a annulé l'achat de *%(gift)s* pour **%(name)s**"
 
-#: app/discord_bot.py:515
+#: app/discord_bot.py:526
 msgid "Price"
 msgstr "Prix"
 
-#: app/discord_bot.py:523
+#: app/discord_bot.py:534
 msgid "See the list"
 msgstr "Voir la liste"
 
-#: app/discord_bot.py:528
+#: app/discord_bot.py:539
 #, python-format
 msgid ""
 "**This channel will receive the purchases and the ideas added for "
@@ -837,11 +837,11 @@ msgstr ""
 "charge. Giftmanager ne vérifie pas qui lit ce canal : c'est la "
 "responsabilité des administrateurs du serveur Discord."
 
-#: app/discord_bot.py:563
+#: app/discord_bot.py:574
 msgid "This channel is not bound."
 msgstr "Ce canal n'est pas rattaché."
 
-#: app/discord_bot.py:565
+#: app/discord_bot.py:576
 #, python-format
 msgid ""
 "Test message from Giftmanager: the alerts for **%(name)s** will be posted"
@@ -950,7 +950,7 @@ msgstr "URL d'image invalide. Veuillez saisir une URL valide."
 #: app/templates/noideas.html:166 app/templates/register.html:120
 #: app/templates/secret_santa_assignment.html:124
 #: app/templates/setup_discord_webhooks.html:306
-#: app/templates/table_view.html:129 app/templates/user_gift_ideas.html:255
+#: app/templates/table_view.html:182 app/templates/user_gift_ideas.html:255
 msgid "Back"
 msgstr "Retour"
 
@@ -1675,7 +1675,7 @@ msgstr "Afficher en tableau"
 msgid "Table"
 msgstr "Tableau"
 
-#: app/templates/dashboard.html:540 app/templates/table_view.html:143
+#: app/templates/dashboard.html:540 app/templates/table_view.html:235
 #: app/templates/user_gift_ideas.html:368
 msgid "Budget"
 msgstr "Budget"
@@ -2970,19 +2970,103 @@ msgstr "Une erreur est survenue"
 msgid "Gift Summary Table"
 msgstr "Tableau récapitulatif des cadeaux"
 
-#: app/templates/table_view.html:133
+#: app/templates/table_view.html:186
 msgid "Gift Summary"
 msgstr "Récapitulatif des cadeaux"
 
-#: app/templates/table_view.html:144
+#: app/templates/table_view.html:188
+msgid "Bought"
+msgstr "Acheté"
+
+#: app/templates/table_view.html:190
+msgid "All"
+msgstr "Tous"
+
+#: app/templates/table_view.html:191
+msgid "Yes"
+msgstr "Oui"
+
+#: app/templates/table_view.html:192
+msgid "No"
+msgstr "Non"
+
+#: app/templates/table_view.html:195
+msgid "Added"
+msgstr "Ajoutée"
+
+#: app/templates/table_view.html:197
+msgid "Any time"
+msgstr "N'importe quand"
+
+#: app/templates/table_view.html:197
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: app/templates/table_view.html:197
+msgid "Last 30 days"
+msgstr "30 derniers jours"
+
+#: app/templates/table_view.html:198
+msgid "Last 3 months"
+msgstr "3 derniers mois"
+
+#: app/templates/table_view.html:198
+msgid "Last year"
+msgstr "Dernière année"
+
+#: app/templates/table_view.html:198
+msgid "Custom dates"
+msgstr "Dates personnalisées"
+
+#: app/templates/table_view.html:204
+msgid "From"
+msgstr "Du"
+
+#: app/templates/table_view.html:207
+msgid "To"
+msgstr "Au"
+
+#: app/templates/table_view.html:211
+msgid "Sort"
+msgstr "Trier"
+
+#: app/templates/table_view.html:213
+msgid "List order"
+msgstr "Ordre de la liste"
+
+#: app/templates/table_view.html:214
+msgid "Newest first"
+msgstr "Plus récentes d'abord"
+
+#: app/templates/table_view.html:215
+msgid "Oldest first"
+msgstr "Plus anciennes d'abord"
+
+#: app/templates/table_view.html:218
+msgid "Filter"
+msgstr "Filtrer"
+
+#: app/templates/table_view.html:220 app/templates/user_gift_ideas.html:432
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: app/templates/table_view.html:231
+msgid "The bought filter does not apply to your own list"
+msgstr "Le filtre « Acheté » ne s'applique pas à votre propre liste"
+
+#: app/templates/table_view.html:236
 msgid "Spent"
 msgstr "Dépensé"
 
-#: app/templates/table_view.html:145
+#: app/templates/table_view.html:237
 msgid "My share"
 msgstr "Ma part"
 
-#: app/templates/table_view.html:158
+#: app/templates/table_view.html:250
+msgid "No matching ideas"
+msgstr "Aucune idée correspondante"
+
+#: app/templates/table_view.html:250
 msgid "No ideas"
 msgstr "Aucune idée"
 
@@ -3099,10 +3183,6 @@ msgstr "Montant"
 #, python-format
 msgid "Reset all budgets and expenses for %(name)s?"
 msgstr "Réinitialiser tous les budgets et dépenses pour %(name)s ?"
-
-#: app/templates/user_gift_ideas.html:432
-msgid "Reset"
-msgstr "Réinitialiser"
 
 #: app/templates/user_gift_ideas.html:441
 msgid "Price paid (optional)"
