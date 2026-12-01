@@ -21,6 +21,7 @@ from cleanup import DEFAULT_DELETE_DAYS, delete_gift_ideas, delete_old_gift_idea
 from currency import get_currency_symbol, get_currency_position, format_currency
 from sharing import generate_share_token, generate_share_url, link_sharing_enabled, find_share_link
 from idea_dates import migrate_ideas_file, idea_age
+from idea_filters import parse_table_filters, filter_ideas, sort_ideas
 from budget import (ALL_SCOPE, budget_enabled, can_see_budget, parse_amount, to_cents, format_cents, recipient_entry,
                     recipient_split, scope_transfers, user_scopes, close_scope, add_settlement, add_expense,
                     find_idea_expense, record_idea_purchase, remove_idea_purchase, detach_ideas, empty_budgets,
@@ -2656,10 +2657,16 @@ def table_view():
                 'my_share': split['shares'].get(current_user_username, 0),
             }
 
+    # Filters and sort order from the query string. The bought filter never applies to the user's own
+    # column: it would tell them which of their ideas were bought.
+    filters = parse_table_filters(request.args)
+
     # Prepare data for the template
     table_data = []
     for user in visible_users:
-        gifts = user_gifts[user['username']]
+        gifts = filter_ideas(user_gifts[user['username']], filters,
+                             apply_bought=user['username'] != current_user_username)
+        gifts = sort_ideas(gifts, filters['sort'])
         summary = budget_summaries.get(user['username'])
         has_budget = bool(summary and (summary['total_budget'] or summary['total_spent']))
         table_data.append({
@@ -2677,7 +2684,8 @@ def table_view():
     if table_data:
         max_gifts = max(1, max(len(user['gifts']) for user in table_data))
 
-    return render_template('table_view.html', users=table_data, max_gifts=max_gifts, current_user_username=current_user_username)
+    return render_template('table_view.html', users=table_data, max_gifts=max_gifts, current_user_username=current_user_username,
+                           filters=filters)
 
 
 # BUDGETS AND COST SHARING
