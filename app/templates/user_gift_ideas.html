@@ -11,6 +11,7 @@
     <link rel="manifest" href="/manifest.json">
     <style>
         :root {
+            --target-outline-color: #3b82f6;
             --bg-color: #f0f0f0;
             --text-color: #333;
             --button-bg-color: rgb(42, 42, 218);
@@ -35,6 +36,7 @@
         }
 
         [data-theme="dark"] {
+            --target-outline-color: #60a5fa;
             --bg-color: rgb(38 38 38);
             --text-color: #e0e0e0;
             --button-bg-color: rgb(218, 42, 42);
@@ -95,8 +97,8 @@
         }
 
         /* Idea opened from the table (/table_view links to #idea-<id>) */
-        li:target {
-            outline: 3px solid #3b82f6;
+        li.actions-container:target {
+            outline: 3px solid var(--target-outline-color);
             outline-offset: 2px;
             scroll-margin-top: 16px;
         }

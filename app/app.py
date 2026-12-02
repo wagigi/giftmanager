@@ -2677,6 +2677,9 @@ def table_view():
             'has_budget': has_budget,
             # Narrow column when there is nothing to show: no idea and no budget summary
             'narrow': not gifts and not has_budget,
+            # The name links to the list unless that page would redirect to /noidea (no idea at all,
+            # filters aside, and no budget block)
+            'has_list_page': bool(user_gifts[user['username']]) or user['username'] in budget_summaries,
         })
 
     # Find the maximum number of gifts for any user (at least one row, for the "No ideas" cells)

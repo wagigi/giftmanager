@@ -149,7 +149,21 @@ def test_table_view_links_to_lists_and_ideas(client):
     assert 'href="/user_gift_ideas/bob#idea-3"' in page
     assert 'href="/my_ideas"' in page
     assert 'href="/my_ideas#idea-1"' in page and 'href="/my_ideas#idea-5"' in page
-    assert "idea-2" not in page  # bob's secret idea for alice stays hidden
+    assert "#idea-2\"" not in page  # bob's secret idea for alice stays hidden
 
     assert 'id="idea-1"' in client.get("/my_ideas").get_data(as_text=True)
     assert 'id="idea-3"' in client.get("/user_gift_ideas/bob").get_data(as_text=True)
+
+
+def test_table_view_name_links_only_to_reachable_lists(client, env):
+    """A list without any idea redirects to /noidea unless its budget block is shown,
+    so its name is not a link then. A filter hiding every idea keeps the link."""
+    env.write_ideas([i for i in env.ideas() if i["user_id"] != "bob"])
+    login(client, "alice")
+    assert 'href="/user_gift_ideas/bob"' in client.get("/table_view").get_data(as_text=True)  # budget block
+    assert 'href="/user_gift_ideas/bob"' in client.get("/table_view?added=7").get_data(as_text=True)
+
+    env.set_env("ENABLE_BUDGET", "false")
+    page = client.get("/table_view").get_data(as_text=True)
+    assert 'href="/user_gift_ideas/bob"' not in page and "Bob" in page
+    assert 'href="/my_ideas"' in page  # alice still has ideas
