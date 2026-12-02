@@ -1,5 +1,6 @@
 """Flat JSON storage: users.json, ideas.json and budgets.json, read and rewritten in full."""
 import json
+from datetime import date, datetime
 from flask import current_app
 
 
@@ -56,3 +57,16 @@ def get_full_name(username):
         if user['username'] == username:
             return user.get('full_name') or username  # Return the full name or fallback to username
     return username  # If no match found, return the username itself
+
+
+def normalize_birthday(text):
+    """A birthday typed in a form as YYYY-MM-DD ('' when left empty), or None when it is not a
+    real past date (the format the date inputs send and the Discord birthday alerts read)."""
+    text = (text or '').strip()
+    if not text:
+        return ''
+    try:
+        day = datetime.strptime(text, '%Y-%m-%d').date()
+    except ValueError:
+        return None
+    return day.isoformat() if day <= date.today() else None
