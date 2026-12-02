@@ -141,6 +141,13 @@ def test_admin_birthday_change_resets_discord_alerts(client, env):
     assert env.discord()["birthdays_sent"] == {"111": {"alice": {"before": 2026, "day": 2026}}}
 
 
+def test_admin_other_actions_keep_discord_alerts(client, env):
+    env.write_discord(discord_state_with_alerts())
+    login(client, "admin")
+    client.post("/users", data={"username": "bob", "toggle_admin": "1"})
+    assert env.discord()["birthdays_sent"] == discord_state_with_alerts()["birthdays_sent"]
+
+
 def test_admin_keeps_unreadable_birthday_when_field_left_empty(client, env):
     env.update_user("bob", birthday="1985/3/4")
     login(client, "admin")

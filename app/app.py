@@ -1330,6 +1330,7 @@ def manage_users():
 
     if request.method == 'POST':
         username = request.form.get('username')
+        birthday_changed = False
 
         # Handle delete
         if 'delete_user' in request.form:
@@ -1385,8 +1386,7 @@ def manage_users():
                 elif updated_birthday is None:
                     flash(_('Invalid birthday.'), 'danger')
                 else:
-                    if updated_birthday != user.get('birthday'):
-                        discord_bot.forget_birthday_alerts(username)
+                    birthday_changed = updated_birthday != user.get('birthday')
                     user['full_name'] = updated_name
                     user['birthday'] = updated_birthday
                     user['email'] = updated_email if updated_email else user.get('email', 'N/A')
@@ -1404,6 +1404,8 @@ def manage_users():
 
         # Save ALL users (including shared lists) back to the file
         save_users(all_users)
+        if birthday_changed:
+            discord_bot.forget_birthday_alerts(username)
         
         # Reload for display
         all_users = load_users()
