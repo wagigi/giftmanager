@@ -26,3 +26,15 @@ LICENSE  text eol=lf
 *.jpeg binary
 *.ico binary
 *.mo  binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.bmp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.zip binary
+*.gz binary
