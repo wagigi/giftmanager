@@ -126,6 +126,14 @@ def test_keeping_birthday_keeps_its_discord_alerts(client, env):
     assert env.discord()["birthdays_sent"] == discord_state_with_alerts()["birthdays_sent"]
 
 
+def test_account_without_birthday_keeps_discord_alerts(client, env):
+    env.update_user("alice", birthday=None)
+    env.write_discord(discord_state_with_alerts())
+    login(client, "alice")
+    client.post("/change_profile", data={"full_name": "Alice Martin", "birthday": ""})
+    assert env.discord()["birthdays_sent"] == discord_state_with_alerts()["birthdays_sent"]
+
+
 def test_guest_cannot_change_profile(client, env):
     login(client, "guest_smith")
     client.post("/change_profile", data={"full_name": "Hacked", "birthday": "1990-05-17"})

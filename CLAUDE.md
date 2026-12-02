@@ -21,7 +21,7 @@ Giftmanager is a self-hosted family gift-list web app: users post gift ideas for
 app/
   app.py               # Flask app, config, Babel, OAuth, context processors, error handlers, all routes
   config.py            # DATA_DIR, dotenv_path, load_dotenv, first-start files (prepopulate_file), read_env_variable, set_env_variable, SUPPORTED_LANGUAGES
-  storage.py           # load/save users.json and ideas.json, find_idea_by_id, get_user_email_by_username, get_full_name
+  storage.py           # load/save users.json and ideas.json, find_idea_by_id, get_user_email_by_username, get_full_name, normalize_birthday / submitted_birthday / submitted_name (profile forms)
   auth.py              # argon2 hasher (ph, password_hash, verify_password), login_required, admin_required, guest_allowed
   visibility.py        # get_visible_users, can_view_list, can_modify_idea, get_visible_groups
   mailer.py            # get_mailjet_client, send_email_to_buyer_via_mailjet (not email.py: it would shadow the stdlib)

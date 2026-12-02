@@ -127,7 +127,7 @@ def change_profile():
         flash(_('Invalid birthday.'), 'profile')
         return redirect(url_for('dashboard'))
 
-    birthday_changed = birthday != user.get('birthday')
+    birthday_changed = birthday != (user.get('birthday') or '')
     user['full_name'] = full_name
     user['birthday'] = birthday
     save_users(users)
@@ -1381,7 +1381,7 @@ def manage_users():
                 if updated_birthday is None:
                     flash(_('Invalid birthday.'), 'danger')
                 else:
-                    birthday_changed = updated_birthday != user.get('birthday')
+                    birthday_changed = updated_birthday != (user.get('birthday') or '')
                     user['full_name'] = updated_name
                     user['birthday'] = updated_birthday
                     user['email'] = updated_email if updated_email else user.get('email', 'N/A')
