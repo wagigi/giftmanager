@@ -431,6 +431,21 @@ def unbind_user(username):
     return webhooks
 
 
+
+def forget_birthday_alerts(username):
+    """The birthday of `username` changed: the alerts already posted were for the former date, so the
+    new one gets its own reminder and day alert. Never raises."""
+    try:
+        with discord_data() as state:
+            for sent in state['birthdays_sent'].values():
+                sent.pop(username, None)
+            # A date already posted by this process may come back (changed, then changed back)
+            # (a copy: the worker may be adding to the set meanwhile)
+            _birthdays_posted.difference_update([key for key in list(_birthdays_posted) if key[1] == username])
+    except Exception:
+        current_app.logger.exception('Discord: could not reset the birthday alerts of %s', username)
+
+
 def set_channel_language(channel_id, language):
     with discord_data() as state:
         if channel_id not in state['channels']:
@@ -738,13 +753,22 @@ def build_birthday_alert(username, users, occurrence, days_left):
     return payload
 
 
-_birthdays_posted = set()  # (channel_id, username, kind, year) posted by this process
+# (channel_id, username, kind, occurrence date) posted by this process: keyed on the date, not the
+# year, so a birthday corrected since (forget_birthday_alerts) is not taken for one already posted
+_birthdays_posted = set()
 
 
-def _record_birthday(channel_id, username, kind, year, error, now):
+def _record_birthday(channel_id, username, kind, occurrence, error, now):
     with discord_data() as state:
         if state['channels'].get(channel_id, {}).get('recipient') != username:
             return
+        # Birthday changed while the alert was being posted: that alert was for the former date,
+        # recording it would hold back the new one
+        user = next((u for u in load_users() if u['username'] == username), None)
+        birthday = _parse_birthday(user.get('birthday')) if user else None
+        if not birthday or _birthday_in(occurrence.year, birthday) != occurrence:
+            return
+        year = occurrence.year
         sent = state['birthdays_sent'].setdefault(channel_id, {})
         if not isinstance(sent.get(username), dict):
             sent[username] = {}
@@ -796,7 +820,7 @@ def check_birthdays(now=None):
     # Network calls outside the lock; each result is saved right after its post
     posted = 0
     for channel_id, username, kind, occurrence, days_left in due:
-        key = (channel_id, username, kind, occurrence.year)
+        key = (channel_id, username, kind, occurrence)
         if key in _birthdays_posted:
             continue  # posted, but discord.json could not be written: never post it again
         error = None
@@ -818,7 +842,7 @@ def check_birthdays(now=None):
             current_app.logger.error('Discord: birthday alert to channel %s failed', channel_id)
             error = DiscordError(None, 'unexpected error')
         try:
-            _record_birthday(channel_id, username, kind, occurrence.year, error, now)
+            _record_birthday(channel_id, username, kind, occurrence, error, now)
             record_channel_error(channel_id, error, now)
         except Exception:
             current_app.logger.exception('Discord: could not record the birthday alert to channel %s', channel_id)

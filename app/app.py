@@ -12,7 +12,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from flask_babel import Babel, _, lazy_gettext as _l, get_locale as current_babel_locale, force_locale
 
 from config import DATA_DIR, dotenv_path, read_env_variable, set_env_variable, SUPPORTED_LANGUAGES
-from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets
+from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets, submitted_birthday, submitted_name
 from auth import ph, password_hash, verify_password, login_required, admin_required, guest_allowed
 from visibility import get_visible_users, get_visible_groups, can_view_list, can_modify_idea
 from mailer import send_email_to_buyer_via_mailjet
@@ -108,6 +108,32 @@ def change_email():
     save_users(users)
 
     flash(_('Email updated successfully.'), 'success')
+    return redirect(url_for('dashboard'))
+
+
+@app.route('/change_profile', methods=['POST'])
+@login_required
+def change_profile():
+    """Name and birthday shown on the dashboard (the birthday also drives the Discord alerts)."""
+    users = load_users()
+    user = next((u for u in users if u['username'] == session['username']), None)
+    if not user:
+        flash(_('User not found.'), 'profile')
+        return redirect(url_for('dashboard'))
+
+    full_name = submitted_name(user, request.form.get('full_name'))
+    birthday = submitted_birthday(user.get('birthday'), request.form.get('birthday'))
+    if birthday is None:
+        flash(_('Invalid birthday.'), 'profile')
+        return redirect(url_for('dashboard'))
+
+    birthday_changed = birthday != (user.get('birthday') or '')
+    user['full_name'] = full_name
+    user['birthday'] = birthday
+    save_users(users)
+    if birthday_changed:
+        discord_bot.forget_birthday_alerts(user['username'])
+    flash(_('Profile updated.'), 'profile')
     return redirect(url_for('dashboard'))
 
 
@@ -1301,6 +1327,7 @@ def manage_users():
 
     if request.method == 'POST':
         username = request.form.get('username')
+        birthday_changed = False
 
         # Handle delete
         if 'delete_user' in request.form:
@@ -1342,14 +1369,21 @@ def manage_users():
 
         # Handle user details update
         else:
-            updated_name = request.form.get('name')
             updated_email = request.form.get('email')
             updated_password = request.form.get('password')
             updated_avatar = request.form.get('avatar')
 
             for user in users:
-                if user['username'] == username:
+                if user['username'] != username:
+                    continue
+                updated_name = submitted_name(user, request.form.get('name'))
+                updated_birthday = submitted_birthday(user.get('birthday'), request.form.get('birthday'))
+                if updated_birthday is None:
+                    flash(_('Invalid birthday.'), 'danger')
+                else:
+                    birthday_changed = updated_birthday != (user.get('birthday') or '')
                     user['full_name'] = updated_name
+                    user['birthday'] = updated_birthday
                     user['email'] = updated_email if updated_email else user.get('email', 'N/A')
                     if updated_avatar and updated_avatar != user.get('avatar'):
                         delete_uploaded_avatar(user.get('avatar'))
@@ -1361,10 +1395,12 @@ def manage_users():
                         if u['username'] == username and not u.get('shared_list'):
                             u.update(user)
                     flash(_('User updated successfully!'), 'success')
-                    break
+                break
 
         # Save ALL users (including shared lists) back to the file
         save_users(all_users)
+        if birthday_changed:
+            discord_bot.forget_birthday_alerts(username)
         
         # Reload for display
         all_users = load_users()
@@ -1377,7 +1413,8 @@ def manage_users():
             user['full_name'], 
             user.get('email', 'N/A'),
             user.get('avatar', 'avatar1.png'),
-            user.get('admin', 'N/A')
+            user.get('admin', 'N/A'),
+            user.get('birthday') or ''
         )
         for user in users
     ]

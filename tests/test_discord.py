@@ -1123,6 +1123,46 @@ def test_birthday_alert_not_posted_again_when_it_cannot_be_recorded(env, fake_di
     assert len(fake_discord.posts(ALICE_CHANNEL)) == 1
 
 
+
+def test_corrected_birthday_gets_its_own_alerts(env, fake_discord, discord_module):
+    """The reminder went out for the wrong date: once corrected, the new date gets its reminder
+    (the alerts already posted, in discord.json and in this process, were for the former date)."""
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    assert check_birthdays(env, discord_module, at("2026-12-05")) == 1
+    env.update_user("alice", birthday="1990-12-22")
+    with env.module.app.app_context():
+        discord_module.forget_birthday_alerts("alice")
+    assert check_birthdays(env, discord_module, at("2026-12-07")) == 1
+    assert "birthday is in 15 days (22 December)" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
+
+    # Changed back to the first date: its reminder was forgotten too, it goes out again
+    env.update_user("alice", birthday="1990-12-20")
+    with env.module.app.app_context():
+        discord_module.forget_birthday_alerts("alice")
+    assert check_birthdays(env, discord_module, at("2026-12-07", 10)) == 1
+    assert "birthday is in 13 days (20 December)" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
+
+
+def test_alert_for_a_birthday_changed_meanwhile_is_not_recorded(env, fake_discord, discord_module, monkeypatch):
+    """The birthday changes while its alert is being posted: that post was for the former date,
+    recording it would hold back the alert of the new one."""
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    real_send = discord_module.send_to_channel
+
+    def send_then_change(*args, **kwargs):
+        result = real_send(*args, **kwargs)
+        env.update_user("alice", birthday="1990-12-21")
+        return result
+
+    monkeypatch.setattr(discord_module, "send_to_channel", send_then_change)
+    assert check_birthdays(env, discord_module, at("2026-12-20")) == 1
+    assert env.discord()["birthdays_sent"].get(ALICE_CHANNEL, {}).get("alice", {}).get("day") is None
+    monkeypatch.setattr(discord_module, "send_to_channel", real_send)
+    assert check_birthdays(env, discord_module, at("2026-12-21")) == 1
+    assert "Today is **Alice" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
+
 def test_unexpected_birthday_errors_are_not_shown(env, fake_discord, discord_module, monkeypatch):
     env.update_user("alice", birthday="1990-12-20")
     bind(env, ALICE_CHANNEL, "alice")

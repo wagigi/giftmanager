@@ -306,10 +306,11 @@
 
                             <!-- Edit Form -->
                             <div id="edit-form-{{ loop.index }}" class="hidden mt-4">
-                                <form action="{{ url_for('manage_users') }}" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                                <form action="{{ url_for('manage_users') }}" method="POST" class="grid grid-cols-1 md:grid-cols-5 gap-2">
                                     <input type="hidden" name="username" value="{{ user[0] }}">
-                                    <input type="text" name="name" placeholder="{{ _('Full Name') }}" value="{{ user[1] }}" class="border rounded px-3 py-1 w-full inputer">
+                                    <input type="text" name="name" placeholder="{{ _('Full Name') }}" value="{{ user[1] or '' }}" class="border rounded px-3 py-1 w-full inputer">
                                     <input type="email" name="email" placeholder="Email" value="{{ user[2] }}" class="border rounded px-3 py-1 w-full inputer">
+                                    <input type="date" name="birthday" value="{{ user[5] }}" title="{{ _('Birthday') }}" aria-label="{{ _('Birthday') }}" class="border rounded px-3 py-1 w-full inputer">
                                     <input type="password" name="password" placeholder="{{ _('New Password') }}" class="border rounded px-3 py-1 w-full inputer">
                                     <select name="avatar" class="border rounded px-3 py-1 w-full inputer">
                                         <option value="{{ user[3] }}" selected>{{ _('Current Avatar') }}</option>
@@ -320,7 +321,7 @@
                                         <option value="icons/avatar5.png">{{ _('Avatar 5') }}</option>
                                         <option value="icons/avatar6.png">{{ _('Avatar 6') }}</option>
                                     </select>
-                                    <div class="flex gap-2 md:col-span-4">
+                                    <div class="flex gap-2 md:col-span-5">
                                         <button type="submit" class="flex-1 md:flex-none bg-green-500 text-white px-3 py-1 rounded">{{ _('Save Changes') }}</button>
                                         <button type="button" onclick="toggleEdit({{ loop.index }})" class="flex-1 md:flex-none bg-gray-300 text-black px-3 py-1 rounded">{{ _('Cancel') }}</button>
                                     </div>
