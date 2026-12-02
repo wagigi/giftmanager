@@ -973,3 +973,111 @@ def test_webhook_channel_without_its_webhook_never_uses_the_bot(env, discord_mod
     with env.module.app.app_context():
         with pytest.raises(discord_module.DiscordError):
             discord_module.send_to_channel("701", {"kind": "webhook"}, {"content": "x"})
+
+
+# --- Birthdays ------------------------------------------------------------------------------
+
+def check_birthdays(env, discord_module, now):
+    with env.module.app.app_context():
+        return discord_module.check_birthdays(now=now)
+
+
+def at(day, hour=9):
+    return datetime.strptime(day, "%Y-%m-%d").replace(hour=hour)
+
+
+def test_birthday_reminder_and_day_alert(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="1990-12-20")
+    env.update_user("bob", birthday="1985-12-21")
+    bind(env, ALICE_CHANNEL, "alice")
+    bind(env, BOB_CHANNEL, "bob")
+
+    assert check_birthdays(env, discord_module, at("2026-12-04")) == 0      # D-16 (default: 15)
+    assert check_birthdays(env, discord_module, at("2026-12-05")) == 1      # D-15 for alice only
+    [post] = fake_discord.posts(ALICE_CHANNEL)
+    assert "birthday is in 15 days (20 December)" in post["content"]
+    assert "https://gifts.example.com/user_gift_ideas/alice" in post["embeds"][0]["description"]
+    assert fake_discord.posts(BOB_CHANNEL) == []
+
+    assert check_birthdays(env, discord_module, at("2026-12-05", 20)) == 0  # once a day
+    assert check_birthdays(env, discord_module, at("2026-12-06")) == 1      # bob, not alice again
+    assert len(fake_discord.posts(ALICE_CHANNEL)) == 1
+    for day in range(7, 20):
+        check_birthdays(env, discord_module, at(f"2026-12-{day:02d}"))
+    assert len(fake_discord.posts(ALICE_CHANNEL)) == 1
+
+    assert check_birthdays(env, discord_module, at("2026-12-20")) == 1
+    assert "Today is **Alice" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
+    assert env.discord()["birthdays_sent"][ALICE_CHANNEL]["alice"] == {"before": 2026, "day": 2026}
+
+
+def test_birthday_alerts_wait_for_the_morning(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    assert check_birthdays(env, discord_module, at("2026-12-20", 7)) == 0
+    assert not env.discord().get("last_birthday_check")
+    assert check_birthdays(env, discord_module, at("2026-12-20", 8)) == 1
+
+
+def test_birthday_reminder_caught_up_and_in_the_channel_language(env, fake_discord, discord_module):
+    """The app was down on D-15, or the channel was bound later: the reminder gives the days left."""
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice", language="fr")
+    check_birthdays(env, discord_module, at("2026-12-19"))
+    content = fake_discord.posts(ALICE_CHANNEL)[0]["content"]
+    assert "1 jour" in content and "20 décembre" in content
+
+
+def test_birthday_days_setting(client, env, fake_discord, discord_module):
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    login(client, "admin")
+    assert is_redirect_to(client.post("/setup_discord/birthdays", data={"birthday_days": "0"}), "/setup_discord")
+    for bad in ("-1", "61", "abc", ""):
+        client.post("/setup_discord/birthdays", data={"birthday_days": bad})
+    with env.module.app.app_context():
+        assert discord_module.birthday_days() == 0
+    assert check_birthdays(env, discord_module, at("2026-12-19")) == 0      # 0: only on the day itself
+    assert check_birthdays(env, discord_module, at("2026-12-20")) == 1
+
+    client.post("/setup_discord/birthdays", data={"birthday_days": "30"})
+    assert check_birthdays(env, discord_module, at("2027-11-20")) == 1      # 2027 birthday, D-30
+    assert 'value="30"' in client.get("/setup_discord").get_data(as_text=True)
+
+
+def test_birthday_next_year_and_29_february(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="2000-01-03")
+    env.update_user("bob", birthday="2004-02-29")
+    bind(env, ALICE_CHANNEL, "alice")
+    bind(env, BOB_CHANNEL, "bob")
+    check_birthdays(env, discord_module, at("2026-12-19"))                  # alice: 2027-01-03, D-15
+    assert env.discord()["birthdays_sent"][ALICE_CHANNEL]["alice"] == {"before": 2027}
+    check_birthdays(env, discord_module, at("2027-02-28"))                  # common year: 28 February
+    assert "Today is **Bob" in fake_discord.posts(BOB_CHANNEL)[-1]["content"]
+    with env.module.app.app_context():
+        assert discord_module.next_birthday(datetime(2004, 2, 29).date(), datetime(2028, 1, 1).date()).day == 29
+
+
+def test_birthday_ignored_without_date_channel_or_when_disabled(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="")
+    env.update_user("bob", birthday="not a date")
+    env.update_user("carol", birthday="1990-12-20")                         # no channel
+    bind(env, ALICE_CHANNEL, "alice")
+    bind(env, BOB_CHANNEL, "bob")
+    assert check_birthdays(env, discord_module, at("2026-12-20")) == 0
+    env.update_user("alice", birthday="1990-12-21")
+    env.set_env("ENABLE_DISCORD", "false")
+    assert check_birthdays(env, discord_module, at("2026-12-21")) == 0
+    assert fake_discord.calls == []
+
+
+def test_failed_birthday_reminder_is_tried_again_the_next_day(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    fake_discord.fail[f"/channels/{ALICE_CHANNEL}/messages"] = 403
+    assert check_birthdays(env, discord_module, at("2026-12-05")) == 0
+    assert env.discord()["channels"][ALICE_CHANNEL]["last_error"]
+    del fake_discord.fail[f"/channels/{ALICE_CHANNEL}/messages"]
+    assert check_birthdays(env, discord_module, at("2026-12-06")) == 1
+    assert "in 14 days" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
+    assert "last_error" not in env.discord()["channels"][ALICE_CHANNEL]

@@ -288,6 +288,21 @@
                     </form>
                 </section>
 
+                <!-- Birthday alerts -->
+                <section class="section">
+                    <form method="POST" action="{{ url_for('setup_discord_birthdays') }}" class="space-y-2">
+                        <label for="birthday_days" class="text-lg font-semibold block">{{ _('Birthday alerts') }}</label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="number" id="birthday_days" name="birthday_days" min="0" max="{{ max_birthday_days }}" step="1" class="p-3 w-24 border rounded-lg inputer" value="{{ birthday_days }}" required>
+                            <span>{{ _('days before the birthday, then on the day itself') }}</span>
+                        </div>
+                        <p class="text-sm sec-text">{{ _('Posted in the channels of the person whose birthday it is, from 8 a.m. Set 0 to keep only the alert on the day itself. People without a birthday in their profile get no alert.') }}</p>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">{{ _('Save') }}</button>
+                        </div>
+                    </form>
+                </section>
+
                 <!-- Credentials of the Discord application -->
                 <section class="section space-y-4">
                     <h3 class="text-lg font-semibold">{{ _('Discord application') }}</h3>

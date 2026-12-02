@@ -1820,6 +1820,8 @@ def setup_discord():
         names=names,
         api_error=api_error,
         guild_errors=[guild for guild in guilds if guild.get('error')],
+        birthday_days=discord_bot.birthday_days(),
+        max_birthday_days=discord_bot.MAX_BIRTHDAY_DAYS,
     )
 
 
@@ -1859,6 +1861,18 @@ def setup_discord_public_url():
         flash(_('The public URL must start with https:// (or http://).'), 'danger')
     else:
         set_env_variable('APP_PUBLIC_URL', public_url)
+        flash(_('Discord settings saved.'), 'success')
+    return redirect(url_for('setup_discord'))
+
+
+@app.route('/setup_discord/birthdays', methods=['POST'])
+@admin_required
+def setup_discord_birthdays():
+    value = request.form.get('birthday_days', '').strip()
+    if not value.isdigit() or not 0 <= int(value) <= discord_bot.MAX_BIRTHDAY_DAYS:
+        flash(_('The number of days must be a whole number from 0 to %(max)d.', max=discord_bot.MAX_BIRTHDAY_DAYS), 'danger')
+    else:
+        set_env_variable('DISCORD_BIRTHDAY_DAYS', str(int(value)))
         flash(_('Discord settings saved.'), 'success')
     return redirect(url_for('setup_discord'))
 
