@@ -94,6 +94,13 @@
             }
         }
 
+        /* Idea opened from the table (/table_view links to #idea-<id>) */
+        li:target {
+            outline: 3px solid #3b82f6;
+            outline-offset: 2px;
+            scroll-margin-top: 16px;
+        }
+
         .header {
             background-color: var(--header-bg-color);
             color: var(--header-text-color);
@@ -263,7 +270,7 @@
             <h1 class="text-2xl font-semibold mb-4 text-primary">{{ _('Ideas list for %(name)s', name=user_namels) }}</h1>
             <ul class="space-y-4">
                 {% for gift_idea in user_gift_ideas %}
-                <li class="actions-container p-4 shadow-md rounded-lg">
+                <li id="idea-{{ gift_idea.gift_idea_id }}" class="actions-container p-4 shadow-md rounded-lg">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center idea-container" style="margin-bottom: 5px">
                         <div class="min-w-0">
                             <h2 class="text-lg font-semibold wrap-anywhere">{{ gift_idea.gift_name }}</h2>

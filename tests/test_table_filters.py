@@ -138,3 +138,18 @@ def test_table_view_invalid_parameters_show_default_page(client):
     page = client.get("/table_view?bought=x&added=y&sort=z&from=bad").get_data(as_text=True)
     assert page == default
     assert "No matching ideas" not in page
+
+
+def test_table_view_links_to_lists_and_ideas(client):
+    """Names open the person's list, ideas open it scrolled to the idea (#idea-<id>).
+    The viewer's own column goes to /my_ideas, which only holds the ideas they added."""
+    login(client, "alice")
+    page = client.get("/table_view").get_data(as_text=True)
+    assert 'href="/user_gift_ideas/bob"' in page
+    assert 'href="/user_gift_ideas/bob#idea-3"' in page
+    assert 'href="/my_ideas"' in page
+    assert 'href="/my_ideas#idea-1"' in page and 'href="/my_ideas#idea-5"' in page
+    assert "idea-2" not in page  # bob's secret idea for alice stays hidden
+
+    assert 'id="idea-1"' in client.get("/my_ideas").get_data(as_text=True)
+    assert 'id="idea-3"' in client.get("/user_gift_ideas/bob").get_data(as_text=True)
