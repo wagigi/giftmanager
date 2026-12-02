@@ -439,6 +439,8 @@ def forget_birthday_alerts(username):
         with discord_data() as state:
             for sent in state['birthdays_sent'].values():
                 sent.pop(username, None)
+            # A date already posted by this process may come back (changed, then changed back)
+            _birthdays_posted.difference_update({key for key in _birthdays_posted if key[1] == username})
     except Exception:
         current_app.logger.exception('Discord: could not reset the birthday alerts of %s', username)
 

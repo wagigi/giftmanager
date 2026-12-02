@@ -1136,6 +1136,13 @@ def test_corrected_birthday_gets_its_own_alerts(env, fake_discord, discord_modul
     assert check_birthdays(env, discord_module, at("2026-12-07")) == 1
     assert "birthday is in 15 days (22 December)" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
 
+    # Changed back to the first date: its reminder was forgotten too, it goes out again
+    env.update_user("alice", birthday="1990-12-20")
+    with env.module.app.app_context():
+        discord_module.forget_birthday_alerts("alice")
+    assert check_birthdays(env, discord_module, at("2026-12-07", 10)) == 1
+    assert "birthday is in 13 days (20 December)" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
+
 
 def test_alert_for_a_birthday_changed_meanwhile_is_not_recorded(env, fake_discord, discord_module, monkeypatch):
     """The birthday changes while its alert is being posted: that post was for the former date,

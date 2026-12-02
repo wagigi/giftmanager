@@ -75,10 +75,14 @@ def normalize_birthday(text):
 
 def submitted_birthday(stored, submitted):
     """The birthday to save from a profile form, or None when the submitted one is invalid.
-    A stored value the date input cannot show (written before birthdays were checked) reaches
-    the form empty: an empty answer then keeps it instead of erasing it unnoticed."""
+    The stored value is kept when the field is missing (page from an older version), when it is sent
+    back unchanged (even a date the checks would now refuse), and when it comes back empty because
+    the date input cannot show it (written before birthdays were checked): never erased unnoticed."""
+    stored = stored or ''  # None means an invalid submission: an account without birthday has ''
+    if submitted is None or submitted.strip() == stored.strip():
+        return stored
     birthday = normalize_birthday(submitted)
-    stored = (stored or '').strip()
+    stored = stored.strip()
     if birthday == '' and stored and normalize_birthday(stored) != stored:
         return stored
     return birthday

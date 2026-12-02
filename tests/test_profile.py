@@ -71,6 +71,24 @@ def test_unreadable_stored_birthday_is_kept_when_field_left_empty(client, env):
     assert env.user("alice")["birthday"] == "1990-05-12"
 
 
+def test_stored_birthday_sent_back_unchanged_is_kept_even_if_refused_now(client, env):
+    env.update_user("alice", birthday=in_two_days())
+    login(client, "alice")
+    client.post("/change_profile", data={"full_name": "Alice Martin", "birthday": in_two_days()})
+    user = env.user("alice")
+    assert user["full_name"] == "Alice Martin"
+    assert user["birthday"] == in_two_days()
+
+
+def test_missing_birthday_field_keeps_stored_birthday(client, env):
+    """A page from an older version posts no birthday field: it must not erase the birthday."""
+    env.write_discord(discord_state_with_alerts())
+    login(client, "admin")
+    client.post("/users", data={"username": "alice", "name": "Alice Martin", "email": "", "password": "", "avatar": ""})
+    assert env.user("alice")["birthday"] == "2000-01-01"
+    assert env.discord()["birthdays_sent"] == discord_state_with_alerts()["birthdays_sent"]
+
+
 def discord_state_with_alerts():
     return {"channels": {}, "queue": [], "commands": {},
             "birthdays_sent": {"111": {"alice": {"before": 2026, "day": 2026}, "bob": {"before": 2026}}}}
