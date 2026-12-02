@@ -1111,3 +1111,23 @@ def test_birthday_days_setting_refuses_odd_digits(client, env, discord_module):
         assert is_redirect_to(client.post("/setup_discord/birthdays", data={"birthday_days": bad}), "/setup_discord")
     with env.module.app.app_context():
         assert discord_module.birthday_days() == 15
+
+
+def test_birthday_alert_not_posted_again_when_it_cannot_be_recorded(env, fake_discord, discord_module, monkeypatch):
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    monkeypatch.setattr(discord_module, "_birthdays_posted", set())
+    monkeypatch.setattr(discord_module, "_record_birthday", lambda *args: (_ for _ in ()).throw(OSError("disk full")))
+    assert check_birthdays(env, discord_module, at("2026-12-20", 9)) == 1
+    assert check_birthdays(env, discord_module, at("2026-12-20", 9).replace(minute=1)) == 0
+    assert len(fake_discord.posts(ALICE_CHANNEL)) == 1
+
+
+def test_unexpected_birthday_errors_are_not_shown(env, fake_discord, discord_module, monkeypatch):
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    def boom(*args):
+        raise RuntimeError("https://discord.com/api/webhooks/1/secret-token")
+    monkeypatch.setattr(discord_module, "send_to_channel", boom)
+    check_birthdays(env, discord_module, at("2026-12-20", 9))
+    assert "secret-token" not in json.dumps(env.discord())
