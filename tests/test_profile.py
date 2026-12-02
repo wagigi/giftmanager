@@ -4,8 +4,9 @@ from datetime import date, timedelta
 from smoke_helpers import flashes, is_redirect_to, login
 
 
-def tomorrow():
-    return (date.today() + timedelta(days=1)).isoformat()
+def in_two_days():
+    # The day after the server's today is accepted (the user may be in a later time zone)
+    return (date.today() + timedelta(days=2)).isoformat()
 
 
 # /change_profile -----------------------------------------------------------------
@@ -44,11 +45,49 @@ def test_user_cannot_set_empty_name(client, env):
 
 def test_user_cannot_set_invalid_or_future_birthday(client, env):
     login(client, "alice")
-    for value in ("17/05/1990", "1990-02-30", tomorrow()):
+    for value in ("17/05/1990", "1990-02-30", in_two_days()):
         client.post("/change_profile", data={"full_name": "Other", "birthday": value})
         user = env.user("alice")
         assert user["full_name"] == "Alice Smith"
         assert user["birthday"] == "2000-01-01"
+
+
+def test_tomorrow_is_accepted_for_time_zones(client, env):
+    login(client, "alice")
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    client.post("/change_profile", data={"full_name": "Alice Smith", "birthday": tomorrow})
+    assert env.user("alice")["birthday"] == tomorrow
+
+
+def test_unreadable_stored_birthday_is_kept_when_field_left_empty(client, env):
+    """The date input cannot show '12/05/1990': it posts it back empty, which must not erase it."""
+    env.update_user("alice", birthday="12/05/1990")
+    login(client, "alice")
+    client.post("/change_profile", data={"full_name": "Alice Martin", "birthday": ""})
+    user = env.user("alice")
+    assert user["full_name"] == "Alice Martin"
+    assert user["birthday"] == "12/05/1990"
+    client.post("/change_profile", data={"full_name": "Alice Martin", "birthday": "1990-05-12"})
+    assert env.user("alice")["birthday"] == "1990-05-12"
+
+
+def discord_state_with_alerts():
+    return {"channels": {}, "queue": [], "commands": {},
+            "birthdays_sent": {"111": {"alice": {"before": 2026, "day": 2026}, "bob": {"before": 2026}}}}
+
+
+def test_changing_birthday_resets_its_discord_alerts(client, env):
+    env.write_discord(discord_state_with_alerts())
+    login(client, "alice")
+    client.post("/change_profile", data={"full_name": "Alice Smith", "birthday": "1990-05-17"})
+    assert env.discord()["birthdays_sent"] == {"111": {"bob": {"before": 2026}}}
+
+
+def test_keeping_birthday_keeps_its_discord_alerts(client, env):
+    env.write_discord(discord_state_with_alerts())
+    login(client, "alice")
+    client.post("/change_profile", data={"full_name": "Alice Martin", "birthday": "2000-01-01"})
+    assert env.discord()["birthdays_sent"] == discord_state_with_alerts()["birthdays_sent"]
 
 
 def test_guest_cannot_change_profile(client, env):
@@ -88,11 +127,25 @@ def test_admin_changes_birthday_and_name(client, env):
 
 def test_admin_edit_rejects_invalid_birthday_or_empty_name(client, env):
     login(client, "admin")
-    admin_edit(client, name="Robert", birthday=tomorrow())
+    admin_edit(client, name="Robert", birthday=in_two_days())
     admin_edit(client, name=" ", birthday="1985-03-04")
     user = env.user("bob")
     assert user["full_name"] == "Bob Smith"
     assert user["birthday"] == "2000-01-01"
+
+
+def test_admin_birthday_change_resets_discord_alerts(client, env):
+    env.write_discord(discord_state_with_alerts())
+    login(client, "admin")
+    admin_edit(client, birthday="1985-03-04")
+    assert env.discord()["birthdays_sent"] == {"111": {"alice": {"before": 2026, "day": 2026}}}
+
+
+def test_admin_keeps_unreadable_birthday_when_field_left_empty(client, env):
+    env.update_user("bob", birthday="1985/3/4")
+    login(client, "admin")
+    admin_edit(client, birthday="")
+    assert env.user("bob")["birthday"] == "1985/3/4"
 
 
 def test_non_admin_cannot_edit_users(client, env):

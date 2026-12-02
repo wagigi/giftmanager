@@ -1,6 +1,6 @@
 """Flat JSON storage: users.json, ideas.json and budgets.json, read and rewritten in full."""
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from flask import current_app
 
 
@@ -69,4 +69,16 @@ def normalize_birthday(text):
         day = datetime.strptime(text, '%Y-%m-%d').date()
     except ValueError:
         return None
-    return day.isoformat() if day <= date.today() else None
+    # One day of slack: the user's day may already have started when it is not yet the server's
+    return day.isoformat() if day <= date.today() + timedelta(days=1) else None
+
+
+def submitted_birthday(stored, submitted):
+    """The birthday to save from a profile form, or None when the submitted one is invalid.
+    A stored value the date input cannot show (written before birthdays were checked) reaches
+    the form empty: an empty answer then keeps it instead of erasing it unnoticed."""
+    birthday = normalize_birthday(submitted)
+    stored = (stored or '').strip()
+    if birthday == '' and stored and normalize_birthday(stored) != stored:
+        return stored
+    return birthday

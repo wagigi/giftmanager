@@ -12,7 +12,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from flask_babel import Babel, _, lazy_gettext as _l, get_locale as current_babel_locale, force_locale
 
 from config import DATA_DIR, dotenv_path, read_env_variable, set_env_variable, SUPPORTED_LANGUAGES
-from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets, normalize_birthday
+from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets, submitted_birthday
 from auth import ph, password_hash, verify_password, login_required, admin_required, guest_allowed
 from visibility import get_visible_users, get_visible_groups, can_view_list, can_modify_idea
 from mailer import send_email_to_buyer_via_mailjet
@@ -111,7 +111,6 @@ def change_email():
     return redirect(url_for('dashboard'))
 
 
-
 @app.route('/change_profile', methods=['POST'])
 @login_required
 def change_profile():
@@ -123,7 +122,7 @@ def change_profile():
         return redirect(url_for('dashboard'))
 
     full_name = request.form.get('full_name', '').strip()
-    birthday = normalize_birthday(request.form.get('birthday'))
+    birthday = submitted_birthday(user.get('birthday'), request.form.get('birthday'))
     if not full_name:
         flash(_('The name cannot be empty.'), 'profile')
         return redirect(url_for('dashboard'))
@@ -131,11 +130,15 @@ def change_profile():
         flash(_('Invalid birthday.'), 'profile')
         return redirect(url_for('dashboard'))
 
+    birthday_changed = birthday != user.get('birthday')
     user['full_name'] = full_name
     user['birthday'] = birthday
     save_users(users)
+    if birthday_changed:
+        discord_bot.forget_birthday_alerts(user['username'])
     flash(_('Profile updated.'), 'profile')
     return redirect(url_for('dashboard'))
+
 
 @app.route('/avatars/<filename>')
 @login_required
@@ -1372,16 +1375,18 @@ def manage_users():
             updated_email = request.form.get('email')
             updated_password = request.form.get('password')
             updated_avatar = request.form.get('avatar')
-            updated_birthday = normalize_birthday(request.form.get('birthday'))
 
             for user in users:
                 if user['username'] != username:
                     continue
+                updated_birthday = submitted_birthday(user.get('birthday'), request.form.get('birthday'))
                 if not updated_name:
                     flash(_('The name cannot be empty.'), 'danger')
                 elif updated_birthday is None:
                     flash(_('Invalid birthday.'), 'danger')
                 else:
+                    if updated_birthday != user.get('birthday'):
+                        discord_bot.forget_birthday_alerts(username)
                     user['full_name'] = updated_name
                     user['birthday'] = updated_birthday
                     user['email'] = updated_email if updated_email else user.get('email', 'N/A')

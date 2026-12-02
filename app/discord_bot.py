@@ -431,6 +431,18 @@ def unbind_user(username):
     return webhooks
 
 
+
+def forget_birthday_alerts(username):
+    """The birthday of `username` changed: the alerts already posted were for the former date, so the
+    new one gets its own reminder and day alert. Never raises."""
+    try:
+        with discord_data() as state:
+            for sent in state['birthdays_sent'].values():
+                sent.pop(username, None)
+    except Exception:
+        current_app.logger.exception('Discord: could not reset the birthday alerts of %s', username)
+
+
 def set_channel_language(channel_id, language):
     with discord_data() as state:
         if channel_id not in state['channels']:
