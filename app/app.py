@@ -1006,6 +1006,7 @@ def user_gift_ideas(selected_user_id):
 
     # Check if there are no ideas and redirect to the NOIDEA page (unless the budget block has to
     # stay reachable: budgets can be set before any idea, and expenses outlive purged ideas)
+    # (table_view() mirrors this rule in 'has_list_page' to decide whether a name is a link)
     if not user_gift_ideas and not budget_view:
         flash(_('No gift ideas for this user.'), 'info')
         return redirect(url_for('noidea'))
@@ -2680,6 +2681,9 @@ def table_view():
             # The name links to the list unless that page would redirect to /noidea (no idea at all,
             # filters aside, and no budget block)
             'has_list_page': bool(user_gifts[user['username']]) or user['username'] in budget_summaries,
+            # Target of the name and idea links (one's own list is shown as on /my_ideas)
+            'list_url': url_for('my_ideas') if user['username'] == current_user_username
+                        else url_for('user_gift_ideas', selected_user_id=user['username']),
         })
 
     # Find the maximum number of gifts for any user (at least one row, for the "No ideas" cells)

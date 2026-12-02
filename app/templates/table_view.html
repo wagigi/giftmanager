@@ -87,6 +87,13 @@
         .list-link:hover, .idea-link:hover, .list-link:focus-visible, .idea-link:focus-visible {
             text-decoration: underline;
         }
+        /* No hover on touch screens: show that they are links */
+        @media (hover: none) {
+            .list-link, .idea-link {
+                text-decoration: underline dotted;
+                text-underline-offset: 3px;
+            }
+        }
 
         /* A list without ideas keeps its column, but a narrow one */
         th.empty-list, td.empty-list {
@@ -237,8 +244,7 @@
                 <tr>
                     {% for user in users %}
                         <th{% if user.narrow %} class="empty-list"{% endif %}>
-                            {% set list_url = url_for('my_ideas') if user.username == current_user_username else url_for('user_gift_ideas', selected_user_id=user.username) %}
-                            {% if user.has_list_page %}<a href="{{ list_url }}" class="list-link">{{ user.full_name }}</a>{% else %}{{ user.full_name }}{% endif %}
+                            {% if user.has_list_page %}<a href="{{ user.list_url }}" class="list-link">{{ user.full_name }}</a>{% else %}{{ user.full_name }}{% endif %}
                             {% if user.username == current_user_username and filters.bought != 'all' %}
                             <div class="filter-note text-secondary">{{ _('The bought filter does not apply to your own list') }}</div>
                             {% endif %}
@@ -262,8 +268,7 @@
                                     <span class="text-secondary text-sm">{% if filters.active %}{{ _('No matching ideas') }}{% else %}{{ _('No ideas') }}{% endif %}</span>
                                 {% elif i < user.gifts|length %}
                                     {% set gift = user.gifts[i] %}
-                                    {% set list_url = url_for('my_ideas') if user.username == current_user_username else url_for('user_gift_ideas', selected_user_id=user.username) %}
-                                    <a href="{{ list_url }}#idea-{{ gift.gift_idea_id }}" class="idea-link">{{ gift.gift_name }}</a>
+                                    <a href="{{ user.list_url }}#idea-{{ gift.gift_idea_id }}" class="idea-link">{{ gift.gift_name }}</a>
                                     {% if gift.bought_by %}
                                         {% if user.username != current_user_username %}
                                             <i class="fas fa-check-circle" style="color: green;"></i>
