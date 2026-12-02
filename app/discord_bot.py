@@ -16,12 +16,12 @@ import threading
 import time
 import unicodedata
 from contextlib import contextmanager
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import quote, urlparse
 
 import requests
 from flask import current_app
-from flask_babel import _, force_locale
+from flask_babel import _, force_locale, format_date, ngettext
 from nacl.signing import VerifyKey
 
 from config import read_env_variable, SUPPORTED_LANGUAGES
@@ -42,6 +42,10 @@ NAME_LIMIT = 100                         # characters of a person's name in a me
 GIFT_NAME_LIMIT = 300                    # characters of a gift name in a message (Discord: 2000 per message)
 VISITOR_PREFIX = 'visitor:'
 DELETED_PREFIX = 'deleted:'
+DEFAULT_BIRTHDAY_DAYS = 15               # days between the birthday reminder and the birthday
+MAX_BIRTHDAY_DAYS = 60
+BIRTHDAY_HOUR = 8                        # birthday alerts are not posted in the night
+BIRTHDAY_RETRY = timedelta(hours=1)      # wait after a failed birthday alert
 
 # Channel types: 0 = text channel (threads, voice and forum channels are not offered)
 TEXT_CHANNEL = 0
@@ -79,6 +83,16 @@ def discord_settings():
         'bot_token': read_env_variable('DISCORD_BOT_TOKEN', ''),
         'public_url': read_env_variable('APP_PUBLIC_URL', '').rstrip('/'),
     }
+
+
+def birthday_days():
+    """Days before a birthday at which the reminder is posted (0: only the alert on the day itself)."""
+    value = read_env_variable('DISCORD_BIRTHDAY_DAYS', str(DEFAULT_BIRTHDAY_DAYS))
+    try:
+        days = int(value)
+    except (TypeError, ValueError):
+        return DEFAULT_BIRTHDAY_DAYS
+    return days if 0 <= days <= MAX_BIRTHDAY_DAYS else DEFAULT_BIRTHDAY_DAYS
 
 
 def is_configured(settings=None):
@@ -685,6 +699,132 @@ def process_queue(now=None):
     return posted
 
 
+# --- Birthdays ------------------------------------------------------------------------------
+
+def _parse_birthday(text):
+    try:
+        return datetime.strptime((text or '').strip(), '%Y-%m-%d').date()
+    except (TypeError, ValueError):
+        return None
+
+
+def _birthday_in(year, birthday):
+    """The birthday in `year` (29 February on 28 February in common years)."""
+    try:
+        return birthday.replace(year=year)
+    except ValueError:
+        return date(year, 2, 28)
+
+
+def next_birthday(birthday, today):
+    """Next occurrence of the birthday, today included."""
+    occurrence = _birthday_in(today.year, birthday)
+    return occurrence if occurrence >= today else _birthday_in(today.year + 1, birthday)
+
+
+def build_birthday_alert(username, users, occurrence, days_left):
+    """Birthday message, in the current (forced) locale."""
+    name = md(_truncate(display_name(username, users), NAME_LIMIT))
+    if days_left == 0:
+        content = _('🎉 Today is **%(name)s**\'s birthday!', name=name)
+    else:
+        content = ngettext('🎂 **%(name)s**\'s birthday is in %(num)d day (%(date)s)',
+                           '🎂 **%(name)s**\'s birthday is in %(num)d days (%(date)s)',
+                           days_left, name=name, date=md(format_date(occurrence, 'd MMMM')))
+    payload = {'content': content}
+    url = list_url(username)
+    if url:
+        payload['embeds'] = [{'description': f"[{_('See the list')}]({url})"}]
+    return payload
+
+
+_birthdays_posted = set()  # (channel_id, username, kind, year) posted by this process
+
+
+def _record_birthday(channel_id, username, kind, year, error, now):
+    with discord_data() as state:
+        if state['channels'].get(channel_id, {}).get('recipient') != username:
+            return
+        sent = state['birthdays_sent'].setdefault(channel_id, {})
+        if not isinstance(sent.get(username), dict):
+            sent[username] = {}
+        if error is None:
+            sent[username][kind] = year
+            sent[username].pop('retry_at', None)
+        else:
+            sent[username]['retry_at'] = _now_text(now + BIRTHDAY_RETRY)
+
+
+def check_birthdays(now=None):
+    """Post the birthday alerts that are due, from BIRTHDAY_HOUR (run by the worker with the queue):
+    a reminder from `birthday_days()` days before (later if the app was down that day, or a channel
+    bound since, with the number of days left) and an alert on the day itself. Each one is posted
+    once per channel and per birthday (`birthdays_sent`: {channel_id: {username: {"before"|"day":
+    year}}}); a failed post is tried again BIRTHDAY_RETRY later (`retry_at`) while still due.
+    Returns the number of messages posted."""
+    if not discord_enabled():
+        return 0
+    now = now or datetime.now()
+    today = now.date()
+    state = load_discord()
+    if now.hour < BIRTHDAY_HOUR or not state['channels']:
+        return 0
+    users = load_users()
+    days = birthday_days()
+    due = []
+    for user in eligible_recipients(users):
+        birthday = _parse_birthday(user.get('birthday'))
+        channels = channels_for(state, user['username'])
+        if not birthday or not channels:
+            continue
+        occurrence = next_birthday(birthday, today)
+        days_left = (occurrence - today).days
+        kind = 'day' if days_left == 0 else 'before' if days_left <= days else None
+        if not kind:
+            continue
+        for channel_id, _channel in channels:
+            sent = state['birthdays_sent'].get(channel_id, {}).get(user['username'])
+            sent = sent if isinstance(sent, dict) else {}
+            if sent.get(kind) == occurrence.year:
+                continue
+            if (_parse_date(sent.get('retry_at')) or now) > now:
+                continue
+            due.append((channel_id, user['username'], kind, occurrence, days_left))
+    if not due:
+        return 0
+
+    # Network calls outside the lock; each result is saved right after its post
+    posted = 0
+    for channel_id, username, kind, occurrence, days_left in due:
+        key = (channel_id, username, kind, occurrence.year)
+        if key in _birthdays_posted:
+            continue  # posted, but discord.json could not be written: never post it again
+        error = None
+        try:
+            # Binding read again: a channel detached (or bound to someone else) meanwhile gets nothing
+            channel = load_discord()['channels'].get(channel_id)
+            if not channel or channel.get('recipient') != username:
+                continue
+            with force_locale(channel_language(channel.get('language'))):
+                payload = build_birthday_alert(username, users, occurrence, days_left)
+            send_to_channel(channel_id, channel, payload)
+            _birthdays_posted.add(key)
+            posted += 1
+        except DiscordError as e:
+            current_app.logger.warning('Discord: birthday alert to channel %s failed: %s', channel_id, e)
+            error = e
+        except Exception:
+            # Unexpected error: its text is not shown on the page (it could hold a webhook URL)
+            current_app.logger.error('Discord: birthday alert to channel %s failed', channel_id)
+            error = DiscordError(None, 'unexpected error')
+        try:
+            _record_birthday(channel_id, username, kind, occurrence.year, error, now)
+            record_channel_error(channel_id, error, now)
+        except Exception:
+            current_app.logger.exception('Discord: could not record the birthday alert to channel %s', channel_id)
+    return posted
+
+
 # --- Background worker ----------------------------------------------------------------------
 
 _worker = None
@@ -714,6 +854,11 @@ def start_worker(app):
                     process_queue()
             except Exception:
                 app.logger.exception('Discord worker')
+            try:
+                with app.app_context():
+                    check_birthdays()
+            except Exception:
+                app.logger.exception('Discord worker (birthdays)')
 
     thread = threading.Thread(target=run, name='discord-worker', daemon=True)
     thread.start()
