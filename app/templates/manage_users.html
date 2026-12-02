@@ -240,7 +240,7 @@
                 </div>
             </header>
 
-            <main class="p-6">
+            <main class="p-4 md:p-6">
                 <!-- Manage Users Content -->
                 <div class="container mx-auto">
                     <h1 class="text-2xl font-semibold mb-6">{{ _('Manage Users') }}</h1>
@@ -257,74 +257,78 @@
                     {% endif %}
                     {% endwith %}
 
-                    <table class="table-auto w-full shadow rounded-lg table-fixed section">
-                        <thead class="section">
-                            <tr>
-                                <th class="px-4 py-2 w-1/6">{{ _('Username') }}</th>
-                                <th class="px-4 py-2 w-1/6">{{ _('Name') }}</th>
-                                <th class="px-4 py-2 w-1/6">Email</th>
-                                <th class="px-4 py-2 w-1/6">{{ _('Avatar') }}</th>
-                                <th class="px-4 py-2 w-1/6">{{ _('Admin') }}</th>
-                                <th class="px-4 py-2 w-1/6">{{ _('Actions') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody style="background-color: var(--section-bg-color);">
-                            {% for user in users %}
-                            <tr class="border-b" style="background-color: var(--section-bg-color); border-bottom: var(--section-bg-color);">
-                                <!-- User Row -->
-                                <td colspan="6" class="px-4 py-2" style="background-color: var(--section-bg-color);">
-                                    <div class="rounded-lg border bg-gray-50 p-4 mb-4 shadow-sm" style="margin: 0; background-color: var(--section-bg-color);">
-                                        <div class="grid grid-cols-6 gap-4">
-                                            <div class="flex justify-center items-center">{{ user[0] }}</div>
-                                            <div class="flex justify-center items-center">{{ user[1] }}</div>
-                                            <div class="flex justify-center items-center">{{ user[2] }}</div>
-                                            <div class="flex justify-center items-center">
-                                                <img src="{{ url_for('static', filename=user[3]) }}" alt="{{ _('Avatar') }}" class="w-8 h-8 rounded-full mx-auto">
-                                            </div>
-                                            <div class="flex justify-center items-center">
-                                                <form action="{{ url_for('manage_users') }}" method="POST" class="inline-block">
-                                                    <input type="hidden" name="username" value="{{ user[0] }}">
-                                                    <input type="hidden" name="toggle_admin" value="{{ '1' if user[4] == 0 else '0' }}">
-                                                    <button type="submit" class="px-3 py-1 rounded {{ 'bg-green-500 text-white' if user[4] == 0 else 'bg-gray-500 text-white' }}" {% if user[0] == session['username'] %} disabled {% endif %}>
-                                                        {{ _('Make Admin') if user[4] == 0 else _('Revoke Admin') }}
-                                                    </button>
-                                                </form>
-                                            </div>
-                                            <div class="flex justify-center items-center">
-                                                <form action="{{ url_for('manage_users') }}" method="POST" class="inline-block">
-                                                    <input type="hidden" name="username" value="{{ user[0] }}">
-                                                    <button type="button" onclick="toggleEdit('{{ user[0] }}')" class="bg-blue-500 text-white px-3 py-1 rounded">{{ _('Edit') }}</button>
-                                                    <button type="submit" name="delete_user" class="bg-red-500 text-white px-3 py-1 rounded" onclick='return confirm({{ _("Are you sure you want to delete this user?")|tojson }})' {% if user[0] == session['username'] %} disabled {% endif %}>{{ _('Delete') }}</button>
-                                                </form>
-                                            </div>
-                                        </div>
-                    
-                                        <!-- Edit Form Row -->
-                                        <div id="edit-form-{{ user[0] }}" class="hidden mt-4">
-                                            <form action="{{ url_for('manage_users') }}" method="POST" class="flex flex-wrap space-x-4">
-                                                <input type="hidden" name="username" value="{{ user[0] }}" class="inputer">
-                                                <input type="text" name="name" placeholder="{{ _('Full Name') }}" value="{{ user[1] }}" class="border rounded px-3 py-1 w-1/4 inputer" style="margin-bottom: 10px;">
-                                                <input type="email" name="email" placeholder="Email" value="{{ user[2] }}" class="border rounded px-3 py-1 w-1/4 inputer" style="margin-bottom: 10px;">
-                                                <input type="password" name="password" placeholder="{{ _('New Password') }}" class="border rounded px-3 py-1 w-1/4 inputer">
-                                                <select name="avatar" class="border rounded px-3 py-1 w-1/4 inputer">
-                                                    <option value="{{ user[3] }}" selected>{{ _('Current Avatar') }}</option>
-                                                    <option value="icons/avatar1.png">{{ _('Avatar 1') }}</option>
-                                                    <option value="icons/avatar2.png">{{ _('Avatar 2') }}</option>
-                                                    <option value="icons/avatar3.png">{{ _('Avatar 3') }}</option>
-                                                    <option value="icons/avatar4.png">{{ _('Avatar 4') }}</option>
-                                                    <option value="icons/avatar5.png">{{ _('Avatar 5') }}</option>
-                                                    <option value="icons/avatar6.png">{{ _('Avatar 6') }}</option>
-                                                </select>
-                                                <button type="submit" class="bg-green-500 text-white px-3 py-1 rounded">{{ _('Save Changes') }}</button>
-                                                <button type="button" onclick="toggleEdit('{{ user[0] }}')" class="bg-gray-300 text-black px-3 py-1 rounded">{{ _('Cancel') }}</button>
-                                            </form>
-                                        </div>
+                    <div class="section" style="padding: 16px;">
+                        <!-- Column headers (desktop only; each field carries its own label on mobile) -->
+                        <div class="hidden md:grid grid-cols-6 gap-4 px-4 pb-3 font-semibold text-center">
+                            <div>{{ _('Username') }}</div>
+                            <div>{{ _('Name') }}</div>
+                            <div>Email</div>
+                            <div>{{ _('Avatar') }}</div>
+                            <div>{{ _('Admin') }}</div>
+                            <div>{{ _('Actions') }}</div>
+                        </div>
+                        {% for user in users %}
+                        <div class="rounded-lg border p-4 mb-4 shadow-sm" style="background-color: var(--section-bg-color);">
+                            <div class="grid grid-cols-1 md:grid-cols-6 gap-3 md:gap-4 items-center">
+                                <!-- Mobile: avatar + username + name on one line -->
+                                <div class="flex items-center gap-3 md:hidden">
+                                    <img src="{{ avatar_url(user[3]) }}" alt="{{ _('Avatar') }}" class="w-10 h-10 rounded-full flex-shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold break-words">{{ user[0] }}</div>
+                                        <div class="text-sm break-words" style="color: var(--secondary-text-color);">{{ user[1] }}</div>
                                     </div>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                </div>
+                                <div class="hidden md:flex justify-center items-center text-center break-all">{{ user[0] }}</div>
+                                <div class="hidden md:flex justify-center items-center text-center break-words">{{ user[1] }}</div>
+                                <div class="{{ 'flex' if user[2] else 'hidden md:flex' }} md:justify-center items-center md:text-center break-all text-sm md:text-base">
+                                    <i class="fas fa-envelope mr-2 md:hidden" style="color: var(--secondary-text-color);"></i>{{ user[2] }}
+                                </div>
+                                <div class="hidden md:flex justify-center items-center">
+                                    <img src="{{ avatar_url(user[3]) }}" alt="{{ _('Avatar') }}" class="w-8 h-8 rounded-full mx-auto">
+                                </div>
+                                <div class="flex md:justify-center items-center">
+                                    <form action="{{ url_for('manage_users') }}" method="POST" class="w-full md:w-auto">
+                                        <input type="hidden" name="username" value="{{ user[0] }}">
+                                        <input type="hidden" name="toggle_admin" value="{{ '1' if user[4] == 0 else '0' }}">
+                                        <button type="submit" class="w-full md:w-auto px-3 py-1 rounded {{ 'bg-green-500 text-white' if user[4] == 0 else 'bg-gray-500 text-white' }}" {% if user[0] == session['username'] %} disabled {% endif %}>
+                                            {{ _('Make Admin') if user[4] == 0 else _('Revoke Admin') }}
+                                        </button>
+                                    </form>
+                                </div>
+                                <div class="flex md:justify-center items-center">
+                                    <form action="{{ url_for('manage_users') }}" method="POST" class="flex flex-wrap gap-2 w-full md:w-auto md:justify-center">
+                                        <input type="hidden" name="username" value="{{ user[0] }}">
+                                        <button type="button" onclick="toggleEdit('{{ user[0] }}')" class="flex-1 md:flex-none bg-blue-500 text-white px-3 py-1 rounded">{{ _('Edit') }}</button>
+                                        <button type="submit" name="delete_user" class="flex-1 md:flex-none bg-red-500 text-white px-3 py-1 rounded" onclick='return confirm({{ _("Are you sure you want to delete this user?")|tojson }})' {% if user[0] == session['username'] %} disabled {% endif %}>{{ _('Delete') }}</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Edit Form -->
+                            <div id="edit-form-{{ user[0] }}" class="hidden mt-4">
+                                <form action="{{ url_for('manage_users') }}" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                                    <input type="hidden" name="username" value="{{ user[0] }}">
+                                    <input type="text" name="name" placeholder="{{ _('Full Name') }}" value="{{ user[1] }}" class="border rounded px-3 py-1 w-full inputer">
+                                    <input type="email" name="email" placeholder="Email" value="{{ user[2] }}" class="border rounded px-3 py-1 w-full inputer">
+                                    <input type="password" name="password" placeholder="{{ _('New Password') }}" class="border rounded px-3 py-1 w-full inputer">
+                                    <select name="avatar" class="border rounded px-3 py-1 w-full inputer">
+                                        <option value="{{ user[3] }}" selected>{{ _('Current Avatar') }}</option>
+                                        <option value="icons/avatar1.png">{{ _('Avatar 1') }}</option>
+                                        <option value="icons/avatar2.png">{{ _('Avatar 2') }}</option>
+                                        <option value="icons/avatar3.png">{{ _('Avatar 3') }}</option>
+                                        <option value="icons/avatar4.png">{{ _('Avatar 4') }}</option>
+                                        <option value="icons/avatar5.png">{{ _('Avatar 5') }}</option>
+                                        <option value="icons/avatar6.png">{{ _('Avatar 6') }}</option>
+                                    </select>
+                                    <div class="flex gap-2 md:col-span-4">
+                                        <button type="submit" class="flex-1 md:flex-none bg-green-500 text-white px-3 py-1 rounded">{{ _('Save Changes') }}</button>
+                                        <button type="button" onclick="toggleEdit('{{ user[0] }}')" class="flex-1 md:flex-none bg-gray-300 text-black px-3 py-1 rounded">{{ _('Cancel') }}</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
             </main>
         </div>
