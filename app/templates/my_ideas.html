@@ -72,6 +72,7 @@
             gap: 0.5rem;
         }
         :root {
+        --target-outline-color: #3b82f6;
         --bg-color: #f0f0f0;
         --text-color: #333;
         --button-bg-color: rgb(42, 42, 218);
@@ -96,6 +97,7 @@
     }
 
     [data-theme="dark"] {
+        --target-outline-color: #60a5fa;
         --bg-color: rgb(38 38 38);
         --text-color: #e0e0e0;
         --button-bg-color: rgb(218, 42, 42);
@@ -117,6 +119,13 @@
         --main-bg-color: #121212;
         --section-bg-color: #1e1e1e;
         --helplogo-color: #e0e0e0;
+    }
+
+    /* Idea opened from the table (/table_view links to #idea-<id>) */
+    li.idea-item:target {
+        outline: 3px solid var(--target-outline-color);
+        outline-offset: 2px;
+        scroll-margin-top: 16px;
     }
 
     .header {
@@ -217,7 +226,7 @@
             {% endif %}
             <ul id="ideasList" class="space-y-4">
                 {% for gift_idea in my_gift_ideas %}
-                <li class="idea-item bg-white p-4 shadow-md rounded-lg flex flex-col sm:flex-row items-start sm:items-center" style="background-color: var(--card-bg-color);" data-idea-id="{{ gift_idea.gift_idea_id }}" data-priority="{{ gift_idea.priority }}">
+                <li id="idea-{{ gift_idea.gift_idea_id }}" class="idea-item bg-white p-4 shadow-md rounded-lg flex flex-col sm:flex-row items-start sm:items-center" style="background-color: var(--card-bg-color);" data-idea-id="{{ gift_idea.gift_idea_id }}" data-priority="{{ gift_idea.priority }}">
                     <span class="priority-number">{{ gift_idea.priority }}</span>
                     <span class="drag-handle hidden">☰</span>
                     <input type="number" class="priority-input hidden border border-gray-300 rounded p-1 inputer" value="{{ gift_idea.priority }}" min="1" style="width: 3rem; text-align: center; margin-right: 1rem;"> 

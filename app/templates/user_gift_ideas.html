@@ -11,6 +11,7 @@
     <link rel="manifest" href="/manifest.json">
     <style>
         :root {
+            --target-outline-color: #3b82f6;
             --bg-color: #f0f0f0;
             --text-color: #333;
             --button-bg-color: rgb(42, 42, 218);
@@ -35,6 +36,7 @@
         }
 
         [data-theme="dark"] {
+            --target-outline-color: #60a5fa;
             --bg-color: rgb(38 38 38);
             --text-color: #e0e0e0;
             --button-bg-color: rgb(218, 42, 42);
@@ -92,6 +94,13 @@
                 flex: 1;
                 text-align: center;
             }
+        }
+
+        /* Idea opened from the table (/table_view links to #idea-<id>) */
+        li.actions-container:target {
+            outline: 3px solid var(--target-outline-color);
+            outline-offset: 2px;
+            scroll-margin-top: 16px;
         }
 
         .header {
@@ -263,7 +272,7 @@
             <h1 class="text-2xl font-semibold mb-4 text-primary">{{ _('Ideas list for %(name)s', name=user_namels) }}</h1>
             <ul class="space-y-4">
                 {% for gift_idea in user_gift_ideas %}
-                <li class="actions-container p-4 shadow-md rounded-lg">
+                <li id="idea-{{ gift_idea.gift_idea_id }}" class="actions-container p-4 shadow-md rounded-lg">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center idea-container" style="margin-bottom: 5px">
                         <div class="min-w-0">
                             <h2 class="text-lg font-semibold wrap-anywhere">{{ gift_idea.gift_name }}</h2>
