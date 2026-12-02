@@ -1,0 +1,28 @@
+# Line endings: LF everywhere, whatever the OS or editor.
+* text=auto eol=lf
+
+# Always text (also forces the ones git's heuristic would take for binary).
+*.py     text eol=lf
+*.html   text eol=lf
+*.js     text eol=lf
+*.json   text eol=lf
+*.css    text eol=lf
+*.svg    text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
+*.po     text eol=lf
+*.pot    text eol=lf
+*.cfg    text eol=lf
+*.toml   text eol=lf
+*.yml    text eol=lf
+*.sh     text eol=lf
+.env     text eol=lf
+Dockerfile text eol=lf
+LICENSE  text eol=lf
+
+# Binary.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.mo  binary
