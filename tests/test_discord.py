@@ -1081,3 +1081,33 @@ def test_failed_birthday_reminder_is_tried_again_the_next_day(env, fake_discord,
     assert check_birthdays(env, discord_module, at("2026-12-06")) == 1
     assert "in 14 days" in fake_discord.posts(ALICE_CHANNEL)[-1]["content"]
     assert "last_error" not in env.discord()["channels"][ALICE_CHANNEL]
+
+
+def test_failed_birthday_alert_of_the_day_is_tried_again_an_hour_later(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="1990-12-20")
+    bind(env, ALICE_CHANNEL, "alice")
+    fake_discord.fail[f"/channels/{ALICE_CHANNEL}/messages"] = 502
+    assert check_birthdays(env, discord_module, at("2026-12-20", 9)) == 0
+    del fake_discord.fail[f"/channels/{ALICE_CHANNEL}/messages"]
+    assert check_birthdays(env, discord_module, at("2026-12-20", 9).replace(minute=30)) == 0  # waits an hour
+    assert check_birthdays(env, discord_module, at("2026-12-20", 10)) == 1
+    assert check_birthdays(env, discord_module, at("2026-12-20", 11)) == 0                    # sent once
+    assert "retry_at" not in env.discord()["birthdays_sent"][ALICE_CHANNEL]["alice"]
+
+
+def test_channel_bound_later_the_same_day_gets_the_birthday_alert(env, fake_discord, discord_module):
+    env.update_user("alice", birthday="1990-12-20")
+    env.update_user("bob", birthday="1985-12-20")
+    bind(env, BOB_CHANNEL, "bob")
+    assert check_birthdays(env, discord_module, at("2026-12-20", 8)) == 1
+    bind(env, ALICE_CHANNEL, "alice")
+    assert check_birthdays(env, discord_module, at("2026-12-20", 15)) == 1
+    assert "Today is **Alice" in fake_discord.posts(ALICE_CHANNEL)[0]["content"]
+
+
+def test_birthday_days_setting_refuses_odd_digits(client, env, discord_module):
+    login(client, "admin")
+    for bad in ("²", "①", "٣", "1000"):
+        assert is_redirect_to(client.post("/setup_discord/birthdays", data={"birthday_days": bad}), "/setup_discord")
+    with env.module.app.app_context():
+        assert discord_module.birthday_days() == 15

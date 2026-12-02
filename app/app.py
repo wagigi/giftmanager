@@ -2,6 +2,7 @@ from flask import Flask, abort, render_template, request, redirect, url_for, ses
 from datetime import datetime, timedelta
 from authlib.integrations.flask_client import OAuth
 import json, secrets
+import re
 import os
 import uuid
 import random
@@ -1869,7 +1870,7 @@ def setup_discord_public_url():
 @admin_required
 def setup_discord_birthdays():
     value = request.form.get('birthday_days', '').strip()
-    if not value.isdigit() or not 0 <= int(value) <= discord_bot.MAX_BIRTHDAY_DAYS:
+    if not re.fullmatch(r'[0-9]{1,3}', value) or int(value) > discord_bot.MAX_BIRTHDAY_DAYS:
         flash(_('The number of days must be a whole number from 0 to %(max)d.', max=discord_bot.MAX_BIRTHDAY_DAYS), 'danger')
     else:
         set_env_variable('DISCORD_BIRTHDAY_DAYS', str(int(value)))

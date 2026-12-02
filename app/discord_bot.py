@@ -45,6 +45,7 @@ DELETED_PREFIX = 'deleted:'
 DEFAULT_BIRTHDAY_DAYS = 15               # days between the birthday reminder and the birthday
 MAX_BIRTHDAY_DAYS = 60
 BIRTHDAY_HOUR = 8                        # birthday alerts are not posted in the night
+BIRTHDAY_RETRY = timedelta(hours=1)      # wait after a failed birthday alert
 
 # Channel types: 0 = text channel (threads, voice and forum channels are not offered)
 TEXT_CHANNEL = 0
@@ -128,7 +129,7 @@ def channel_language(language):
 # --- Storage --------------------------------------------------------------------------------
 
 def empty_state():
-    return {'channels': {}, 'queue': [], 'birthdays_sent': {}, 'commands': {}, 'last_birthday_check': ''}
+    return {'channels': {}, 'queue': [], 'birthdays_sent': {}, 'commands': {}}
 
 
 def load_discord():
@@ -738,44 +739,47 @@ def build_birthday_alert(username, users, occurrence, days_left):
 
 
 def check_birthdays(now=None):
-    """Post the birthday alerts of the day, once a day from BIRTHDAY_HOUR: a reminder from
-    `birthday_days()` days before (later if the app was down that day, or a channel bound since,
-    with the number of days left) and an alert on the day itself. Each one is posted once per
-    channel and per birthday (`birthdays_sent`: {channel_id: {username: {"before"|"day": year}}}).
-    A failed reminder is tried again the next day while the birthday is still ahead; an alert of
-    the day that fails is lost. Returns the number of messages posted."""
+    """Post the birthday alerts that are due, from BIRTHDAY_HOUR (run by the worker with the queue):
+    a reminder from `birthday_days()` days before (later if the app was down that day, or a channel
+    bound since, with the number of days left) and an alert on the day itself. Each one is posted
+    once per channel and per birthday (`birthdays_sent`: {channel_id: {username: {"before"|"day":
+    year}}}); a failed post is tried again BIRTHDAY_RETRY later (`retry_at`) while still due.
+    Returns the number of messages posted."""
     if not discord_enabled():
         return 0
     now = now or datetime.now()
     today = now.date()
-    if now.hour < BIRTHDAY_HOUR or load_discord().get('last_birthday_check') == today.isoformat():
+    state = load_discord()
+    if now.hour < BIRTHDAY_HOUR or not state['channels']:
         return 0
     users = load_users()
     days = birthday_days()
-    with discord_data() as state:
-        if state.get('last_birthday_check') == today.isoformat():
-            return 0
-        state['last_birthday_check'] = today.isoformat()
-        due = []
-        for user in eligible_recipients(users):
-            birthday = _parse_birthday(user.get('birthday'))
-            channels = channels_for(state, user['username'])
-            if not birthday or not channels:
+    due = []
+    for user in eligible_recipients(users):
+        birthday = _parse_birthday(user.get('birthday'))
+        channels = channels_for(state, user['username'])
+        if not birthday or not channels:
+            continue
+        occurrence = next_birthday(birthday, today)
+        days_left = (occurrence - today).days
+        kind = 'day' if days_left == 0 else 'before' if days_left <= days else None
+        if not kind:
+            continue
+        for channel_id, _channel in channels:
+            sent = state['birthdays_sent'].get(channel_id, {}).get(user['username'])
+            sent = sent if isinstance(sent, dict) else {}
+            if sent.get(kind) == occurrence.year:
                 continue
-            occurrence = next_birthday(birthday, today)
-            days_left = (occurrence - today).days
-            kind = 'day' if days_left == 0 else 'before' if days_left <= days else None
-            if not kind:
+            if (_parse_date(sent.get('retry_at')) or now) > now:
                 continue
-            for channel_id, channel in channels:
-                sent = state['birthdays_sent'].get(channel_id, {}).get(user['username'])
-                if not isinstance(sent, dict) or sent.get(kind) != occurrence.year:
-                    due.append((channel_id, channel, user['username'], kind, occurrence, days_left))
+            due.append((channel_id, user['username'], kind, occurrence, days_left))
+    if not due:
+        return 0
 
     # Network calls outside the lock
     posted = 0
     results = []
-    for channel_id, channel, username, kind, occurrence, days_left in due:
+    for channel_id, username, kind, occurrence, days_left in due:
         try:
             # Binding read again: a channel detached (or bound to someone else) meanwhile gets nothing
             channel = load_discord()['channels'].get(channel_id)
@@ -789,16 +793,22 @@ def check_birthdays(now=None):
         except DiscordError as e:
             current_app.logger.warning('Discord: birthday alert to channel %s failed: %s', channel_id, e)
             results.append((channel_id, username, kind, occurrence.year, e))
-        except Exception:
-            current_app.logger.exception('Discord: birthday alert to channel %s dropped', channel_id)
+        except Exception as e:
+            current_app.logger.exception('Discord: birthday alert to channel %s failed', channel_id)
+            results.append((channel_id, username, kind, occurrence.year, e))
     if results:
         with discord_data() as state:
             for channel_id, username, kind, year, error in results:
-                if error is None and state['channels'].get(channel_id, {}).get('recipient') == username:
-                    sent = state['birthdays_sent'].setdefault(channel_id, {})
-                    if not isinstance(sent.get(username), dict):
-                        sent[username] = {}
+                if state['channels'].get(channel_id, {}).get('recipient') != username:
+                    continue
+                sent = state['birthdays_sent'].setdefault(channel_id, {})
+                if not isinstance(sent.get(username), dict):
+                    sent[username] = {}
+                if error is None:
                     sent[username][kind] = year
+                    sent[username].pop('retry_at', None)
+                else:
+                    sent[username]['retry_at'] = _now_text(now + BIRTHDAY_RETRY)
         for channel_id, _username, _kind, _year, error in results:
             record_channel_error(channel_id, error, now)
     return posted
