@@ -12,7 +12,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from flask_babel import Babel, _, lazy_gettext as _l, get_locale as current_babel_locale, force_locale
 
 from config import DATA_DIR, dotenv_path, read_env_variable, set_env_variable, SUPPORTED_LANGUAGES
-from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets, submitted_birthday
+from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets, submitted_birthday, submitted_name
 from auth import ph, password_hash, verify_password, login_required, admin_required, guest_allowed
 from visibility import get_visible_users, get_visible_groups, can_view_list, can_modify_idea
 from mailer import send_email_to_buyer_via_mailjet
@@ -121,11 +121,8 @@ def change_profile():
         flash(_('User not found.'), 'profile')
         return redirect(url_for('dashboard'))
 
-    full_name = request.form.get('full_name', '').strip()
+    full_name = submitted_name(user, request.form.get('full_name'))
     birthday = submitted_birthday(user.get('birthday'), request.form.get('birthday'))
-    if not full_name:
-        flash(_('The name cannot be empty.'), 'profile')
-        return redirect(url_for('dashboard'))
     if birthday is None:
         flash(_('Invalid birthday.'), 'profile')
         return redirect(url_for('dashboard'))
@@ -1372,7 +1369,6 @@ def manage_users():
 
         # Handle user details update
         else:
-            updated_name = (request.form.get('name') or '').strip()
             updated_email = request.form.get('email')
             updated_password = request.form.get('password')
             updated_avatar = request.form.get('avatar')
@@ -1380,10 +1376,9 @@ def manage_users():
             for user in users:
                 if user['username'] != username:
                     continue
+                updated_name = submitted_name(user, request.form.get('name'))
                 updated_birthday = submitted_birthday(user.get('birthday'), request.form.get('birthday'))
-                if not updated_name:
-                    flash(_('The name cannot be empty.'), 'danger')
-                elif updated_birthday is None:
+                if updated_birthday is None:
                     flash(_('Invalid birthday.'), 'danger')
                 else:
                     birthday_changed = updated_birthday != user.get('birthday')

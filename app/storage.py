@@ -73,12 +73,19 @@ def normalize_birthday(text):
     return day.isoformat() if day <= date.today() + timedelta(days=1) else None
 
 
+def submitted_name(user, submitted):
+    """The name to save from a profile form: an empty one keeps the stored name (the username when
+    there is none, as for an account created through OIDC without a name), so it never blocks the
+    other changes of the form."""
+    return (submitted or '').strip() or (user.get('full_name') or '').strip() or user['username']
+
+
 def submitted_birthday(stored, submitted):
     """The birthday to save from a profile form, or None when the submitted one is invalid.
     The stored value is kept when the field is missing (page from an older version), when it is sent
     back unchanged (even a date the checks would now refuse), and when it comes back empty because
     the date input cannot show it (written before birthdays were checked): never erased unnoticed."""
-    stored = stored or ''  # None means an invalid submission: an account without birthday has ''
+    stored = '' if stored is None else str(stored)  # None means invalid: no birthday is ''
     if submitted is None or submitted.strip() == stored.strip():
         return stored
     birthday = normalize_birthday(submitted)

@@ -308,7 +308,7 @@
                             <div id="edit-form-{{ loop.index }}" class="hidden mt-4">
                                 <form action="{{ url_for('manage_users') }}" method="POST" class="grid grid-cols-1 md:grid-cols-5 gap-2">
                                     <input type="hidden" name="username" value="{{ user[0] }}">
-                                    <input type="text" name="name" placeholder="{{ _('Full Name') }}" value="{{ user[1] }}" required class="border rounded px-3 py-1 w-full inputer">
+                                    <input type="text" name="name" placeholder="{{ _('Full Name') }}" value="{{ user[1] or '' }}" class="border rounded px-3 py-1 w-full inputer">
                                     <input type="email" name="email" placeholder="Email" value="{{ user[2] }}" class="border rounded px-3 py-1 w-full inputer">
                                     <input type="date" name="birthday" value="{{ user[5] }}" title="{{ _('Birthday') }}" aria-label="{{ _('Birthday') }}" class="border rounded px-3 py-1 w-full inputer">
                                     <input type="password" name="password" placeholder="{{ _('New Password') }}" class="border rounded px-3 py-1 w-full inputer">

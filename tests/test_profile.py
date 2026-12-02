@@ -35,12 +35,30 @@ def test_user_can_clear_birthday(client, env):
     assert env.user("alice")["birthday"] == ""
 
 
-def test_user_cannot_set_empty_name(client, env):
+def test_empty_name_keeps_stored_name(client, env):
     login(client, "alice")
     client.post("/change_profile", data={"full_name": "   ", "birthday": "1990-05-17"})
     user = env.user("alice")
     assert user["full_name"] == "Alice Smith"
-    assert user["birthday"] == "2000-01-01"
+    assert user["birthday"] == "1990-05-17"
+
+
+def test_account_without_name_can_still_set_birthday(client, env):
+    """An account created through OIDC may have no name: the username stands in for it."""
+    env.update_user("alice", full_name=None)
+    login(client, "alice")
+    client.post("/change_profile", data={"full_name": "", "birthday": "1990-05-17"})
+    user = env.user("alice")
+    assert user["full_name"] == "alice"
+    assert user["birthday"] == "1990-05-17"
+
+
+def test_non_text_stored_birthday_does_not_break_the_form(client, env):
+    env.update_user("alice", birthday=1990)
+    login(client, "alice")
+    response = client.post("/change_profile", data={"full_name": "Alice Smith", "birthday": "1990-05-17"})
+    assert is_redirect_to(response, "/dashboard")
+    assert env.user("alice")["birthday"] == "1990-05-17"
 
 
 def test_user_cannot_set_invalid_or_future_birthday(client, env):
@@ -143,13 +161,21 @@ def test_admin_changes_birthday_and_name(client, env):
     assert user["birthday"] == "1985-03-04"
 
 
-def test_admin_edit_rejects_invalid_birthday_or_empty_name(client, env):
+def test_admin_edit_rejects_invalid_birthday(client, env):
     login(client, "admin")
     admin_edit(client, name="Robert", birthday=in_two_days())
-    admin_edit(client, name=" ", birthday="1985-03-04")
     user = env.user("bob")
     assert user["full_name"] == "Bob Smith"
     assert user["birthday"] == "2000-01-01"
+
+
+def test_admin_edit_with_empty_name_keeps_it_and_saves_the_rest(client, env):
+    login(client, "admin")
+    admin_edit(client, name=" ", birthday="1985-03-04", email="new@example.com")
+    user = env.user("bob")
+    assert user["full_name"] == "Bob Smith"
+    assert user["birthday"] == "1985-03-04"
+    assert user["email"] == "new@example.com"
 
 
 def test_admin_birthday_change_resets_discord_alerts(client, env):

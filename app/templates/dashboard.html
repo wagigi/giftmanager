@@ -429,7 +429,7 @@
                     <div class="dropdown-content" id="profileDropdown">
                         <form method="POST" action="/change_profile">
                             <label for="profile_full_name">{{ _('Name') }}</label>
-                            <input type="text" name="full_name" id="profile_full_name" class="inputer" value="{{ profile_info['full_name'] or '' }}" required>
+                            <input type="text" name="full_name" id="profile_full_name" class="inputer" value="{{ profile_info['full_name'] or '' }}">
 
                             <label for="profile_birthday">{{ _('Birthday') }}</label>
                             <input type="date" name="birthday" id="profile_birthday" class="inputer" value="{{ profile_info['birthday'] or '' }}">
