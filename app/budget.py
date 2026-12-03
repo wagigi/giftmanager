@@ -140,6 +140,22 @@ def recipient_split(entry):
     }
 
 
+def budget_summary(budgets, recipient, viewer):
+    """Short summary of a recipient's list for one viewer (dashboard cards, table header), in cents.
+    The caller checks can_see_budget first."""
+    entry = recipient_entry(budgets, recipient)
+    split = recipient_split(entry)
+    my_budget = to_cents((entry or {}).get('budgets', {}).get(viewer))
+    return {
+        'total_budget': split['total_budget'],
+        'total_spent': split['total_spent'],
+        'my_share': split['shares'].get(viewer, 0),
+        'my_budget': my_budget,
+        # Something worth showing: a budget or a spending
+        'shown': bool(split['total_budget'] or split['total_spent']),
+    }
+
+
 # --- Family overview -------------------------------------------------------------------------
 
 def recipient_scope(user):

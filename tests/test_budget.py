@@ -552,3 +552,64 @@ def test_family_without_members_is_closed_by_the_people_involved(client, env):
     login(other, "alice")  # owes admin in the old family
     other.post("/budget_overview/close", data={"scope": "Smith"})
     assert env.budgets()["recipients"] == {}
+
+
+# --- Dashboard: summary on the cards, my budget for everyone ------------------------------------
+
+def test_dashboard_cards_show_budget_summary_except_own(client, env):
+    env.write_budgets({"recipients": {"bob": _entry({"alice": 40}, _expense("alice", 12.5)),
+                                      "alice": _entry({"bob": 77.77})}, "settlements": []})
+    _en(client, "alice")
+    page = client.get("/dashboard").get_data(as_text=True)
+    assert "Spent" in page and "12.50" in page and "My budget 40.00" in page.replace("$", "")
+    assert "77.77" not in page  # her own list's budget
+
+    other = env.module.app.test_client()
+    _en(other, "bob")
+    page = other.get("/dashboard").get_data(as_text=True)
+    assert "77.77" in page and "12.50" not in page
+
+
+def test_budget_for_everyone_sets_all_visible_lists(client, env):
+    _sharing(env, {"alice": 10, "carol": 5})
+    login(client, "alice")
+    response = client.post("/budget_all", data={"amount": "25,5"})
+    assert is_redirect_to(response, "/dashboard")
+    recipients = env.budgets()["recipients"]
+    # Every list whose budget she sees (bob, admin), replacing the amount already set; never her own,
+    # nor a shared list, nor a list she cannot see (carol); others' budgets are untouched
+    assert set(recipients) == {"bob", "admin"}
+    assert recipients["bob"]["budgets"] == {"alice": 25.5, "carol": 5}
+    assert recipients["admin"]["budgets"] == {"alice": 25.5}
+    assert recipients["admin"]["scope"] == "__all__"
+    assert flashes(client)[-1][0] == "budget-success"
+
+
+@pytest.mark.parametrize("amount", ["", "0", "abc", "-3"])
+def test_budget_for_everyone_refuses_invalid_amounts(client, env, amount):
+    _sharing(env, {"alice": 10})
+    login(client, "alice")
+    client.post("/budget_all", data={"amount": amount})
+    assert env.budgets()["recipients"]["bob"]["budgets"] == {"alice": 10}
+    assert "admin" not in env.budgets()["recipients"]
+    assert flashes(client)[-1][0] == "budget-danger"
+
+
+def test_budget_for_everyone_message_shown_on_dashboard_not_sidebar(client, env):
+    _en(client, "alice")
+    client.post("/budget_all", data={"amount": "20"})
+    page = client.get("/dashboard").get_data(as_text=True)
+    assert "set on 2 lists" in page
+    assert "alert alert-danger" not in page
+
+
+def test_budget_for_everyone_off_or_guest(client, env):
+    login(client, "guest_smith")
+    assert client.post("/budget_all", data={"amount": "20"}).status_code in (302, 403, 404)
+    assert env.budgets()["recipients"] == {}
+
+    env.set_env("ENABLE_BUDGET", "false")
+    other = env.module.app.test_client()
+    login(other, "alice")
+    assert other.post("/budget_all", data={"amount": "20"}).status_code == 404
+    assert "My budget for everyone" not in other.get("/dashboard").get_data(as_text=True)

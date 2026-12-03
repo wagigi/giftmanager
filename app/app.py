@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 from dotenv import load_dotenv, set_key, dotenv_values
 from PIL import Image, ImageOps, UnidentifiedImageError
-from flask_babel import Babel, _, lazy_gettext as _l, get_locale as current_babel_locale, force_locale
+from flask_babel import Babel, _, ngettext, lazy_gettext as _l, get_locale as current_babel_locale, force_locale
 
 from config import DATA_DIR, dotenv_path, read_env_variable, set_env_variable, SUPPORTED_LANGUAGES
 from storage import load_users, save_users, load_gift_ideas, save_gift_ideas, find_idea_by_id, get_full_name, load_budgets, save_budgets, submitted_birthday, submitted_name
@@ -24,7 +24,7 @@ from sharing import generate_share_token, generate_share_url, link_sharing_enabl
 from idea_dates import migrate_ideas_file, idea_age
 from idea_filters import parse_table_filters, filter_ideas, sort_ideas
 from budget import (ALL_SCOPE, budget_enabled, can_see_budget, parse_amount, to_cents, format_cents, recipient_entry,
-                    recipient_split, scope_transfers, user_scopes, close_scope, add_settlement, add_expense,
+                    recipient_split, budget_summary, scope_transfers, user_scopes, close_scope, add_settlement, add_expense,
                     find_idea_expense, record_idea_purchase, remove_idea_purchase, detach_ideas, empty_budgets,
                     member_scopes, entry_scope, can_close_scope, retire_user, person_names)
 import discord_bot
@@ -47,6 +47,10 @@ app.config['DISCORD_FILE'] = Path(DATA_DIR, 'discord.json')
 app.config['AVATARS_DIR'] = Path(DATA_DIR, 'avatars')  # Uploaded profile pictures
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # Reject request bodies (uploads) over 10 MB
 babel = Babel(app, locale_selector=get_locale) # Initialize Flask-Babel
+
+# Flash categories of the "my budget for everyone" form, shown next to it on the dashboard
+BUDGET_ALL_FLASHES = ('budget-success', 'budget-danger')
+
 migrate_ideas_file(app.config['IDEAS_FILE'])  # Fill in the dates older versions did not record
 
 @app.before_request
@@ -807,10 +811,23 @@ def dashboard():
     # Get assigned users if available in the current user's data
     assigned_users = current_user.get('assigned_users', None)
 
-    # Get flash messages related to passwords, email and profile picture
+    # Budget summary on the card of each list whose budget the user may see (never their own)
+    budget_on = budget_enabled() and not is_guest
+    budgets = load_budgets() if budget_on else None
+    budget_summaries = {}
+    if budget_on:
+        for user in sorted_users:
+            if can_see_budget(current_user, user['username'], users):
+                budget_summaries[user['username']] = budget_summary(budgets, user['username'], current_user['username'])
+
+    # Flash messages: those of the "my budget for everyone" form are shown next to it, the ones
+    # related to passwords, email and profile picture in the sidebar
+    flashed = get_flashed_messages(with_categories=True)
+    budget_messages = [(category, msg) for category, msg in flashed if category in BUDGET_ALL_FLASHES]
     password_messages = [
-        msg for category, msg in get_flashed_messages(with_categories=True)
-        if category == 'profile' or 'password' in msg.lower() or 'email' in msg.lower()
+        msg for category, msg in flashed
+        if category not in BUDGET_ALL_FLASHES
+        and (category == 'profile' or 'password' in msg.lower() or 'email' in msg.lower())
     ]
 
     enable_link_sharing_value = read_env_variable("ENABLE_LINK_SHARING", "true")
@@ -825,7 +842,9 @@ def dashboard():
         app_version=app_version,
         assigned_users=assigned_users,
         enable_link_sharing=enable_link_sharing,
-        budget_enabled=budget_enabled() and not is_guest
+        budget_enabled=budget_on,
+        budget_summaries=budget_summaries,
+        budget_messages=budget_messages
     )
 
 
@@ -2703,12 +2722,7 @@ def table_view():
     budget_summaries = {}
     for user in visible_users:
         if budgets is not None and can_see_budget(current_user, user['username'], users):
-            split = recipient_split(recipient_entry(budgets, user['username']))
-            budget_summaries[user['username']] = {
-                'total_budget': split['total_budget'],
-                'total_spent': split['total_spent'],
-                'my_share': split['shares'].get(current_user_username, 0),
-            }
+            budget_summaries[user['username']] = budget_summary(budgets, user['username'], current_user_username)
 
     # Filters and sort order from the query string. The bought filter never applies to the user's own
     # column: it would tell them which of their ideas were bought.
@@ -2721,7 +2735,7 @@ def table_view():
                              apply_bought=user['username'] != current_user_username)
         gifts = sort_ideas(gifts, filters['sort'])
         summary = budget_summaries.get(user['username'])
-        has_budget = bool(summary and (summary['total_budget'] or summary['total_spent']))
+        has_budget = bool(summary and summary['shown'])
         table_data.append({
             'full_name': user['full_name'],
             'username': user['username'],
@@ -2781,6 +2795,31 @@ def set_budget(recipient):
         flash(_('Budget removed.'), 'success')
     save_budgets(budgets)
     return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
+
+
+@app.route('/budget_all', methods=['POST'])
+@login_required
+def set_budget_for_all():
+    """Sets the user's budget on every list whose budget they may see (the dashboard cards),
+    replacing the amounts already set: the special cases are then adjusted list by list."""
+    if not budget_enabled():
+        abort(404)
+    users = load_users()
+    current_user = next((user for user in users if user['username'] == session['username']), None)
+    amount = parse_amount(request.form.get('amount', ''))
+    if not amount:
+        flash(_('Invalid amount.'), 'budget-danger')
+        return redirect(url_for('dashboard'))
+
+    recipients = [user for user in users if can_see_budget(current_user, user['username'], users)]
+    budgets = load_budgets()
+    for recipient in recipients:
+        recipient_entry(budgets, recipient['username'], create_for=recipient)['budgets'][current_user['username']] = amount
+    save_budgets(budgets)
+    flash(ngettext('Budget of %(amount)s set on %(num)d list. Adjust the special cases on each list.',
+                   'Budget of %(amount)s set on %(num)d lists. Adjust the special cases on each list.',
+                   len(recipients), amount=format_currency(format_cents(to_cents(amount)))), 'budget-success')
+    return redirect(url_for('dashboard'))
 
 
 @app.route('/budget/<path:recipient>/expense', methods=['POST'])
