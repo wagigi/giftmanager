@@ -197,9 +197,10 @@ def test_budget_block_comes_before_the_ideas_with_my_balance(client, env):
     _en(client, "alice")
     page = client.get("/user_gift_ideas/bob").get_data(as_text=True)
     assert page.index('id="budget"') < page.index('id="ideas"')
-    assert "My balance" in page and "owed to you" in page
+    assert "My balance on this list" in page and "+$10.75" in page
     _sharing(env, {"alice": 50, "carol": 30}, [_expense("carol", 42)])
-    assert "to pay" in client.get("/user_gift_ideas/bob").get_data(as_text=True)
+    page = client.get("/user_gift_ideas/bob").get_data(as_text=True)
+    assert "text-red-500" in page.split("My balance on this list", 1)[1].split("</div>", 1)[0]
 
 
 def test_no_balance_line_for_someone_outside_the_sharing(client, env):

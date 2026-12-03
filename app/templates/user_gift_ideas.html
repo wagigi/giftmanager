@@ -333,11 +333,9 @@
 
                 {% if my_balance is not none %}
                 <div class="budget-my-balance flex justify-between items-center gap-2 p-3 rounded mb-2">
-                    <span>{{ _('My balance') }}</span>
-                    <span class="text-right">
-                        <strong class="{% if my_balance > 0 %}text-green-500{% elif my_balance < 0 %}text-red-500{% endif %}">{% if my_balance > 0 %}+{% endif %}{{ format_money(my_balance) }}</strong>
-                        <span class="sec-text text-sm block">{% if my_balance > 0 %}{{ _('owed to you') }}{% elif my_balance < 0 %}{{ _('to pay') }}{% else %}{{ _('nothing to pay') }}{% endif %}</span>
-                    </span>
+                    {# Only this list: what is really due comes from the family offset on "Who owes whom" #}
+                    <span>{{ _('My balance on this list') }}</span>
+                    <strong class="whitespace-nowrap {% if my_balance > 0 %}text-green-500{% elif my_balance < 0 %}text-red-500{% endif %}">{% if my_balance > 0 %}+{% endif %}{{ format_money(my_balance) }}</strong>
                 </div>
                 {% endif %}
 
