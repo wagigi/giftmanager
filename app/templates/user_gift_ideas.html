@@ -345,7 +345,8 @@
                         aria-expanded="false" aria-controls="budgetDetail"
                         data-show="{{ _('Show details (sharing, expenses)') }}" data-hide="{{ _('Hide details') }}">{{ _('Show details (sharing, expenses)') }}</button>
 
-                {# Folded on phones by the script below; the redirections of the budget forms add #budget-detail to keep it open #}
+                {# Folded on phones by the script below. The expense and reset forms redirect with #budget-detail, a flag read by that
+                   script to keep it open (on purpose not this element's id: the browser would scroll past the flash messages) #}
                 <div id="budgetDetail" class="budget-detail mt-4">
                 {% if split.people %}
                 <h3 class="font-semibold mb-2">{{ _('Sharing') }}</h3>
@@ -435,7 +436,7 @@
             </script>
             {% endif %}
 
-            <section class="section shadow-lg rounded-lg p-6 ideas-section">
+            <section class="section shadow-lg rounded-lg p-6 ideas-section" id="ideas">
                 <ul class="space-y-4">
                     {% for gift_idea in user_gift_ideas %}
                     <li id="idea-{{ gift_idea.gift_idea_id }}" class="actions-container p-4 shadow-md rounded-lg">

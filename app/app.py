@@ -2767,7 +2767,7 @@ def set_budget(recipient):
     amount = parse_amount(amount_text)
     if amount_text.strip() and amount is None:
         flash(_('Invalid amount.'), 'danger')
-        return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
+        return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
 
     budgets = load_budgets()
     if amount:
@@ -2780,7 +2780,7 @@ def set_budget(recipient):
             entry['budgets'].pop(current_user['username'], None)
         flash(_('Budget removed.'), 'success')
     save_budgets(budgets)
-    return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
+    return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
 
 
 @app.route('/budget/<path:recipient>/expense', methods=['POST'])

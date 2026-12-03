@@ -196,7 +196,7 @@ def test_budget_block_comes_before_the_ideas_with_my_balance(client, env):
     _sharing(env, {"alice": 50, "carol": 30}, [_expense("alice", 42), _expense("carol", 8, id=2)])
     _en(client, "alice")
     page = client.get("/user_gift_ideas/bob").get_data(as_text=True)
-    assert page.index('id="budget"') < page.index('ideas-section">')
+    assert page.index('id="budget"') < page.index('id="ideas"')
     assert "My balance" in page and "owed to you" in page
     _sharing(env, {"alice": 50, "carol": 30}, [_expense("carol", 42)])
     assert "to pay" in client.get("/user_gift_ideas/bob").get_data(as_text=True)
@@ -210,8 +210,6 @@ def test_no_balance_line_for_someone_outside_the_sharing(client, env):
 
 
 @pytest.mark.parametrize("url, data", [
-    ("/budget/bob", {"amount": "10"}),
-    ("/budget/bob", {"amount": "abc"}),
     ("/budget/bob/expense", {"amount": "5", "label": "Shipping"}),
     ("/budget/bob/expense/42/delete", {}),
     ("/budget/bob/reset", {}),
@@ -222,6 +220,15 @@ def test_budget_forms_come_back_with_the_details_open(client, env, url, data):
     response = client.post(url, data=data)
     assert is_redirect_to(response, "/user_gift_ideas/bob")
     assert response.headers["Location"].endswith("#budget-detail")
+
+
+@pytest.mark.parametrize("amount", ["10", "abc"])
+def test_saving_my_budget_leaves_the_details_folded(client, env, amount):
+    """My budget is in the summary, always shown: nothing to keep open."""
+    login(client, "alice")
+    response = client.post("/budget/bob", data={"amount": amount})
+    assert is_redirect_to(response, "/user_gift_ideas/bob")
+    assert "#" not in response.headers["Location"]
 
 
 def test_recipient_never_sees_budget_on_table_view(client, env):
