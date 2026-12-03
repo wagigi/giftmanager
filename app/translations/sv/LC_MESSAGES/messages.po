@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 21:20+0100\n"
+"POT-Creation-Date: 2026-12-03 21:32+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -18,65 +18,65 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/app.py:104 app/app.py:121 app/app.py:170 app/app.py:374
+#: app/app.py:108 app/app.py:125 app/app.py:174 app/app.py:378
 msgid "User not found."
 msgstr "Användaren hittades inte."
 
-#: app/app.py:110
+#: app/app.py:114
 msgid "Email updated successfully."
 msgstr "E-post uppdaterades framgångsrikt."
 
-#: app/app.py:127 app/app.py:1382
+#: app/app.py:131 app/app.py:1401
 msgid "Invalid birthday."
 msgstr "Ogiltig födelsedag."
 
-#: app/app.py:136
+#: app/app.py:140
 msgid "Profile updated."
 msgstr "Profilen har uppdaterats."
 
-#: app/app.py:179
+#: app/app.py:183
 msgid "Profile picture removed."
 msgstr "Profilbilden har tagits bort."
 
-#: app/app.py:184
+#: app/app.py:188
 msgid "Please choose an image."
 msgstr "Välj en bild."
 
-#: app/app.py:194
+#: app/app.py:198
 msgid "Invalid image file."
 msgstr "Ogiltig bildfil."
 
-#: app/app.py:205
+#: app/app.py:209
 msgid "Profile picture updated."
 msgstr "Profilbilden har uppdaterats."
 
-#: app/app.py:210
+#: app/app.py:214
 msgid "File is too large (max 10 MB)."
 msgstr "Filen är för stor (max 10 MB)."
 
-#: app/app.py:269
+#: app/app.py:273
 msgid "Authorization failed: invalid state."
 msgstr "Auktorisering misslyckades: ogiltigt tillstånd."
 
-#: app/app.py:276
+#: app/app.py:280
 msgid "OIDC authorization failed."
 msgstr "OIDC-auktorisering misslyckades."
 
-#: app/app.py:286
+#: app/app.py:290
 msgid "Failed to parse user information."
 msgstr "Kunde inte tolka användarinformation."
 
-#: app/app.py:325
+#: app/app.py:329
 msgid "Login successful with OIDC!"
 msgstr "Inloggning lyckades med OIDC!"
 
-#: app/app.py:334
+#: app/app.py:338
 msgid "Cannot create your account: the identity provider did not send a username."
 msgstr ""
 "Det gick inte att skapa ditt konto: identitetsleverantören skickade inget"
 " användarnamn."
 
-#: app/app.py:338
+#: app/app.py:342
 #, python-format
 msgid ""
 "Cannot create your account: the username \"%(username)s\" is already "
@@ -85,197 +85,197 @@ msgstr ""
 "Det gick inte att skapa ditt konto: användarnamnet \"%(username)s\" är "
 "redan upptaget. Kontakta en administratör."
 
-#: app/app.py:354
+#: app/app.py:358
 msgid "New profile created. Please complete your profile setup."
 msgstr "Ny profil skapad. Vänligen slutför din profilinställning."
 
-#: app/app.py:357
+#: app/app.py:361
 msgid "User not found and auto-registration is disabled."
 msgstr "Användaren hittades inte och automatisk registrering är inaktiverad."
 
-#: app/app.py:379
+#: app/app.py:383
 msgid "Profile setup not required. Avatar already set."
 msgstr "Profilinställning krävs ej. Avatar är redan inställd."
 
-#: app/app.py:400
+#: app/app.py:404
 msgid "Profile setup complete!"
 msgstr "Profilinställning slutförd!"
 
-#: app/app.py:431 app/app.py:488
+#: app/app.py:435 app/app.py:492
 #, python-format
 msgid "Error reading users.json: %(error)s"
 msgstr "Fel vid läsning av users.json: %(error)s"
 
-#: app/app.py:451
+#: app/app.py:455
 msgid "No account? Contact a family member to create an account."
 msgstr "Inget konto? Kontakta en familjemedlem för att skapa ett konto."
 
-#: app/app.py:468 app/app.py:486
+#: app/app.py:472 app/app.py:490
 msgid "User does not exist"
 msgstr "Användaren existerar inte"
 
-#: app/app.py:479
+#: app/app.py:483
 msgid "Login successful!"
 msgstr "Inloggning lyckades!"
 
-#: app/app.py:482
+#: app/app.py:486
 msgid "Wrong password"
 msgstr "Fel lösenord"
 
-#: app/app.py:503
+#: app/app.py:507
 msgid "Self-registration is not enabled. Please contact an administrator."
 msgstr "Självregistrering är inte aktiverat. Vänligen kontakta en administratör."
 
-#: app/app.py:522
+#: app/app.py:526
 msgid "Invalid joining code. Please check with your family."
 msgstr "Ogiltig anslutningskod. Vänligen kontrollera med din familj."
 
-#: app/app.py:527
+#: app/app.py:531
 msgid "Please fill in all required fields."
 msgstr "Vänligen fyll i alla obligatoriska fält."
 
-#: app/app.py:531
+#: app/app.py:535
 msgid "Passwords do not match."
 msgstr "Lösenorden stämmer inte överens."
 
-#: app/app.py:541
+#: app/app.py:545
 msgid "Username already exists. Please choose a different one."
 msgstr "Användarnamnet finns redan. Vänligen välj ett annat."
 
-#: app/app.py:546
+#: app/app.py:550
 msgid "Email already registered. Please use a different email or contact support."
 msgstr ""
 "E-postadressen är redan registrerad. Vänligen använd en annan "
 "e-postadress eller kontakta supporten."
 
-#: app/app.py:566
+#: app/app.py:570
 msgid "Registration successful! You can now log in."
 msgstr "Registrering lyckades! Du kan nu logga in."
 
-#: app/app.py:585 app/app.py:663
+#: app/app.py:589 app/app.py:667
 msgid "Current user not found."
 msgstr "Aktuell användare hittades inte."
 
-#: app/app.py:606 app/app.py:684
+#: app/app.py:610 app/app.py:688
 msgid "You are not allowed to add ideas to this list."
 msgstr "Du får inte lägga till idéer i den här listan."
 
-#: app/app.py:715
+#: app/app.py:719
 #, python-format
 msgid "Idea \"%(name)s\" added for user %(user)s by %(added_by)s!"
 msgstr "Idén \"%(name)s\" lades till för %(user)s av %(added_by)s!"
 
-#: app/app.py:741
+#: app/app.py:745
 msgid "IDEAS DELETED"
 msgstr "IDÉER RADERADE"
 
-#: app/app.py:777
+#: app/app.py:781
 msgid "User data not found"
 msgstr "Användardata hittades inte"
 
-#: app/app.py:850 app/app.py:2429
+#: app/app.py:869 app/app.py:2448
 msgid "User not found"
 msgstr "Användaren hittades inte"
 
-#: app/app.py:855
+#: app/app.py:874
 msgid "Current password is incorrect"
 msgstr "Nuvarande lösenord är felaktigt"
 
-#: app/app.py:860
+#: app/app.py:879
 msgid "New password and confirmation do not match"
 msgstr "Nytt lösenord och bekräftelse stämmer inte överens"
 
-#: app/app.py:869
+#: app/app.py:888
 msgid "Password successfully changed"
 msgstr "Lösenordet ändrades framgångsrikt"
 
-#: app/app.py:890
+#: app/app.py:909
 msgid "You cannot mark your own gift ideas as bought."
 msgstr "Du kan inte markera dina egna presentidéer som köpta."
 
-#: app/app.py:899
+#: app/app.py:918
 #, python-format
 msgid "Marked \"%(name)s\" as bought!"
 msgstr "\"%(name)s\" markerad som köpt!"
 
-#: app/app.py:909
+#: app/app.py:928
 msgid "Invalid amount: the price paid was not recorded."
 msgstr "Ogiltigt belopp: det betalda priset sparades inte."
 
-#: app/app.py:922
+#: app/app.py:941
 #, python-format
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr "\"%(name)s\" har redan köpts av %(buyer)s."
 
-#: app/app.py:924 app/app.py:967 app/app.py:1169 app/app.py:2848
+#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2890
 msgid "Idea not found"
 msgstr "Idén hittades inte"
 
-#: app/app.py:954
+#: app/app.py:973
 #, python-format
 msgid "Marked \"%(name)s\" as not bought."
 msgstr "\"%(name)s\" markerad som inte köpt."
 
-#: app/app.py:965
+#: app/app.py:984
 #, python-format
 msgid "You did not buy \"%(name)s\", so you cannot mark it as not bought."
 msgstr "Du köpte inte \"%(name)s\", så du kan inte markera den som inte köpt."
 
-#: app/app.py:1012
+#: app/app.py:1031
 msgid "You are not allowed to view this list."
 msgstr "Du får inte visa den här listan."
 
-#: app/app.py:1038 app/templates/user_gift_ideas.html:490
+#: app/app.py:1057 app/templates/user_gift_ideas.html:490
 msgid "No gift ideas for this user."
 msgstr "Inga presentidéer för denna användare."
 
-#: app/app.py:1069
+#: app/app.py:1088
 msgid "You haven't added any gift ideas."
 msgstr "Du har inte lagt till några presentidéer."
 
-#: app/app.py:1130
+#: app/app.py:1149
 msgid "Username already exists!"
 msgstr "Användarnamnet finns redan!"
 
-#: app/app.py:1151
+#: app/app.py:1170
 msgid "User added successfully!"
 msgstr "Användare lades till framgångsrikt!"
 
-#: app/app.py:1193
+#: app/app.py:1212
 msgid "Idea updated successfully!"
 msgstr "Idén uppdaterades framgångsrikt!"
 
-#: app/app.py:1226
+#: app/app.py:1245
 #, python-format
 msgid "Pool \"%(name)s\" does not exist."
 msgstr "Poolen \"%(name)s\" finns inte."
 
-#: app/app.py:1236
+#: app/app.py:1255
 #, python-format
 msgid "Pool \"%(name)s\" has been deleted!"
 msgstr "Poolen \"%(name)s\" har raderats!"
 
-#: app/app.py:1247
+#: app/app.py:1266
 msgid "Pool name is required!"
 msgstr "Poolnamn krävs!"
 
-#: app/app.py:1251
+#: app/app.py:1270
 msgid "You need at least 2 participants for Secret Santa!"
 msgstr "Du behöver minst 2 deltagare för Secret Santa!"
 
-#: app/app.py:1277
+#: app/app.py:1296
 msgid "Secret Santa assignments have been made!"
 msgstr "Secret Santa-tilldelningar har gjorts!"
 
-#: app/app.py:1298
+#: app/app.py:1317
 msgid "You don't have any Secret Santa assignments yet."
 msgstr "Du har inga Secret Santa-tilldelningar än."
 
-#: app/app.py:1308
+#: app/app.py:1327
 msgid "No specific instructions provided."
 msgstr "Inga specifika instruktioner tillhandahållna."
 
-#: app/app.py:1353
+#: app/app.py:1372
 #, python-format
 msgid ""
 "Discord channels detached. Also delete their webhooks in Discord: "
@@ -284,74 +284,74 @@ msgstr ""
 "Discord-kanalerna har kopplats bort. Ta också bort deras webhooks i "
 "Discord: %(names)s."
 
-#: app/app.py:1356
+#: app/app.py:1375
 msgid "User deleted successfully!"
 msgstr "Användare raderades framgångsrikt!"
 
-#: app/app.py:1367
+#: app/app.py:1386
 msgid "Admin status updated successfully!"
 msgstr "Adminstatus uppdaterades framgångsrikt!"
 
-#: app/app.py:1397
+#: app/app.py:1416
 msgid "User updated successfully!"
 msgstr "Användare uppdaterades framgångsrikt!"
 
-#: app/app.py:1441
+#: app/app.py:1460
 msgid "Email settings updated successfully!"
 msgstr "E-postinställningarna uppdaterades!"
 
-#: app/app.py:1443
+#: app/app.py:1462
 #, python-format
 msgid "An error occurred: %(error)s"
 msgstr "Ett fel uppstod: %(error)s"
 
-#: app/app.py:1463
+#: app/app.py:1482
 msgid "Login message updated successfully!"
 msgstr "Inloggningsmeddelandet uppdaterades framgångsrikt!"
 
-#: app/app.py:1465
+#: app/app.py:1484
 #, python-format
 msgid "Error updating login message: %(error)s"
 msgstr "Fel vid uppdatering av inloggningsmeddelandet: %(error)s"
 
-#: app/app.py:1467
+#: app/app.py:1486
 msgid "Message cannot be empty."
 msgstr "Meddelandet kan inte vara tomt."
 
-#: app/app.py:1492 app/app.py:1524
+#: app/app.py:1511 app/app.py:1543
 msgid "Invalid number of days entered. Please enter a valid number."
 msgstr "Ogiltigt antal dagar angivet. Vänligen ange ett giltigt nummer."
 
-#: app/app.py:1496
+#: app/app.py:1515
 msgid "Select at least one filter."
 msgstr "Välj minst ett filter."
 
-#: app/app.py:1501
+#: app/app.py:1520
 #, python-format
 msgid "%(count)s gift ideas have been deleted."
 msgstr "%(count)s presentidéer har raderats."
 
-#: app/app.py:1503
+#: app/app.py:1522
 #, python-format
 msgid "Error deleting old gift ideas: %(error)s"
 msgstr "Fel vid radering av gamla presentidéer: %(error)s"
 
-#: app/app.py:1521
+#: app/app.py:1540
 #, python-format
 msgid "The number of days to delete old gift ideas has been updated to %(days)s."
 msgstr ""
 "Antalet dagar innan gamla presentidéer raderas har uppdaterats till "
 "%(days)s."
 
-#: app/app.py:1526
+#: app/app.py:1545
 msgid "Please provide a value for the number of days."
 msgstr "Vänligen ange ett värde för antalet dagar."
 
-#: app/app.py:1539
+#: app/app.py:1558
 msgid "Users are already configured. Setup page is unavailable."
 msgstr "Användare är redan konfigurerade. Inställningssidan är otillgänglig."
 
-#: app/app.py:1574
+#: app/app.py:1593
 msgid ""
 "Admin account created successfully. Please configure the environment "
 "variables."
@@ -359,15 +359,15 @@ msgstr ""
 "Administratörskonto skapat framgångsrikt. Vänligen konfigurera "
 "miljövariablerna."
 
-#: app/app.py:1585
+#: app/app.py:1604
 msgid "You must access this page from the setupadmin route."
 msgstr "Du måste komma åt denna sida från setupadmin-vägen."
 
-#: app/app.py:1613
+#: app/app.py:1632
 msgid "Environment variables saved successfully!"
 msgstr "Miljövariabler sparades framgångsrikt!"
 
-#: app/app.py:1616 app/app.py:1656
+#: app/app.py:1635 app/app.py:1675
 msgid ""
 "Restart the application to apply the new client ID, client secret or "
 "server metadata URL."
@@ -375,116 +375,116 @@ msgstr ""
 "Starta om programmet för att tillämpa det nya klient-ID:t, "
 "klienthemligheten eller URL:en för servermetadata."
 
-#: app/app.py:1643
+#: app/app.py:1662
 #, python-format
 msgid "Missing required fields: %(fields)s"
 msgstr "Obligatoriska fält saknas: %(fields)s"
 
-#: app/app.py:1654
+#: app/app.py:1673
 msgid "OIDC settings saved successfully!"
 msgstr "OIDC-inställningar sparades framgångsrikt!"
 
-#: app/app.py:1659
+#: app/app.py:1678
 #, python-format
 msgid "Error saving OIDC settings: %(error)s"
 msgstr "Fel vid sparande av OIDC-inställningar: %(error)s"
 
-#: app/app.py:1706
+#: app/app.py:1725
 msgid "New group added successfully!"
 msgstr "Ny grupp lades till framgångsrikt!"
 
-#: app/app.py:1733
+#: app/app.py:1752
 msgid "Group assignments updated successfully!"
 msgstr "Grupptilldelningar uppdaterades framgångsrikt!"
 
-#: app/app.py:1783
+#: app/app.py:1802
 msgid "Budget settings updated!"
 msgstr "Budgetinställningarna har uppdaterats!"
 
-#: app/app.py:1790
+#: app/app.py:1809
 msgid "All budgets, expenses and reimbursements have been reset."
 msgstr "Alla budgetar, utgifter och återbetalningar har nollställts."
 
-#: app/app.py:1800
+#: app/app.py:1819
 msgid "Discord settings updated!"
 msgstr "Discord-inställningarna har uppdaterats!"
 
-#: app/app.py:1875
+#: app/app.py:1894
 msgid "The application ID must be a number."
 msgstr "Applikations-ID:t måste vara ett tal."
 
-#: app/app.py:1877
+#: app/app.py:1896
 msgid "The public key must be 64 hexadecimal characters."
 msgstr "Den publika nyckeln måste bestå av 64 hexadecimala tecken."
 
-#: app/app.py:1879
+#: app/app.py:1898
 msgid "The bot token is required."
 msgstr "Botens token krävs."
 
-#: app/app.py:1889 app/app.py:1902 app/app.py:1914
+#: app/app.py:1908 app/app.py:1921 app/app.py:1933
 msgid "Discord settings saved."
 msgstr "Discord-inställningarna har sparats."
 
-#: app/app.py:1899
+#: app/app.py:1918
 msgid "The public URL must start with https:// (or http://)."
 msgstr "Den publika URL:en måste börja med https:// (eller http://)."
 
-#: app/app.py:1911
+#: app/app.py:1930
 #, python-format
 msgid "The number of days must be a whole number from 0 to %(max)d."
 msgstr "Antalet dagar måste vara ett heltal från 0 till %(max)d."
 
-#: app/app.py:1927
+#: app/app.py:1946
 msgid "Paste at least one webhook URL."
 msgstr "Klistra in minst en webhook-URL."
 
-#: app/app.py:1930
+#: app/app.py:1949
 #, python-format
 msgid "At most %(count)s webhook URLs at a time."
 msgstr "Högst %(count)s webhook-URL:er åt gången."
 
-#: app/app.py:1940
+#: app/app.py:1959
 #, python-format
 msgid "Line %(number)s is not a Discord webhook URL."
 msgstr "Rad %(number)s är inte en Discord-webhook-URL."
 
-#: app/app.py:1948
+#: app/app.py:1967
 #, python-format
 msgid "Line %(number)s: %(error)s"
 msgstr "Rad %(number)s: %(error)s"
 
-#: app/app.py:1967
+#: app/app.py:1986
 msgid "Confirm that each person cannot read the channel chosen for them."
 msgstr "Bekräfta att varje person inte kan läsa kanalen som valts för den."
 
-#: app/app.py:1981
+#: app/app.py:2000
 #, python-format
 msgid "Row %(number)s: invalid webhook or person."
 msgstr "Rad %(number)s: ogiltig webhook eller person."
 
-#: app/app.py:1986
+#: app/app.py:2005
 #, python-format
 msgid "Row %(number)s: %(error)s"
 msgstr "Rad %(number)s: %(error)s"
 
-#: app/app.py:1990
+#: app/app.py:2009
 #, python-format
 msgid "Webhook %(name)s now posts in another channel: check it again."
 msgstr "Webhooken %(name)s publicerar nu i en annan kanal: kontrollera den igen."
 
-#: app/app.py:1993
+#: app/app.py:2012
 #, python-format
 msgid "Webhook %(name)s: this channel is already bound."
 msgstr "Webhook %(name)s: den här kanalen är redan kopplad."
 
-#: app/app.py:1998
+#: app/app.py:2017
 #, python-format
 msgid "Webhook %(name)s bound, but the warning could not be posted: %(error)s"
 msgstr ""
 "Webhook %(name)s har kopplats, men varningen kunde inte publiceras: "
 "%(error)s"
 
-#: app/app.py:2005
+#: app/app.py:2024
 #, python-format
 msgid ""
 "Channels bound by webhook for: %(names)s. Pin the warning posted in each "
@@ -493,33 +493,33 @@ msgstr ""
 "Kanaler kopplade via webhook för: %(names)s. Fäst varningen som "
 "publicerats i varje kanal om du kan: en webhook kan inte fästa den."
 
-#: app/app.py:2010
+#: app/app.py:2029
 msgid "No webhook was bound: choose a person for at least one."
 msgstr "Ingen webhook kopplades: välj en person för minst en av dem."
 
-#: app/app.py:2023
+#: app/app.py:2042
 msgid "Choose a person for this channel."
 msgstr "Välj en person för den här kanalen."
 
-#: app/app.py:2026
+#: app/app.py:2045
 #, python-format
 msgid "Confirm that %(name)s cannot read this channel."
 msgstr "Bekräfta att %(name)s inte kan läsa den här kanalen."
 
-#: app/app.py:2029 app/app.py:2040 app/app.py:2066 app/app.py:2076
+#: app/app.py:2048 app/app.py:2059 app/app.py:2085 app/app.py:2095
 msgid "Channel not found."
 msgstr "Kanalen hittades inte."
 
-#: app/app.py:2037 app/templates/setup_discord.html:344
+#: app/app.py:2056 app/templates/setup_discord.html:344
 #, python-format
 msgid "Discord error: %(error)s"
 msgstr "Discord-fel: %(error)s"
 
-#: app/app.py:2044 app/templates/setup_discord_webhooks.html:272
+#: app/app.py:2063 app/templates/setup_discord_webhooks.html:272
 msgid "This channel is already bound: detach it first."
 msgstr "Den här kanalen är redan kopplad: koppla bort den först."
 
-#: app/app.py:2050
+#: app/app.py:2069
 #, python-format
 msgid ""
 "Channel #%(channel)s bound to %(name)s, but the warning could not be "
@@ -528,12 +528,12 @@ msgstr ""
 "Kanalen #%(channel)s har kopplats till %(name)s, men varningen kunde inte"
 " publiceras och fästas: %(error)s"
 
-#: app/app.py:2053
+#: app/app.py:2072
 #, python-format
 msgid "Channel #%(channel)s bound to %(name)s."
 msgstr "Kanalen #%(channel)s har kopplats till %(name)s."
 
-#: app/app.py:2062
+#: app/app.py:2081
 msgid ""
 "Channel detached. Also delete its webhook in Discord (Edit Channel → "
 "Integrations): its URL still lets anyone post there."
@@ -542,54 +542,54 @@ msgstr ""
 " kanal → Integrationer): med dess URL kan vem som helst fortfarande "
 "publicera där."
 
-#: app/app.py:2064
+#: app/app.py:2083
 msgid "Channel detached."
 msgstr "Kanalen har kopplats bort."
 
-#: app/app.py:2074
+#: app/app.py:2093
 msgid "Channel language updated."
 msgstr "Kanalens språk har uppdaterats."
 
-#: app/app.py:2085
+#: app/app.py:2104
 #, python-format
 msgid "The test message could not be sent: %(error)s"
 msgstr "Testmeddelandet kunde inte skickas: %(error)s"
 
-#: app/app.py:2087
+#: app/app.py:2106
 msgid "Test message sent."
 msgstr "Testmeddelandet har skickats."
 
-#: app/app.py:2104
+#: app/app.py:2123
 msgid "The Discord bot is disabled on this instance."
 msgstr "Discord-boten är inaktiverad på den här instansen."
 
-#: app/app.py:2106
+#: app/app.py:2125
 msgid "This command is not available yet."
 msgstr "Det här kommandot är inte tillgängligt ännu."
 
-#: app/app.py:2117
+#: app/app.py:2136
 #, python-format
 msgid "Successfully removed %(count)s gift ideas."
 msgstr "%(count)s presentidéer har raderats."
 
-#: app/app.py:2123
+#: app/app.py:2142
 #, python-format
 msgid "Error occurred while running delete_old_gift_ideas: %(error)s"
 msgstr "Fel vid körning av delete_old_gift_ideas: %(error)s"
 
-#: app/app.py:2133
+#: app/app.py:2152
 msgid "URL parameter is required"
 msgstr "URL-parameter krävs"
 
-#: app/app.py:2139
+#: app/app.py:2158
 msgid "No OG image found"
 msgstr "Ingen OG-bild hittades"
 
-#: app/app.py:2181
+#: app/app.py:2200
 msgid "Guest user created successfully!"
 msgstr "Gästanvändare skapades framgångsrikt!"
 
-#: app/app.py:2230
+#: app/app.py:2249
 #, python-format
 msgid ""
 "Guest user %(username)s deleted successfully! %(count)s purchased gift "
@@ -598,149 +598,168 @@ msgstr ""
 "Gästanvändaren %(username)s raderades! %(count)s köpta presentidéer "
 "raderades."
 
-#: app/app.py:2232
+#: app/app.py:2251
 msgid "Guest user not found."
 msgstr "Gästanvändaren hittades inte."
 
-#: app/app.py:2247
+#: app/app.py:2266
 msgid "Guest login successful!"
 msgstr "Gästinloggning lyckades!"
 
-#: app/app.py:2250
+#: app/app.py:2269
 msgid "Invalid guest password"
 msgstr "Ogiltigt gästlösenord"
 
-#: app/app.py:2262
+#: app/app.py:2281
 msgid "Currency settings updated! Please restart to see changes"
 msgstr "Valutainställningarna uppdaterades! Starta om för att se ändringarna"
 
-#: app/app.py:2275
+#: app/app.py:2294
 msgid "Self-registration settings updated successfully!"
 msgstr "Inställningarna för självregistrering uppdaterades!"
 
-#: app/app.py:2318
+#: app/app.py:2337
 #, python-format
 msgid "Shared list \"%(name)s\" created successfully!"
 msgstr "Den delade listan \"%(name)s\" skapades!"
 
-#: app/app.py:2355 app/app.py:2383
+#: app/app.py:2374 app/app.py:2402
 msgid "Shared list not found."
 msgstr "Den delade listan hittades inte."
 
-#: app/app.py:2360
+#: app/app.py:2379
 msgid "Only the list owner can delete this shared list."
 msgstr "Endast listans ägare kan radera den här delade listan."
 
-#: app/app.py:2371
+#: app/app.py:2390
 #, python-format
 msgid "Shared list \"%(name)s\" deleted successfully!"
 msgstr "Den delade listan \"%(name)s\" raderades!"
 
-#: app/app.py:2388
+#: app/app.py:2407
 msgid "Only the list owner can edit members."
 msgstr "Endast listans ägare kan redigera medlemmar."
 
-#: app/app.py:2400
+#: app/app.py:2419
 #, python-format
 msgid "Members updated for \"%(name)s\"!"
 msgstr "Medlemmarna uppdaterades för \"%(name)s\"!"
 
-#: app/app.py:2412
+#: app/app.py:2431
 msgid "Link sharing settings updated!"
 msgstr "Inställningarna för länkdelning uppdaterades!"
 
-#: app/app.py:2421
+#: app/app.py:2440
 msgid "Link sharing feature is currently disabled by administrator."
 msgstr "Länkdelning är för närvarande inaktiverad av administratören."
 
-#: app/app.py:2437
+#: app/app.py:2456
 msgid "Target not found"
 msgstr "Målet hittades inte"
 
-#: app/app.py:2444
+#: app/app.py:2463
 msgid "You are not a member of this shared list"
 msgstr "Du är inte medlem i den här delade listan"
 
-#: app/app.py:2449
+#: app/app.py:2468
 msgid "You can only manage your own sharing settings"
 msgstr "Du kan bara hantera dina egna delningsinställningar"
 
-#: app/app.py:2476
+#: app/app.py:2495
 msgid "New share link created!"
 msgstr "Ny delningslänk skapad!"
 
-#: app/app.py:2485
+#: app/app.py:2504
 msgid "Share link activated!"
 msgstr "Delningslänken aktiverades!"
 
-#: app/app.py:2485
+#: app/app.py:2504
 msgid "Share link deactivated!"
 msgstr "Delningslänken inaktiverades!"
 
-#: app/app.py:2499
+#: app/app.py:2518
 #, python-format
 msgid "Share link extended by %(days)s days! New expiry: %(expiry)s"
 msgstr ""
 "Delningslänken förlängdes med %(days)s dagar! Nytt utgångsdatum: "
 "%(expiry)s"
 
-#: app/app.py:2510
+#: app/app.py:2529
 msgid "Share link deleted!"
 msgstr "Delningslänken raderades!"
 
-#: app/app.py:2575 app/app.py:2582 app/app.py:2635 app/app.py:2642
+#: app/app.py:2594 app/app.py:2601 app/app.py:2654 app/app.py:2661
 msgid "Share link not found or expired"
 msgstr "Delningslänken hittades inte eller har gått ut"
 
-#: app/app.py:2586
+#: app/app.py:2605
 msgid "Purchases not allowed for this share link"
 msgstr "Köp är inte tillåtna för den här delningslänken"
 
-#: app/app.py:2591 app/app.py:2649
+#: app/app.py:2610 app/app.py:2668
 msgid "Gift idea not found"
 msgstr "Presentidén hittades inte"
 
-#: app/app.py:2596
+#: app/app.py:2615
 msgid "Visitor name is required"
 msgstr "Besökarens namn krävs"
 
-#: app/app.py:2628
+#: app/app.py:2647
 msgid "Item already purchased"
 msgstr "Artikeln är redan köpt"
 
-#: app/app.py:2654
+#: app/app.py:2673
 msgid "Visitor ID required"
 msgstr "Besökar-ID krävs"
 
-#: app/app.py:2678
+#: app/app.py:2697
 msgid "You can only cancel your own purchases"
 msgstr "Du kan bara avbryta dina egna köp"
 
-#: app/app.py:2769 app/app.py:2793 app/app.py:2854
+#: app/app.py:2783 app/app.py:2811 app/app.py:2835 app/app.py:2896
 msgid "Invalid amount."
 msgstr "Ogiltigt belopp."
 
-#: app/app.py:2775
+#: app/app.py:2789
 msgid "Budget saved."
 msgstr "Budgeten har sparats."
 
-#: app/app.py:2781
+#: app/app.py:2795
 msgid "Budget removed."
 msgstr "Budgeten har tagits bort."
 
-#: app/app.py:2799
+#: app/app.py:2816
+msgid "No list to set a budget on."
+msgstr "Ingen lista att sätta en budget på."
+
+#: app/app.py:2822
+#, python-format
+msgid ""
+"Budget of %(amount)s set on %(num)d list. Adjust the special cases on "
+"each list."
+msgid_plural ""
+"Budget of %(amount)s set on %(num)d lists. Adjust the special cases on "
+"each list."
+msgstr[0] ""
+"Budget på %(amount)s satt på %(num)d lista. Justera undantagen på varje "
+"lista."
+msgstr[1] ""
+"Budget på %(amount)s satt på %(num)d listor. Justera undantagen på varje "
+"lista."
+
+#: app/app.py:2841
 msgid "Expense added."
 msgstr "Utgiften har lagts till."
 
-#: app/app.py:2815
+#: app/app.py:2857
 msgid "Expense deleted."
 msgstr "Utgiften har tagits bort."
 
-#: app/app.py:2817
+#: app/app.py:2859
 msgid "Expense not found."
 msgstr "Utgiften hittades inte."
 
-#: app/app.py:2831
+#: app/app.py:2873
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
@@ -748,25 +767,25 @@ msgstr ""
 "Återbetalningar är registrerade i den här familjen: stäng i stället "
 "familjen på sidan \"Vem är skyldig vem\"."
 
-#: app/app.py:2835
+#: app/app.py:2877
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr "Budgetar och utgifter för %(name)s har nollställts."
 
-#: app/app.py:2861
+#: app/app.py:2903
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr "Köpet av \"%(name)s\" har uppdaterats."
 
-#: app/app.py:2920
+#: app/app.py:2962
 msgid "This reimbursement cannot be recorded."
 msgstr "Den här återbetalningen kan inte registreras."
 
-#: app/app.py:2924
+#: app/app.py:2966
 msgid "Reimbursement recorded."
 msgstr "Återbetalningen har registrerats."
 
-#: app/app.py:2936
+#: app/app.py:2978
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr ""
 "Budgetar, utgifter och återbetalningar för den här familjen har "
@@ -784,7 +803,7 @@ msgstr "Denna funktion är inte tillgänglig för gästanvändare."
 msgid "Admin access required."
 msgstr "Adminåtkomst krävs."
 
-#: app/budget.py:340
+#: app/budget.py:356
 #, python-format
 msgid "%(name)s (deleted)"
 msgstr "%(name)s (borttagen)"
@@ -1101,7 +1120,7 @@ msgid "Add"
 msgstr "Lägg till"
 
 #: app/templates/admin_dashboard.html:6 app/templates/admin_dashboard.html:183
-#: app/templates/advanced.html:229 app/templates/dashboard.html:522
+#: app/templates/advanced.html:229 app/templates/dashboard.html:539
 #: app/templates/delete_old_gift_ideas.html:190
 #: app/templates/edit_email_settings.html:190
 #: app/templates/edit_login_message.html:190
@@ -1126,7 +1145,7 @@ msgid "Management"
 msgstr "Hantering"
 
 #: app/templates/admin_dashboard.html:191 app/templates/advanced.html:237
-#: app/templates/dashboard.html:579
+#: app/templates/dashboard.html:596
 #: app/templates/delete_old_gift_ideas.html:198
 #: app/templates/edit_email_settings.html:198
 #: app/templates/edit_login_message.html:198
@@ -1139,7 +1158,7 @@ msgid "Users"
 msgstr "Användare"
 
 #: app/templates/admin_dashboard.html:194 app/templates/advanced.html:240
-#: app/templates/dashboard.html:566
+#: app/templates/dashboard.html:583
 #: app/templates/delete_old_gift_ideas.html:201
 #: app/templates/edit_email_settings.html:201
 #: app/templates/edit_login_message.html:201
@@ -1341,7 +1360,7 @@ msgstr "Nej"
 
 #: app/templates/advanced.html:318 app/templates/advanced.html:337
 #: app/templates/advanced.html:356 app/templates/advanced.html:381
-#: app/templates/bought_items.html:164 app/templates/dashboard.html:437
+#: app/templates/bought_items.html:164 app/templates/dashboard.html:454
 #: app/templates/manage_shared_lists.html:280
 #: app/templates/setup_discord.html:286 app/templates/setup_discord.html:301
 #: app/templates/setup_discord.html:326 app/templates/setup_discord.html:385
@@ -1512,7 +1531,7 @@ msgid "Individual gift"
 msgstr "Individuell present"
 
 #: app/templates/budget_overview.html:6 app/templates/budget_overview.html:116
-#: app/templates/dashboard.html:557
+#: app/templates/dashboard.html:574
 msgid "Budget & reimbursements"
 msgstr "Budget och återbetalningar"
 
@@ -1603,110 +1622,142 @@ msgstr "Stäng familjen (nollställ)"
 msgid "Gift Dashboard"
 msgstr "Presentpanel"
 
-#: app/templates/dashboard.html:403 app/templates/dashboard.html:536
+#: app/templates/dashboard.html:420 app/templates/dashboard.html:553
 msgid "Menu"
 msgstr "Meny"
 
-#: app/templates/dashboard.html:416
+#: app/templates/dashboard.html:433
 msgid "Info"
 msgstr "Info"
 
-#: app/templates/dashboard.html:417 app/templates/dashboard.html:467
+#: app/templates/dashboard.html:434 app/templates/dashboard.html:484
 msgid "Profile picture"
 msgstr "Profilbild"
 
-#: app/templates/dashboard.html:418 app/templates/dashboard.html:431
+#: app/templates/dashboard.html:435 app/templates/dashboard.html:448
 #: app/templates/manage_users.html:264
 msgid "Name"
 msgstr "Namn"
 
-#: app/templates/dashboard.html:419 app/templates/dashboard.html:434
+#: app/templates/dashboard.html:436 app/templates/dashboard.html:451
 #: app/templates/manage_users.html:313
 msgid "Birthday"
 msgstr "Födelsedag"
 
-#: app/templates/dashboard.html:426
+#: app/templates/dashboard.html:443
 msgid "Edit Profile"
 msgstr "Redigera profil"
 
-#: app/templates/dashboard.html:445 app/templates/dashboard.html:459
+#: app/templates/dashboard.html:462 app/templates/dashboard.html:476
 msgid "Change Password"
 msgstr "Ändra lösenord"
 
-#: app/templates/dashboard.html:450
+#: app/templates/dashboard.html:467
 msgid "Current Password"
 msgstr "Nuvarande lösenord"
 
-#: app/templates/dashboard.html:453 app/templates/manage_users.html:314
+#: app/templates/dashboard.html:470 app/templates/manage_users.html:314
 msgid "New Password"
 msgstr "Nytt lösenord"
 
-#: app/templates/dashboard.html:456
+#: app/templates/dashboard.html:473
 msgid "Repeat New Password"
 msgstr "Upprepa nytt lösenord"
 
-#: app/templates/dashboard.html:472
+#: app/templates/dashboard.html:489
 msgid "Choose an image"
 msgstr "Välj en bild"
 
-#: app/templates/dashboard.html:475
+#: app/templates/dashboard.html:492
 msgid "Upload"
 msgstr "Ladda upp"
 
-#: app/templates/dashboard.html:479
+#: app/templates/dashboard.html:496
 msgid "Remove picture"
 msgstr "Ta bort bilden"
 
-#: app/templates/dashboard.html:488 app/templates/dashboard.html:496
+#: app/templates/dashboard.html:505 app/templates/dashboard.html:513
 msgid "Change Email"
 msgstr "Ändra e-post"
 
-#: app/templates/dashboard.html:493
+#: app/templates/dashboard.html:510
 msgid "New Email"
 msgstr "Ny e-post"
 
-#: app/templates/dashboard.html:506 app/templates/dashboard.html:507
+#: app/templates/dashboard.html:523 app/templates/dashboard.html:524
 msgid "Logout"
 msgstr "Logga ut"
 
-#: app/templates/dashboard.html:511 app/templates/manage_shared_lists.html:6
+#: app/templates/dashboard.html:528 app/templates/manage_shared_lists.html:6
 #: app/templates/manage_shared_lists.html:143
 msgid "Shared Lists"
 msgstr "Delade listor"
 
-#: app/templates/dashboard.html:514
+#: app/templates/dashboard.html:531
 msgid "Public links"
 msgstr "Publika länkar"
 
-#: app/templates/dashboard.html:517
+#: app/templates/dashboard.html:534
 msgid "Theme"
 msgstr "Tema"
 
-#: app/templates/dashboard.html:546
+#: app/templates/dashboard.html:563
 msgid "My purchases"
 msgstr "Mina köp"
 
-#: app/templates/dashboard.html:550
+#: app/templates/dashboard.html:567
 msgid "Show as table"
 msgstr "Visa som tabell"
 
-#: app/templates/dashboard.html:552
+#: app/templates/dashboard.html:569
 msgid "Table"
 msgstr "Tabell"
 
-#: app/templates/dashboard.html:559 app/templates/table_view.html:253
-#: app/templates/user_gift_ideas.html:357
+#: app/templates/dashboard.html:576 app/templates/dashboard.html:623
+#: app/templates/table_view.html:253 app/templates/user_gift_ideas.html:357
 msgid "Budget"
 msgstr "Budget"
 
-#: app/templates/dashboard.html:564
+#: app/templates/dashboard.html:581
 msgid "View your Secret Santa assignment"
 msgstr "Visa din Secret Santa-tilldelning"
 
-#: app/templates/dashboard.html:572 app/templates/my_ideas.html:217
+#: app/templates/dashboard.html:589 app/templates/my_ideas.html:217
 #: app/templates/noideas.html:173
 msgid "Add ideas"
 msgstr "Lägg till idéer"
+
+#: app/templates/dashboard.html:604
+msgid ""
+"Set this budget on every list below (except yours)? It replaces the "
+"budgets you already set on them."
+msgstr ""
+"Sätta denna budget på alla listor nedan (utom din)? Den ersätter de "
+"budgetar du redan har angett."
+
+#: app/templates/dashboard.html:606
+msgid "My budget for everyone"
+msgstr "Min budget för alla"
+
+#: app/templates/dashboard.html:610
+msgid "Apply to all"
+msgstr "Tillämpa på alla"
+
+#: app/templates/dashboard.html:611
+msgid "Then adjust the special cases on each list."
+msgstr "Justera sedan undantagen på varje lista."
+
+#: app/templates/dashboard.html:624 app/templates/table_view.html:254
+msgid "Spent"
+msgstr "Spenderat"
+
+#: app/templates/dashboard.html:625 app/templates/table_view.html:255
+msgid "My share"
+msgstr "Min andel"
+
+#: app/templates/dashboard.html:626
+msgid "My budget"
+msgstr "Min budget"
 
 #: app/templates/delete_old_gift_ideas.html:6
 msgid "Manage Gift Ideas"
@@ -3067,14 +3118,6 @@ msgstr "Nollställ"
 #: app/templates/table_view.html:249
 msgid "The bought filter does not apply to your own list"
 msgstr "Filtret 'Köpt' gäller inte din egen lista"
-
-#: app/templates/table_view.html:254
-msgid "Spent"
-msgstr "Spenderat"
-
-#: app/templates/table_view.html:255
-msgid "My share"
-msgstr "Min andel"
 
 #: app/templates/table_view.html:268
 msgid "No matching ideas"

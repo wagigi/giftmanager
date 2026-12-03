@@ -262,6 +262,23 @@
             background-color: var(--input-bg-color);
         }
 
+        .card-budget {
+            font-size: 0.75rem;
+            line-height: 1.2rem;
+        }
+
+        .budget-all-input {
+            width: 7rem;
+            border: 1px solid var(--card-border-color);
+        }
+
+        .budget-all-success {
+            border-left: 5px solid #16a34a;
+            background-color: var(--card-bg-color);
+            padding: 10px;
+            margin-bottom: 16px;
+        }
+
         [data-theme="dark"] .helplogo {
             filter: invert(1) brightness(1.5);
         }
@@ -577,11 +594,39 @@
             <main class="main container mx-auto p-8">
                 <section class="section shadow-lg rounded-lg">
                     <h1 class="text-2xl font-semibold mb-4 text-primary">{{ _('Users') }}</h1>
+                    {% for category, message in budget_messages %}
+                    <div class="{{ 'budget-all-success text-secondary' if category == 'budget-success' else 'alert-danger' }}" role="status">{{ message }}</div>
+                    {% endfor %}
+                    {% if budget_summaries %}
+                    {# Sets the same budget on every list below (except one's own), replacing the amounts already set #}
+                    <form method="post" action="{{ url_for('set_budget_for_all') }}" class="flex flex-wrap items-end gap-2 mb-4"
+                          onsubmit="return confirm(this.dataset.confirm)"
+                          data-confirm="{{ _('Set this budget on every list below (except yours)? It replaces the budgets you already set on them.') }}">
+                        <label class="flex flex-col">
+                            <span class="text-secondary text-sm">{{ _('My budget for everyone') }}</span>
+                            <input type="text" inputmode="decimal" name="amount" required placeholder="0"
+                                   class="inputer budget-all-input p-2 rounded">
+                        </label>
+                        <button type="submit" class="rounded-blue-button px-4 py-2">{{ _('Apply to all') }}</button>
+                        <span class="text-secondary text-xs w-full">{{ _('Then adjust the special cases on each list.') }}</span>
+                    </form>
+                    {% endif %}
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {% for user in users %}
+                        {% set summary = budget_summaries.get(user.username) %}
                         <div class="user-card-button" onclick="location.href='{{ url_for('user_gift_ideas', selected_user_id=user.username) }}'">
                             <img class="user-avatar" src="{{ avatar_url(user.avatar) }}" alt="">
-                            <p class="text-left text-secondary min-w-0 break-words">{{ user.full_name }}</p>
+                            <div class="min-w-0">
+                                <p class="text-left text-secondary break-words">{{ user.full_name }}</p>
+                                {% if summary and summary.shown %}
+                                <div class="card-budget text-secondary">
+                                    <span class="whitespace-nowrap">{{ _('Budget') }} {{ format_money(summary.total_budget) }}</span>
+                                    · <span class="whitespace-nowrap">{{ _('Spent') }} {{ format_money(summary.total_spent) }}</span>
+                                    · <span class="whitespace-nowrap">{{ _('My share') }} {{ format_money(summary.my_share) }}</span>
+                                    {% if summary.my_budget %}· <span class="whitespace-nowrap">{{ _('My budget') }} {{ format_money(summary.my_budget) }}</span>{% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
                         </div>
                         {% endfor %}
                     </div>
