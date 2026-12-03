@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 21:30+0100\n"
+"POT-Creation-Date: 2026-12-03 21:32+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -209,7 +209,7 @@ msgstr "Montant invalide : le prix payé n'a pas été enregistré."
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr "« %(name)s » a déjà été acheté par %(buyer)s."
 
-#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2887
+#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2890
 msgid "Idea not found"
 msgstr "Idée non trouvée"
 
@@ -724,7 +724,7 @@ msgstr "Identifiant du visiteur requis"
 msgid "You can only cancel your own purchases"
 msgstr "Vous ne pouvez annuler que vos propres achats"
 
-#: app/app.py:2783 app/app.py:2811 app/app.py:2832 app/app.py:2893
+#: app/app.py:2783 app/app.py:2811 app/app.py:2835 app/app.py:2896
 msgid "Invalid amount."
 msgstr "Montant invalide."
 
@@ -736,7 +736,11 @@ msgstr "Budget enregistré."
 msgid "Budget removed."
 msgstr "Budget supprimé."
 
-#: app/app.py:2819
+#: app/app.py:2816
+msgid "No list to set a budget on."
+msgstr "Aucune liste sur laquelle fixer un budget."
+
+#: app/app.py:2822
 #, python-format
 msgid ""
 "Budget of %(amount)s set on %(num)d list. Adjust the special cases on "
@@ -751,19 +755,19 @@ msgstr[1] ""
 "Budget de %(amount)s fixé sur %(num)d listes. Ajustez les cas "
 "particuliers sur chaque liste."
 
-#: app/app.py:2838
+#: app/app.py:2841
 msgid "Expense added."
 msgstr "Dépense ajoutée."
 
-#: app/app.py:2854
+#: app/app.py:2857
 msgid "Expense deleted."
 msgstr "Dépense supprimée."
 
-#: app/app.py:2856
+#: app/app.py:2859
 msgid "Expense not found."
 msgstr "Dépense introuvable."
 
-#: app/app.py:2870
+#: app/app.py:2873
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
@@ -771,25 +775,25 @@ msgstr ""
 "Des remboursements sont enregistrés dans cette famille : clôturez plutôt "
 "la famille sur la page « Qui doit à qui »."
 
-#: app/app.py:2874
+#: app/app.py:2877
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr "Les budgets et dépenses pour %(name)s ont été réinitialisés."
 
-#: app/app.py:2900
+#: app/app.py:2903
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr "Achat de « %(name)s » mis à jour."
 
-#: app/app.py:2959
+#: app/app.py:2962
 msgid "This reimbursement cannot be recorded."
 msgstr "Ce remboursement ne peut pas être enregistré."
 
-#: app/app.py:2963
+#: app/app.py:2966
 msgid "Reimbursement recorded."
 msgstr "Remboursement enregistré."
 
-#: app/app.py:2975
+#: app/app.py:2978
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr ""
 "Les budgets, dépenses et remboursements de cette famille ont été "

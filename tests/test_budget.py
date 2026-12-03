@@ -561,7 +561,7 @@ def test_dashboard_cards_show_budget_summary_except_own(client, env):
                                       "alice": _entry({"bob": 77.77})}, "settlements": []})
     _en(client, "alice")
     page = client.get("/dashboard").get_data(as_text=True)
-    assert "Spent" in page and "12.50" in page and "My budget 40.00" in page.replace("$", "")
+    assert "Spent" in page and "12.50" in page and "My budget $40.00" in page
     assert "77.77" not in page  # her own list's budget
 
     other = env.module.app.test_client()
@@ -613,3 +613,12 @@ def test_budget_for_everyone_off_or_guest(client, env):
     login(other, "alice")
     assert other.post("/budget_all", data={"amount": "20"}).status_code == 404
     assert "My budget for everyone" not in other.get("/dashboard").get_data(as_text=True)
+
+
+def test_budget_for_everyone_without_any_list(client, env):
+    """carol (alone in family Jones) sees no other regular account: nothing is written."""
+    env.update_user("admin", groups=["Smith"])
+    login(client, "carol")
+    client.post("/budget_all", data={"amount": "20"})
+    assert env.budgets()["recipients"] == {}
+    assert flashes(client)[-1][0] == "budget-danger"

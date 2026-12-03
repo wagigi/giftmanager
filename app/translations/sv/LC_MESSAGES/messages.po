@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 21:30+0100\n"
+"POT-Creation-Date: 2026-12-03 21:32+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -207,7 +207,7 @@ msgstr "Ogiltigt belopp: det betalda priset sparades inte."
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr "\"%(name)s\" har redan köpts av %(buyer)s."
 
-#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2887
+#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2890
 msgid "Idea not found"
 msgstr "Idén hittades inte"
 
@@ -716,7 +716,7 @@ msgstr "Besökar-ID krävs"
 msgid "You can only cancel your own purchases"
 msgstr "Du kan bara avbryta dina egna köp"
 
-#: app/app.py:2783 app/app.py:2811 app/app.py:2832 app/app.py:2893
+#: app/app.py:2783 app/app.py:2811 app/app.py:2835 app/app.py:2896
 msgid "Invalid amount."
 msgstr "Ogiltigt belopp."
 
@@ -728,7 +728,11 @@ msgstr "Budgeten har sparats."
 msgid "Budget removed."
 msgstr "Budgeten har tagits bort."
 
-#: app/app.py:2819
+#: app/app.py:2816
+msgid "No list to set a budget on."
+msgstr "Ingen lista att sätta en budget på."
+
+#: app/app.py:2822
 #, python-format
 msgid ""
 "Budget of %(amount)s set on %(num)d list. Adjust the special cases on "
@@ -743,19 +747,19 @@ msgstr[1] ""
 "Budget på %(amount)s satt på %(num)d listor. Justera undantagen på varje "
 "lista."
 
-#: app/app.py:2838
+#: app/app.py:2841
 msgid "Expense added."
 msgstr "Utgiften har lagts till."
 
-#: app/app.py:2854
+#: app/app.py:2857
 msgid "Expense deleted."
 msgstr "Utgiften har tagits bort."
 
-#: app/app.py:2856
+#: app/app.py:2859
 msgid "Expense not found."
 msgstr "Utgiften hittades inte."
 
-#: app/app.py:2870
+#: app/app.py:2873
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
@@ -763,25 +767,25 @@ msgstr ""
 "Återbetalningar är registrerade i den här familjen: stäng i stället "
 "familjen på sidan \"Vem är skyldig vem\"."
 
-#: app/app.py:2874
+#: app/app.py:2877
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr "Budgetar och utgifter för %(name)s har nollställts."
 
-#: app/app.py:2900
+#: app/app.py:2903
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr "Köpet av \"%(name)s\" har uppdaterats."
 
-#: app/app.py:2959
+#: app/app.py:2962
 msgid "This reimbursement cannot be recorded."
 msgstr "Den här återbetalningen kan inte registreras."
 
-#: app/app.py:2963
+#: app/app.py:2966
 msgid "Reimbursement recorded."
 msgstr "Återbetalningen har registrerats."
 
-#: app/app.py:2975
+#: app/app.py:2978
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr ""
 "Budgetar, utgifter och återbetalningar för den här familjen har "

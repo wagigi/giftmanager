@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 21:30+0100\n"
+"POT-Creation-Date: 2026-12-03 21:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -200,7 +200,7 @@ msgstr ""
 msgid "\"%(name)s\" has already been bought by %(buyer)s."
 msgstr ""
 
-#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2887
+#: app/app.py:943 app/app.py:986 app/app.py:1188 app/app.py:2890
 msgid "Idea not found"
 msgstr ""
 
@@ -688,7 +688,7 @@ msgstr ""
 msgid "You can only cancel your own purchases"
 msgstr ""
 
-#: app/app.py:2783 app/app.py:2811 app/app.py:2832 app/app.py:2893
+#: app/app.py:2783 app/app.py:2811 app/app.py:2835 app/app.py:2896
 msgid "Invalid amount."
 msgstr ""
 
@@ -700,7 +700,11 @@ msgstr ""
 msgid "Budget removed."
 msgstr ""
 
-#: app/app.py:2819
+#: app/app.py:2816
+msgid "No list to set a budget on."
+msgstr ""
+
+#: app/app.py:2822
 #, python-format
 msgid ""
 "Budget of %(amount)s set on %(num)d list. Adjust the special cases on "
@@ -711,43 +715,43 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/app.py:2838
+#: app/app.py:2841
 msgid "Expense added."
 msgstr ""
 
-#: app/app.py:2854
+#: app/app.py:2857
 msgid "Expense deleted."
 msgstr ""
 
-#: app/app.py:2856
+#: app/app.py:2859
 msgid "Expense not found."
 msgstr ""
 
-#: app/app.py:2870
+#: app/app.py:2873
 msgid ""
 "Reimbursements are recorded in this family: close the family on the \"Who"
 " owes whom\" page instead."
 msgstr ""
 
-#: app/app.py:2874
+#: app/app.py:2877
 #, python-format
 msgid "Budgets and expenses for %(name)s have been reset."
 msgstr ""
 
-#: app/app.py:2900
+#: app/app.py:2903
 #, python-format
 msgid "Purchase of \"%(name)s\" updated."
 msgstr ""
 
-#: app/app.py:2959
+#: app/app.py:2962
 msgid "This reimbursement cannot be recorded."
 msgstr ""
 
-#: app/app.py:2963
+#: app/app.py:2966
 msgid "Reimbursement recorded."
 msgstr ""
 
-#: app/app.py:2975
+#: app/app.py:2978
 msgid "Budgets, expenses and reimbursements of this family have been reset."
 msgstr ""
 

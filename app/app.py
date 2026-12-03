@@ -2812,6 +2812,9 @@ def set_budget_for_all():
         return redirect(url_for('dashboard'))
 
     recipients = [user for user in users if can_see_budget(current_user, user['username'], users)]
+    if not recipients:
+        flash(_('No list to set a budget on.'), 'budget-danger')
+        return redirect(url_for('dashboard'))
     budgets = load_budgets()
     for recipient in recipients:
         recipient_entry(budgets, recipient['username'], create_for=recipient)['budgets'][current_user['username']] = amount

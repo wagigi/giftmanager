@@ -620,10 +620,10 @@
                                 <p class="text-left text-secondary break-words">{{ user.full_name }}</p>
                                 {% if summary and summary.shown %}
                                 <div class="card-budget text-secondary">
-                                    {{ _('Budget') }} {{ format_money(summary.total_budget) }}
-                                    · {{ _('Spent') }} {{ format_money(summary.total_spent) }}
-                                    · {{ _('My share') }} {{ format_money(summary.my_share) }}
-                                    {% if summary.my_budget %}· {{ _('My budget') }} {{ format_money(summary.my_budget) }}{% endif %}
+                                    <span class="whitespace-nowrap">{{ _('Budget') }} {{ format_money(summary.total_budget) }}</span>
+                                    · <span class="whitespace-nowrap">{{ _('Spent') }} {{ format_money(summary.total_spent) }}</span>
+                                    · <span class="whitespace-nowrap">{{ _('My share') }} {{ format_money(summary.my_share) }}</span>
+                                    {% if summary.my_budget %}· <span class="whitespace-nowrap">{{ _('My budget') }} {{ format_money(summary.my_budget) }}</span>{% endif %}
                                 </div>
                                 {% endif %}
                             </div>
