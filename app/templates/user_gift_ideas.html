@@ -172,30 +172,47 @@
         .budget-bar-fill.over {
             background-color: #ef4444;
         }
-        .table-scroll {
-            overflow-x: auto;
-        }
-        .budget-table {
-            border-collapse: collapse;
-            min-width: 100%;
-        }
-        .budget-table th, .budget-table td {
+        .budget-my-balance {
+            background-color: var(--card-bg-color);
             border: 1px solid var(--card-border-color);
-            padding: 6px 10px;
-            text-align: left;
-            white-space: nowrap;
         }
-        /* On phones the five columns fit the screen: names wrap, amounts stay on one line */
-        @media (max-width: 640px) {
-            .budget-table {
-                font-size: 13px;
+        .budget-people li + li {
+            border-top: 1px solid var(--card-border-color);
+        }
+        .budget-toggle {
+            border-color: var(--card-border-color);
+            background-color: var(--card-bg-color);
+        }
+        .budget-detail.folded {
+            display: none;
+        }
+        /* Budget above the ideas on phones and tablets, in a column on their right on wide screens */
+        .list-layout > * + * {
+            margin-top: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .list-layout {
+                display: flex;
+                flex-direction: row-reverse;
+                align-items: flex-start;
+                gap: 1.5rem;
             }
-            .budget-table th, .budget-table td {
-                padding: 4px 6px;
+            .list-layout > * + * {
+                margin-top: 0;
             }
-            .budget-table td:first-child {
-                white-space: normal;
-                overflow-wrap: anywhere;
+            .budget-panel {
+                flex: 0 0 380px;
+            }
+            .ideas-section {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            /* Everything fits in the column: no folding */
+            .budget-toggle {
+                display: none !important;
+            }
+            .budget-detail.folded {
+                display: block;
             }
         }
         .flash-success { background-color: #dcfce7; color: #166534; }
@@ -268,68 +285,10 @@
         </nav>
     </header>
     <main class="main container mx-auto p-8">
-        <section class="section shadow-lg rounded-lg p-6">
-            <h1 class="text-2xl font-semibold mb-4 text-primary">{{ _('Ideas list for %(name)s', name=user_namels) }}</h1>
-            <ul class="space-y-4">
-                {% for gift_idea in user_gift_ideas %}
-                <li id="idea-{{ gift_idea.gift_idea_id }}" class="actions-container p-4 shadow-md rounded-lg">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center idea-container" style="margin-bottom: 5px">
-                        <div class="min-w-0">
-                            <h2 class="text-lg font-semibold wrap-anywhere">{{ gift_idea.gift_name }}</h2>
-                            <p class="text-gray-600 description" style="white-space: pre-wrap;">{{ gift_idea.description }}</p>
-                            {% if gift_idea.value %}
-                            <p class="text-gray-600 sec-text">{{ _('Estimated Value:') }} {{ format_currency(gift_idea.value) }}</p>
-                            {% endif %}
-                            <p class="text-gray-600 sec-text">{{ _('Added By:') }} {{ get_full_name(gift_idea.added_by) }}</p>
-                            {{ idea_age_badge(gift_idea, 'p', 'text-gray-600 sec-text') }}
-                        </div>
-
-                        {% if imgenabled and gift_idea.image_path %}
-                        <div class="divimage">
-                            <img src="{{ gift_idea.image_path }}" alt="{{ _('OG Image') }}" class="image">
-                        </div>
-                        {% endif %}
-
-                        <div class="flex flex-col sm:flex-row items-start sm:items-center sm:space-x-2 idea-actions">
-                            {% if gift_idea.added_by == session['username'] or is_shared_list_member %}
-                            <button class="bg-red-500 text-white px-3 py-2 rounded delete-idea-button flex justify-center items-center" data-idea-id="{{ gift_idea.gift_idea_id }}">
-                                <img src="{{ url_for('static', filename='icons/delete.svg') }}" alt="{{ _('Delete Icon') }}" class="h-5 w-5 helplogo">
-                            </button>
-                            <a href="#" class="bg-blue-500 text-white px-3 py-2 rounded edit-idea-link flex justify-center items-center" data-idea-id="{{ gift_idea.gift_idea_id }}">
-                                <img src="{{ url_for('static', filename='icons/edit.svg') }}" alt="{{ _('Edit Icon') }}" class="h-5 w-5 helplogo">
-                            </a>
-                            {% endif %}
-                            {% if gift_idea.link %}
-                            {% set link = gift_idea.link %}
-                            {% if not link.startswith('http://') and not link.startswith('https://') %}
-                            {% set link = 'https://' + link %}
-                            {% endif %}
-                            <a href="{{ link }}" target="_blank" class="bg-blue-500 text-white px-3 py-2 rounded flex justify-center items-center open-link-button">
-                                <img src="{{ url_for('static', filename='icons/link.svg') }}" alt="{{ _('Open Link Icon') }}" class="h-5 w-5 helplogo">
-                            </a>
-                            {% endif %}
-                        </div>
-                    </div>
-    
-                    {% if gift_idea.bought_by %}
-                    <p class="text-green-500 mt-2">{{ _('Purchased by:') }} {{ get_full_name(gift_idea.bought_by) }}</p>
-                    {% if gift_idea.bought_by == session['username'] %}
-                    <button class="bg-red-500 text-white px-3 py-2 rounded mt-1 mark-as-not-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}">{{ _('Cancel the purchase') }}</button>
-                    {% endif %}
-                    {% else %}
-                    <strong class="block mt-2">{{ _('Available idea') }}</strong>
-                    <button class="bg-green-500 text-white px-3 py-2 rounded mt-1 mark-as-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}" data-value="{{ gift_idea.value or '' }}">{{ _('Purchase completed') }}</button>
-                    {% endif %}
-                </li>
-                {% else %}
-                <li class="sec-text">{{ _('No gift ideas for this user.') }}</li>
-                {% endfor %}
-            </ul>
-        </section>
-
+        <h1 class="text-2xl font-semibold mb-4 text-primary">{{ _('Ideas list for %(name)s', name=user_namels) }}</h1>
         {% with messages = get_flashed_messages(with_categories=true, category_filter=['success', 'danger', 'warning', 'info']) %}
             {% if messages %}
-            <div class="mt-6 space-y-2">
+            <div class="mb-4 space-y-2">
                 {% for category, message in messages %}
                 <div class="p-3 rounded flash-{{ category }}">{{ message }}</div>
                 {% endfor %}
@@ -337,111 +296,204 @@
             {% endif %}
         {% endwith %}
 
-        {% if budget %}
-        {% set split = budget.split %}
-        <section class="section shadow-lg rounded-lg p-6 mt-6" id="budget">
-            <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
-                <h2 class="text-xl font-semibold">{{ _('Budget & cost sharing') }}</h2>
-                <a href="{{ url_for('budget_overview') }}" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Who owes whom') }}</a>
-            </div>
+        <div class="list-layout">
+            {% if budget %}
+            {% set split = budget.split %}
+            {% set my_balance = split.balances.get(session['username']) %}
+            <section class="section shadow-lg rounded-lg p-6 budget-panel" id="budget">
+                <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+                    <h2 class="text-xl font-semibold">{{ _('Budget & cost sharing') }}</h2>
+                    <a href="{{ url_for('budget_overview') }}" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Who owes whom') }}</a>
+                </div>
 
-            <form method="post" action="{{ url_for('set_budget', recipient=budget.recipient) }}" class="flex flex-wrap items-end gap-2 mb-4">
-                <label class="flex flex-col flex-1 sm:flex-none min-w-0">
-                    <span class="sec-text text-sm">{{ _('My budget for %(name)s', name=user_namels) }}</span>
-                    <input type="text" inputmode="decimal" name="amount" class="w-full p-2 border rounded budget-input"
-                           value="{{ format_cents(to_cents(budget.my_budget)) if budget.my_budget is not none else '' }}" placeholder="0">
-                </label>
-                <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Save') }}</button>
-            </form>
+                <form method="post" action="{{ url_for('set_budget', recipient=budget.recipient) }}" class="flex flex-wrap items-end gap-2 mb-4">
+                    <label class="flex flex-col flex-1 min-w-0">
+                        <span class="sec-text text-sm">{{ _('My budget for %(name)s', name=user_namels) }}</span>
+                        <input type="text" inputmode="decimal" name="amount" class="w-full p-2 border rounded budget-input"
+                               value="{{ format_cents(to_cents(budget.my_budget)) if budget.my_budget is not none else '' }}" placeholder="0">
+                    </label>
+                    <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Save') }}</button>
+                </form>
 
-            {% if split.total_budget %}
-            {% set percent = [100, (split.total_spent * 100 / split.total_budget)|round|int]|min %}
-            <div class="budget-bar mb-1"><div class="budget-bar-fill {% if split.uncovered %}over{% endif %}" style="width: {{ percent }}%"></div></div>
-            {% endif %}
-            <p class="mb-2">{{ _('Spent:') }} <strong>{{ format_money(split.total_spent) }}</strong>
-                / {{ _('Budgets:') }} <strong>{{ format_money(split.total_budget) }}</strong></p>
-            {% if split.uncovered %}
-            <p class="p-3 rounded flash-warning mb-2">
                 {% if split.total_budget %}
-                {{ _('The spending exceeds the budgets by %(amount)s: each giver pays their full budget, the rest stays with those who paid it.', amount=format_money(split.uncovered)) }}
-                {% else %}
-                {{ _('Nobody has set a budget yet: %(amount)s spent is not shared.', amount=format_money(split.uncovered)) }}
+                {% set percent = [100, (split.total_spent * 100 / split.total_budget)|round|int]|min %}
+                <div class="budget-bar mb-1"><div class="budget-bar-fill {% if split.uncovered %}over{% endif %}" style="width: {{ percent }}%"></div></div>
                 {% endif %}
-            </p>
-            {% endif %}
+                <p class="mb-2">{{ _('Spent:') }} <strong>{{ format_money(split.total_spent) }}</strong>
+                    / {{ _('Budgets:') }} <strong>{{ format_money(split.total_budget) }}</strong></p>
+                {% if split.uncovered %}
+                <p class="p-3 rounded flash-warning mb-2">
+                    {% if split.total_budget %}
+                    {{ _('The spending exceeds the budgets by %(amount)s: each giver pays their full budget, the rest stays with those who paid it.', amount=format_money(split.uncovered)) }}
+                    {% else %}
+                    {{ _('Nobody has set a budget yet: %(amount)s spent is not shared.', amount=format_money(split.uncovered)) }}
+                    {% endif %}
+                </p>
+                {% endif %}
 
-            {% if split.people %}
-            <div class="table-scroll mb-4">
-            <table class="budget-table">
-                <thead>
-                    <tr><th>{{ _('Person') }}</th><th>{{ _('Budget') }}</th><th>{{ _('Paid') }}</th><th>{{ _('Share') }}</th><th>{{ _('Balance') }}</th></tr>
-                </thead>
-                <tbody>
+                {% if my_balance is not none %}
+                <div class="budget-my-balance flex justify-between items-center gap-2 p-3 rounded mb-2">
+                    {# Only this list: what is really due comes from the family offset on "Who owes whom" #}
+                    <span>{{ _('My balance on this list') }}</span>
+                    <strong class="whitespace-nowrap {% if my_balance > 0 %}text-green-500{% elif my_balance < 0 %}text-red-500{% endif %}">{% if my_balance > 0 %}+{% endif %}{{ format_money(my_balance) }}</strong>
+                </div>
+                {% endif %}
+
+                <button type="button" id="budgetToggle" class="budget-toggle hidden w-full px-3 py-2 rounded border mt-2"
+                        aria-expanded="false" aria-controls="budgetDetail"
+                        data-show="{{ _('Show details (sharing, expenses)') }}" data-hide="{{ _('Hide details') }}">{{ _('Show details (sharing, expenses)') }}</button>
+
+                {# Folded on phones by the script below. The expense and reset forms redirect with #budget-detail, a flag read by that
+                   script to keep it open (on purpose not this element's id: the browser would scroll past the flash messages) #}
+                <div id="budgetDetail" class="budget-detail mt-4">
+                {% if split.people %}
+                <h3 class="font-semibold mb-2">{{ _('Sharing') }}</h3>
+                <ul class="budget-people mb-2">
                     {% for person in split.people %}
                     {% set balance = split.balances[person] %}
-                    <tr>
-                        <td>{{ budget.names.get(person, person) }}</td>
-                        <td>{{ format_money(split.budgets.get(person, 0)) }}</td>
-                        <td>{{ format_money(split.paid.get(person, 0)) }}</td>
-                        <td>{{ format_money(split.shares.get(person, 0)) }}</td>
-                        <td class="{% if balance > 0 %}text-green-500{% elif balance < 0 %}text-red-500{% endif %}">
-                            {% if balance > 0 %}+{% endif %}{{ format_money(balance) }}
-                        </td>
-                    </tr>
+                    <li class="flex justify-between items-start gap-2 py-2">
+                        <div class="min-w-0">
+                            <div class="wrap-anywhere">{{ budget.names.get(person, person) }}</div>
+                            <div class="sec-text text-sm">{{ _('Budget') }} {{ format_money(split.budgets.get(person, 0)) }}
+                                · {{ _('Paid') }} {{ format_money(split.paid.get(person, 0)) }}
+                                · {{ _('Share') }} {{ format_money(split.shares.get(person, 0)) }}</div>
+                        </div>
+                        <strong class="whitespace-nowrap {% if balance > 0 %}text-green-500{% elif balance < 0 %}text-red-500{% endif %}">{% if balance > 0 %}+{% endif %}{{ format_money(balance) }}</strong>
+                    </li>
                     {% endfor %}
-                </tbody>
-            </table>
-            </div>
-            <p class="sec-text text-sm mb-4">{{ _('A positive balance is owed to the person, a negative one is to pay. Reimbursements are settled for the whole family on the "Who owes whom" page.') }}</p>
-            {% endif %}
-
-            <h3 class="font-semibold mb-2">{{ _('Expenses') }}</h3>
-            {% if budget.expenses %}
-            <ul class="mb-4 space-y-2">
-                {% for expense in budget.expenses %}
-                <li>
-                    <div class="flex justify-between items-baseline gap-2">
-                        <span class="min-w-0 wrap-anywhere">{{ expense.label or _('Other expense') }}</span>
-                        <strong class="whitespace-nowrap">{% if expense.amount is not none %}{{ format_money(to_cents(expense.amount)) }}{% else %}{{ _('price not set') }}{% endif %}</strong>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-x-2 text-sm">
-                    <span class="sec-text">{{ budget.names.get(expense.paid_by, expense.paid_by) }}</span>
-                    {% if expense.individual %}<span class="sec-text">({{ _('individual gift, not shared') }})</span>{% endif %}
-                    {% if expense.paid_by == session['username'] %}
-                        {% if expense.idea_id is none %}
-                        <form method="post" action="{{ url_for('delete_budget_expense', recipient=budget.recipient, expense_id=expense.id) }}" class="inline">
-                            <button type="submit" class="text-red-500 text-sm underline">{{ _('Delete') }}</button>
-                        </form>
-                        {% else %}
-                        <a href="{{ url_for('bought_items') }}" class="text-sm underline sec-text">{{ _('Edit') }}</a>
+                </ul>
+                <p class="sec-text text-sm mb-4">{{ _('A positive balance is owed to the person, a negative one is to pay. Reimbursements are settled for the whole family on the "Who owes whom" page.') }}</p>
+                {% endif %}
+                <h3 class="font-semibold mb-2">{{ _('Expenses') }}</h3>
+                {% if budget.expenses %}
+                <ul class="mb-4 space-y-2">
+                    {% for expense in budget.expenses %}
+                    <li>
+                        <div class="flex justify-between items-baseline gap-2">
+                            <span class="min-w-0 wrap-anywhere">{{ expense.label or _('Other expense') }}</span>
+                            <strong class="whitespace-nowrap">{% if expense.amount is not none %}{{ format_money(to_cents(expense.amount)) }}{% else %}{{ _('price not set') }}{% endif %}</strong>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-2 text-sm">
+                        <span class="sec-text">{{ budget.names.get(expense.paid_by, expense.paid_by) }}</span>
+                        {% if expense.individual %}<span class="sec-text">({{ _('individual gift, not shared') }})</span>{% endif %}
+                        {% if expense.paid_by == session['username'] %}
+                            {% if expense.idea_id is none %}
+                            <form method="post" action="{{ url_for('delete_budget_expense', recipient=budget.recipient, expense_id=expense.id) }}" class="inline">
+                                <button type="submit" class="text-red-500 text-sm underline">{{ _('Delete') }}</button>
+                            </form>
+                            {% else %}
+                            <a href="{{ url_for('bought_items') }}" class="text-sm underline sec-text">{{ _('Edit') }}</a>
+                            {% endif %}
                         {% endif %}
-                    {% endif %}
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <p class="sec-text mb-4">{{ _('No expenses yet.') }}</p>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="sec-text mb-4">{{ _('No expenses yet.') }}</p>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('add_budget_expense', recipient=budget.recipient) }}" class="flex flex-wrap items-end gap-2 mb-4">
+                    <label class="flex flex-col w-full">
+                        <span class="sec-text text-sm">{{ _('Other expense paid by me (shipping, gift outside the list...)') }}</span>
+                        <input type="text" name="label" maxlength="100" class="w-full p-2 border rounded budget-input" placeholder="{{ _('Description') }}">
+                    </label>
+                    <label class="flex flex-col flex-1 sm:flex-none min-w-0">
+                        <span class="sec-text text-sm">{{ _('Amount') }}</span>
+                        <input type="text" inputmode="decimal" name="amount" required class="w-full p-2 border rounded budget-input" placeholder="0">
+                    </label>
+                    <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Add') }}</button>
+                </form>
+
+                <form method="post" action="{{ url_for('reset_budget', recipient=budget.recipient) }}"
+                      onsubmit="return confirm({{ _('Reset all budgets and expenses for %(name)s?', name=user_namels)|tojson|forceescape }});">
+                    <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded text-sm">{{ _('Reset') }}</button>
+                </form>
+                </div>
+            </section>
+            <script>
+            // Fold the details right away (no flash of the open block); without JavaScript they stay visible.
+            // Nothing is remembered: always folded, except just after a budget form (its redirection ends with #budget-detail)
+            (function () {
+                const toggle = document.getElementById('budgetToggle');
+                const detail = document.getElementById('budgetDetail');
+                function setOpen(open) {
+                    detail.classList.toggle('folded', !open);
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    toggle.textContent = open ? toggle.dataset.hide : toggle.dataset.show;
+                }
+                const keepOpen = location.hash === '#budget-detail';
+                if (keepOpen) {
+                    // A later reload (e.g. after marking an idea as bought) folds them again
+                    history.replaceState(null, '', location.pathname + location.search);
+                }
+                toggle.classList.remove('hidden');
+                setOpen(keepOpen);
+                toggle.addEventListener('click', () => setOpen(detail.classList.contains('folded')));
+            })();
+            </script>
             {% endif %}
 
-            <form method="post" action="{{ url_for('add_budget_expense', recipient=budget.recipient) }}" class="flex flex-wrap items-end gap-2 mb-4">
-                <label class="flex flex-col w-full sm:w-auto sm:flex-1">
-                    <span class="sec-text text-sm">{{ _('Other expense paid by me (shipping, gift outside the list...)') }}</span>
-                    <input type="text" name="label" maxlength="100" class="w-full p-2 border rounded budget-input" placeholder="{{ _('Description') }}">
-                </label>
-                <label class="flex flex-col flex-1 sm:flex-none min-w-0">
-                    <span class="sec-text text-sm">{{ _('Amount') }}</span>
-                    <input type="text" inputmode="decimal" name="amount" required class="w-full p-2 border rounded budget-input" placeholder="0">
-                </label>
-                <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Add') }}</button>
-            </form>
+            <section class="section shadow-lg rounded-lg p-6 ideas-section" id="ideas">
+                <ul class="space-y-4">
+                    {% for gift_idea in user_gift_ideas %}
+                    <li id="idea-{{ gift_idea.gift_idea_id }}" class="actions-container p-4 shadow-md rounded-lg">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center idea-container" style="margin-bottom: 5px">
+                            <div class="min-w-0">
+                                <h2 class="text-lg font-semibold wrap-anywhere">{{ gift_idea.gift_name }}</h2>
+                                <p class="text-gray-600 description" style="white-space: pre-wrap;">{{ gift_idea.description }}</p>
+                                {% if gift_idea.value %}
+                                <p class="text-gray-600 sec-text">{{ _('Estimated Value:') }} {{ format_currency(gift_idea.value) }}</p>
+                                {% endif %}
+                                <p class="text-gray-600 sec-text">{{ _('Added By:') }} {{ get_full_name(gift_idea.added_by) }}</p>
+                                {{ idea_age_badge(gift_idea, 'p', 'text-gray-600 sec-text') }}
+                            </div>
 
-            <form method="post" action="{{ url_for('reset_budget', recipient=budget.recipient) }}"
-                  onsubmit="return confirm({{ _('Reset all budgets and expenses for %(name)s?', name=user_namels)|tojson|forceescape }});">
-                <button type="submit" class="bg-red-500 text-white px-3 py-2 rounded text-sm">{{ _('Reset') }}</button>
-            </form>
-        </section>
+                            {% if imgenabled and gift_idea.image_path %}
+                            <div class="divimage">
+                                <img src="{{ gift_idea.image_path }}" alt="{{ _('OG Image') }}" class="image">
+                            </div>
+                            {% endif %}
 
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center sm:space-x-2 idea-actions">
+                                {% if gift_idea.added_by == session['username'] or is_shared_list_member %}
+                                <button class="bg-red-500 text-white px-3 py-2 rounded delete-idea-button flex justify-center items-center" data-idea-id="{{ gift_idea.gift_idea_id }}">
+                                    <img src="{{ url_for('static', filename='icons/delete.svg') }}" alt="{{ _('Delete Icon') }}" class="h-5 w-5 helplogo">
+                                </button>
+                                <a href="#" class="bg-blue-500 text-white px-3 py-2 rounded edit-idea-link flex justify-center items-center" data-idea-id="{{ gift_idea.gift_idea_id }}">
+                                    <img src="{{ url_for('static', filename='icons/edit.svg') }}" alt="{{ _('Edit Icon') }}" class="h-5 w-5 helplogo">
+                                </a>
+                                {% endif %}
+                                {% if gift_idea.link %}
+                                {% set link = gift_idea.link %}
+                                {% if not link.startswith('http://') and not link.startswith('https://') %}
+                                {% set link = 'https://' + link %}
+                                {% endif %}
+                                <a href="{{ link }}" target="_blank" class="bg-blue-500 text-white px-3 py-2 rounded flex justify-center items-center open-link-button">
+                                    <img src="{{ url_for('static', filename='icons/link.svg') }}" alt="{{ _('Open Link Icon') }}" class="h-5 w-5 helplogo">
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+    
+                        {% if gift_idea.bought_by %}
+                        <p class="text-green-500 mt-2">{{ _('Purchased by:') }} {{ get_full_name(gift_idea.bought_by) }}</p>
+                        {% if gift_idea.bought_by == session['username'] %}
+                        <button class="bg-red-500 text-white px-3 py-2 rounded mt-1 mark-as-not-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}">{{ _('Cancel the purchase') }}</button>
+                        {% endif %}
+                        {% else %}
+                        <strong class="block mt-2">{{ _('Available idea') }}</strong>
+                        <button class="bg-green-500 text-white px-3 py-2 rounded mt-1 mark-as-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}" data-value="{{ gift_idea.value or '' }}">{{ _('Purchase completed') }}</button>
+                        {% endif %}
+                    </li>
+                    {% else %}
+                    <li class="sec-text">{{ _('No gift ideas for this user.') }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+
+        {% if budget %}
         <!-- Purchase popup: price paid and "individual gift" box -->
         <div id="purchaseModal" class="purchase-modal hidden" role="dialog" aria-modal="true" aria-labelledby="purchaseModalTitle">
             <form id="purchaseForm" class="section purchase-modal-box">

@@ -2791,13 +2791,13 @@ def add_budget_expense(recipient):
     label = request.form.get('label', '').strip()[:100]
     if not amount:
         flash(_('Invalid amount.'), 'danger')
-        return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
+        return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
 
     budgets = load_budgets()
     add_expense(budgets, recipient_user, current_user['username'], amount, label)
     save_budgets(budgets)
     flash(_('Expense added.'), 'success')
-    return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
+    return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
 
 
 @app.route('/budget/<path:recipient>/expense/<int:expense_id>/delete', methods=['POST'])
@@ -2815,7 +2815,7 @@ def delete_budget_expense(recipient, expense_id):
         flash(_('Expense deleted.'), 'success')
     else:
         flash(_('Expense not found.'), 'danger')
-    return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
+    return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
 
 
 @app.route('/budget/<path:recipient>/reset', methods=['POST'])
@@ -2829,11 +2829,11 @@ def reset_budget(recipient):
         scope = entry_scope(recipient, entry, {recipient: recipient_user})
         if any(settlement['scope'] == scope for settlement in budgets['settlements']):
             flash(_('Reimbursements are recorded in this family: close the family on the "Who owes whom" page instead.'), 'warning')
-            return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
+            return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
     budgets['recipients'].pop(recipient, None)
     save_budgets(budgets)
     flash(_('Budgets and expenses for %(name)s have been reset.', name=get_full_name(recipient)), 'success')
-    return redirect(url_for('user_gift_ideas', selected_user_id=recipient))
+    return redirect(url_for('user_gift_ideas', selected_user_id=recipient, _anchor='budget-detail'))
 
 
 @app.route('/update_purchase/<int:idea_id>', methods=['POST'])

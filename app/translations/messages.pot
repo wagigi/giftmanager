@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 23:07+0100\n"
+"POT-Creation-Date: 2026-12-03 21:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -218,7 +218,7 @@ msgstr ""
 msgid "You are not allowed to view this list."
 msgstr ""
 
-#: app/app.py:1038 app/templates/user_gift_ideas.html:325
+#: app/app.py:1038 app/templates/user_gift_ideas.html:490
 msgid "No gift ideas for this user."
 msgstr ""
 
@@ -924,12 +924,12 @@ msgstr ""
 #: app/templates/noideas.html:166 app/templates/register.html:120
 #: app/templates/secret_santa_assignment.html:124
 #: app/templates/setup_discord_webhooks.html:306
-#: app/templates/table_view.html:200 app/templates/user_gift_ideas.html:264
+#: app/templates/table_view.html:200 app/templates/user_gift_ideas.html:281
 msgid "Back"
 msgstr ""
 
 #: app/templates/add2.html:213 app/templates/add_idea.html:213
-#: app/templates/user_gift_ideas.html:266
+#: app/templates/user_gift_ideas.html:283
 msgid "Add Ideas"
 msgstr ""
 
@@ -1055,7 +1055,7 @@ msgstr ""
 msgid "Avatar 6"
 msgstr ""
 
-#: app/templates/add_user.html:171 app/templates/user_gift_ideas.html:436
+#: app/templates/add_user.html:171 app/templates/user_gift_ideas.html:405
 msgid "Add"
 msgstr ""
 
@@ -1302,7 +1302,7 @@ msgstr ""
 #: app/templates/manage_shared_lists.html:280
 #: app/templates/setup_discord.html:286 app/templates/setup_discord.html:301
 #: app/templates/setup_discord.html:326 app/templates/setup_discord.html:385
-#: app/templates/setup_profile.html:71 app/templates/user_gift_ideas.html:354
+#: app/templates/setup_profile.html:71 app/templates/user_gift_ideas.html:315
 msgid "Save"
 msgstr ""
 
@@ -1320,7 +1320,7 @@ msgid ""
 "bought."
 msgstr ""
 
-#: app/templates/advanced.html:347 app/templates/user_gift_ideas.html:344
+#: app/templates/advanced.html:347 app/templates/user_gift_ideas.html:305
 msgid "Budget & cost sharing"
 msgstr ""
 
@@ -1455,7 +1455,7 @@ msgstr ""
 msgid "Price paid"
 msgstr ""
 
-#: app/templates/bought_items.html:162 app/templates/user_gift_ideas.html:455
+#: app/templates/bought_items.html:162 app/templates/user_gift_ideas.html:507
 msgid "Individual gift"
 msgstr ""
 
@@ -1639,7 +1639,7 @@ msgid "Table"
 msgstr ""
 
 #: app/templates/dashboard.html:559 app/templates/table_view.html:253
-#: app/templates/user_gift_ideas.html:377
+#: app/templates/user_gift_ideas.html:357
 msgid "Budget"
 msgstr ""
 
@@ -1683,7 +1683,7 @@ msgstr ""
 #: app/templates/manage_guest_users.html:447
 #: app/templates/manage_shared_lists.html:251
 #: app/templates/manage_sharing.html:254 app/templates/manage_users.html:302
-#: app/templates/user_gift_ideas.html:413
+#: app/templates/user_gift_ideas.html:382
 msgid "Delete"
 msgstr ""
 
@@ -1738,7 +1738,7 @@ msgstr ""
 
 #: app/templates/edit_idea.html:245 app/templates/my_ideas.html:245
 #: app/templates/shared_list_public.html:229
-#: app/templates/user_gift_ideas.html:289
+#: app/templates/user_gift_ideas.html:454
 msgid "OG Image"
 msgstr ""
 
@@ -1750,7 +1750,7 @@ msgstr ""
 #: app/templates/manage_sharing.html:311 app/templates/manage_users.html:326
 #: app/templates/setup_discord_webhooks.html:301
 #: app/templates/shared_list_public.html:287
-#: app/templates/user_gift_ideas.html:459
+#: app/templates/user_gift_ideas.html:511
 msgid "Cancel"
 msgstr ""
 
@@ -2021,7 +2021,7 @@ msgid "View"
 msgstr ""
 
 #: app/templates/manage_shared_lists.html:246
-#: app/templates/manage_users.html:301 app/templates/user_gift_ideas.html:416
+#: app/templates/manage_users.html:301 app/templates/user_gift_ideas.html:385
 msgid "Edit"
 msgstr ""
 
@@ -2238,25 +2238,25 @@ msgid "Save Order"
 msgstr ""
 
 #: app/templates/my_ideas.html:237 app/templates/shared_list_public.html:221
-#: app/templates/user_gift_ideas.html:281
+#: app/templates/user_gift_ideas.html:446
 msgid "Estimated Value:"
 msgstr ""
 
 #: app/templates/my_ideas.html:239 app/templates/shared_list_public.html:223
-#: app/templates/user_gift_ideas.html:283
+#: app/templates/user_gift_ideas.html:448
 msgid "Added By:"
 msgstr ""
 
-#: app/templates/my_ideas.html:252 app/templates/user_gift_ideas.html:296
+#: app/templates/my_ideas.html:252 app/templates/user_gift_ideas.html:461
 msgid "Delete Icon"
 msgstr ""
 
-#: app/templates/my_ideas.html:255 app/templates/user_gift_ideas.html:299
+#: app/templates/my_ideas.html:255 app/templates/user_gift_ideas.html:464
 msgid "Edit Icon"
 msgstr ""
 
 #: app/templates/my_ideas.html:264 app/templates/shared_list_public.html:240
-#: app/templates/user_gift_ideas.html:308
+#: app/templates/user_gift_ideas.html:473
 msgid "Open Link Icon"
 msgstr ""
 
@@ -2826,8 +2826,8 @@ msgstr ""
 
 #: app/templates/shared_list_public.html:248
 #: app/templates/shared_list_public.html:257
-#: app/templates/user_gift_ideas.html:315
-#: app/templates/user_gift_ideas.html:518
+#: app/templates/user_gift_ideas.html:480
+#: app/templates/user_gift_ideas.html:570
 msgid "Purchased by:"
 msgstr ""
 
@@ -2836,7 +2836,7 @@ msgid "Cancel Purchase"
 msgstr ""
 
 #: app/templates/shared_list_public.html:260
-#: app/templates/user_gift_ideas.html:320
+#: app/templates/user_gift_ideas.html:485
 msgid "Available idea"
 msgstr ""
 
@@ -2967,7 +2967,7 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: app/templates/table_view.html:238 app/templates/user_gift_ideas.html:441
+#: app/templates/table_view.html:238 app/templates/user_gift_ideas.html:410
 msgid "Reset"
 msgstr ""
 
@@ -2995,118 +2995,126 @@ msgstr ""
 msgid "Ideas List"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:272
+#: app/templates/user_gift_ideas.html:288
 #, python-format
 msgid "Ideas list for %(name)s"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:317
-msgid "Cancel the purchase"
-msgstr ""
-
-#: app/templates/user_gift_ideas.html:321
-#: app/templates/user_gift_ideas.html:448
-msgid "Purchase completed"
-msgstr ""
-
-#: app/templates/user_gift_ideas.html:345
+#: app/templates/user_gift_ideas.html:306
 msgid "Who owes whom"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:350
+#: app/templates/user_gift_ideas.html:311
 #, python-format
 msgid "My budget for %(name)s"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:361
+#: app/templates/user_gift_ideas.html:322
 msgid "Spent:"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:362
+#: app/templates/user_gift_ideas.html:323
 msgid "Budgets:"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:366
+#: app/templates/user_gift_ideas.html:327
 #, python-format
 msgid ""
 "The spending exceeds the budgets by %(amount)s: each giver pays their "
 "full budget, the rest stays with those who paid it."
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:368
+#: app/templates/user_gift_ideas.html:329
 #, python-format
 msgid "Nobody has set a budget yet: %(amount)s spent is not shared."
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:377
-msgid "Person"
+#: app/templates/user_gift_ideas.html:337
+msgid "My balance on this list"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:377
+#: app/templates/user_gift_ideas.html:344
+msgid "Show details (sharing, expenses)"
+msgstr ""
+
+#: app/templates/user_gift_ideas.html:344
+msgid "Hide details"
+msgstr ""
+
+#: app/templates/user_gift_ideas.html:350
+msgid "Sharing"
+msgstr ""
+
+#: app/templates/user_gift_ideas.html:358
 msgid "Paid"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:377
+#: app/templates/user_gift_ideas.html:359
 msgid "Share"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:377
-msgid "Balance"
-msgstr ""
-
-#: app/templates/user_gift_ideas.html:395
+#: app/templates/user_gift_ideas.html:365
 msgid ""
 "A positive balance is owed to the person, a negative one is to pay. "
 "Reimbursements are settled for the whole family on the \"Who owes whom\" "
 "page."
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:398
+#: app/templates/user_gift_ideas.html:367
 msgid "Expenses"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:404
+#: app/templates/user_gift_ideas.html:373
 msgid "Other expense"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:405
+#: app/templates/user_gift_ideas.html:374
 msgid "price not set"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:409
+#: app/templates/user_gift_ideas.html:378
 msgid "individual gift, not shared"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:424
+#: app/templates/user_gift_ideas.html:393
 msgid "No expenses yet."
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:429
+#: app/templates/user_gift_ideas.html:398
 msgid "Other expense paid by me (shipping, gift outside the list...)"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:430
+#: app/templates/user_gift_ideas.html:399
 msgid "Description"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:433
+#: app/templates/user_gift_ideas.html:402
 msgid "Amount"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:440
+#: app/templates/user_gift_ideas.html:409
 #, python-format
 msgid "Reset all budgets and expenses for %(name)s?"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:450
+#: app/templates/user_gift_ideas.html:482
+msgid "Cancel the purchase"
+msgstr ""
+
+#: app/templates/user_gift_ideas.html:486
+#: app/templates/user_gift_ideas.html:500
+msgid "Purchase completed"
+msgstr ""
+
+#: app/templates/user_gift_ideas.html:502
 msgid "Price paid (optional)"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:457
+#: app/templates/user_gift_ideas.html:509
 msgid "I pay for it alone: its cost is not shared."
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:460
+#: app/templates/user_gift_ideas.html:512
 msgid "Confirm"
 msgstr ""
 
