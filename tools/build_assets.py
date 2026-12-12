@@ -27,11 +27,24 @@ FA_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1'
 FA_FONTS = ['fa-solid-900.woff2', 'fa-brands-400.woff2']  # styles used: fas / fa-solid and fab
 SORTABLE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js'
 
+# sha256 of each download: a CDN serving other bytes stops the build. Update a hash only
+# when changing the version above.
+SHA256 = {
+    TAILWIND_URL: 'b6ad97402eddb903e7a5d7a73ee47a679204efbdda4521a391cbad9df509b932',
+    f'{FA_BASE}/css/all.min.css': 'c22cfb6520a7fdbb738632834019acf47c78b1279462c0eb4cb83bae83ecb5a7',
+    f'{FA_BASE}/webfonts/fa-solid-900.woff2': '9fc85f3a4544ab0d570c7f8f9bbb88db8d92c359b2707580ea8b07c75673eae2',
+    f'{FA_BASE}/webfonts/fa-brands-400.woff2': '3a8924cd5203a28628716aedb5cef0943da4c3b44e3ffcee90ab06387b41c490',
+    SORTABLE_URL: '0ea5a6fbfbf5434b606878533cb7a66bcf700f0f08afe908335d0978fb63ad94',
+}
+
 
 def fetch(url):
     with urllib.request.urlopen(url, timeout=60) as response:
         data = response.read()
-    print(f'{url}  sha256={hashlib.sha256(data).hexdigest()}')
+    digest = hashlib.sha256(data).hexdigest()
+    print(f'{url}  sha256={digest}')
+    if digest != SHA256.get(url):
+        sys.exit(f'Unexpected content for {url} (expected sha256 {SHA256.get(url)}): nothing written')
     return data
 
 
