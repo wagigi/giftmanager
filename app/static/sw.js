@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-app-cache-v3';  // Incremented version
+const CACHE_NAME = 'your-app-cache-v5';  // Bump on every change to a cached file
 const urlsToCache = [
   '/static/icons/avatar1.png',
   '/static/icons/avatar2.png',
@@ -9,7 +9,13 @@ const urlsToCache = [
   '/static/images/bg.jpg',
   '/static/icons/192.png',
   '/static/icons/512.png',
-  '/manifest.json'
+  '/manifest.json',
+  // Built by tools/build_assets.py
+  '/static/vendor/tailwind.min.css',
+  '/static/vendor/fontawesome/css/all.min.css',
+  '/static/vendor/fontawesome/webfonts/fa-solid-900.woff2',
+  '/static/vendor/fontawesome/webfonts/fa-brands-400.woff2',
+  '/static/vendor/Sortable.min.js'
 ];
 
 // Pre-cache static assets on install
@@ -17,6 +23,17 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(urlsToCache))
+      .then(() => self.skipWaiting())  // take over at once instead of after every tab is closed
+  );
+});
+
+// Drop the caches of earlier versions: caches.match() searches every cache, so an old
+// copy of a file would otherwise still be served
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then(names => Promise.all(
+      names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name))
+    )).then(() => self.clients.claim())
   );
 });
 

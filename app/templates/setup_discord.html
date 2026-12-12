@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('Discord bot') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.16/dist/tailwind.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" crossorigin="anonymous"></script>
+    <link href="{{ url_for('static', filename='vendor/tailwind.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
     <link rel="icon" href="/favicon.ico" type="image/png">
     <meta name="theme-color" content="#000000"/>
     <link rel="manifest" href="/manifest.json">
@@ -254,8 +254,8 @@
                 {% if messages %}
                     <div>
                         {% for category, message in messages %}
-                            {% set color = 'green' if category == 'success' else ('yellow' if category in ('warning', 'info') else 'red') %}
-                            <div class="p-4 rounded bg-{{ color }}-100 text-{{ color }}-800 mb-4">
+                            {% set colors = 'bg-green-100 text-green-800' if category == 'success' else ('bg-yellow-100 text-yellow-800' if category in ('warning', 'info') else 'bg-red-100 text-red-800') %}
+                            <div class="p-4 rounded {{ colors }} mb-4">
                                 {{ message }}
                             </div>
                         {% endfor %}
@@ -479,7 +479,6 @@
     </div>
 
     <!-- Font Awesome for Icons -->
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
     <script>
         // Sidebar toggle functionality
         document.addEventListener('DOMContentLoaded', function() {

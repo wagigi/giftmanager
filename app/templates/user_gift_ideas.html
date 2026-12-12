@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('Ideas List') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.16/dist/tailwind.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/tailwind.min.css') }}" rel="stylesheet">
     <link rel="icon" href="/favicon.ico" type="image/png">
     <meta name="theme-color" content="#000000"/>
     <link rel="manifest" href="/manifest.json">
@@ -477,13 +477,13 @@
                         </div>
     
                         {% if gift_idea.bought_by %}
-                        <p class="text-green-500 mt-2">{{ _('Purchased by:') }} {{ get_full_name(gift_idea.bought_by) }}</p>
+                        <p class="text-green-500 mt-2">{{ _('Given by:') }} {{ get_full_name(gift_idea.bought_by) }}</p>
                         {% if gift_idea.bought_by == session['username'] %}
-                        <button class="bg-red-500 text-white px-3 py-2 rounded mt-1 mark-as-not-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}">{{ _('Cancel the purchase') }}</button>
+                        <button class="bg-red-500 text-white px-3 py-2 rounded mt-1 mark-as-not-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}">{{ _("I'm no longer giving it") }}</button>
                         {% endif %}
                         {% else %}
                         <strong class="block mt-2">{{ _('Available idea') }}</strong>
-                        <button class="bg-green-500 text-white px-3 py-2 rounded mt-1 mark-as-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}" data-value="{{ gift_idea.value or '' }}">{{ _('Purchase completed') }}</button>
+                        <button class="bg-green-500 text-white px-3 py-2 rounded mt-1 mark-as-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}" data-value="{{ gift_idea.value or '' }}">{{ _("I'm giving it") }}</button>
                         {% endif %}
                     </li>
                     {% else %}
@@ -497,7 +497,7 @@
         <!-- Purchase popup: price paid and "individual gift" box -->
         <div id="purchaseModal" class="purchase-modal hidden" role="dialog" aria-modal="true" aria-labelledby="purchaseModalTitle">
             <form id="purchaseForm" class="section purchase-modal-box">
-                <h2 id="purchaseModalTitle" class="text-lg font-semibold mb-3">{{ _('Purchase completed') }}</h2>
+                <h2 id="purchaseModalTitle" class="text-lg font-semibold mb-3">{{ _("I'm giving this gift") }}</h2>
                 <label class="flex flex-col mb-3">
                     <span class="sec-text text-sm">{{ _('Price paid (optional)') }}</span>
                     <input type="text" inputmode="decimal" name="price" id="purchasePrice" class="p-2 border rounded budget-input">
@@ -567,7 +567,7 @@
                 if (response.ok) {
                     // Hide the button and update the text
                     button.style.display = 'none';
-                    button.parentNode.querySelector('.text-green-500').textContent = {{ _('Purchased by:')|tojson }} + ' ' + currentUser;
+                    button.parentNode.querySelector('.text-green-500').textContent = {{ _('Given by:')|tojson }} + ' ' + currentUser;
                 }
             })
             .catch(error => {

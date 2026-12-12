@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('Gift Dashboard') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.16/dist/tailwind.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" crossorigin="anonymous"></script>
+    <link href="{{ url_for('static', filename='vendor/tailwind.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
     <meta name="theme-color" content="#000000"/>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/favicon.ico" type="image/png">
@@ -62,7 +62,7 @@
             background-color: var(--button-bg-color);
             color: var(--button-text-color);
             border: none;
-            border-radius: 20px;
+            border-radius: 0.25rem; /* same corners as the other buttons (Tailwind "rounded") */
             padding: 4px 5px;
             cursor: pointer;
         }
@@ -223,20 +223,12 @@
         .header-link:hover {
             background-color: var(--card-hover-bg-color);
         }
-        .header-link svg.svg-inline--fa {
-            width: 24px;
-            height: 24px;
+        .header-link .fa-solid {
+            font-size: 24px;
+            line-height: 24px;
         }
         .add-ideas-button {
-            background-color: var(--card-bg-color);
-            border: 1px solid var(--card-border-color);
-            border-radius: 8px;
-            padding: 8px 12px;
-            white-space: nowrap;
-            color: var(--secondary-text-color);
-        }
-        .add-ideas-button:hover {
-            background-color: var(--card-hover-bg-color);
+            white-space: nowrap; /* same look as on the list pages: bg-blue-500 text-white rounded */
         }
         @media (min-width: 768px) {
             .header-links {
@@ -586,7 +578,7 @@
                     </div>
 
                     {% if not is_guest %}
-                    <a class="add-ideas-button" href="{{ url_for('add2', selected_user_id=session['username']) }}">{{ _('Add ideas') }}</a>
+                    <a class="add-ideas-button bg-blue-500 text-white px-4 py-2 rounded" href="{{ url_for('add2', selected_user_id=session['username']) }}">{{ _('Add ideas') }}</a>
                     {% endif %}
                 </nav>
             </header>
@@ -599,15 +591,16 @@
                     {% endfor %}
                     {% if budget_summaries %}
                     {# Sets the same budget on every list below (except one's own), replacing the amounts already set #}
-                    <form method="post" action="{{ url_for('set_budget_for_all') }}" class="flex flex-wrap items-end gap-2 mb-4"
+                    <form method="post" action="{{ url_for('set_budget_for_all') }}" class="flex flex-wrap gap-1 mb-4"
                           onsubmit="return confirm(this.dataset.confirm)"
                           data-confirm="{{ _('Set this budget on every list below (except yours)? It replaces the budgets you already set on them.') }}">
-                        <label class="flex flex-col">
-                            <span class="text-secondary text-sm">{{ _('My budget for everyone') }}</span>
-                            <input type="text" inputmode="decimal" name="amount" required placeholder="0"
+                        <label for="budgetAllAmount" class="text-secondary text-sm w-full">{{ _('My budget for everyone') }}</label>
+                        {# Same look as the budget form of a list; stretch keeps the button as tall as the field #}
+                        <div class="flex items-stretch gap-2">
+                            <input type="text" inputmode="decimal" name="amount" id="budgetAllAmount" required placeholder="0"
                                    class="inputer budget-all-input p-2 rounded">
-                        </label>
-                        <button type="submit" class="rounded-blue-button px-4 py-2">{{ _('Apply to all') }}</button>
+                            <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Apply to all') }}</button>
+                        </div>
                         <span class="text-secondary text-xs w-full">{{ _('Then adjust the special cases on each list.') }}</span>
                     </form>
                     {% endif %}
