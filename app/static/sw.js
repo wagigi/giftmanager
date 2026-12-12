@@ -1,4 +1,4 @@
-const CACHE_NAME = 'your-app-cache-v4';  // Bump on every change to a cached file
+const CACHE_NAME = 'your-app-cache-v5';  // Bump on every change to a cached file
 const urlsToCache = [
   '/static/icons/avatar1.png',
   '/static/icons/avatar2.png',

@@ -591,15 +591,16 @@
                     {% endfor %}
                     {% if budget_summaries %}
                     {# Sets the same budget on every list below (except one's own), replacing the amounts already set #}
-                    <form method="post" action="{{ url_for('set_budget_for_all') }}" class="flex flex-wrap items-end gap-2 mb-4"
+                    <form method="post" action="{{ url_for('set_budget_for_all') }}" class="flex flex-wrap gap-1 mb-4"
                           onsubmit="return confirm(this.dataset.confirm)"
                           data-confirm="{{ _('Set this budget on every list below (except yours)? It replaces the budgets you already set on them.') }}">
-                        <label class="flex flex-col">
-                            <span class="text-secondary text-sm">{{ _('My budget for everyone') }}</span>
-                            <input type="text" inputmode="decimal" name="amount" required placeholder="0"
+                        <label for="budgetAllAmount" class="text-secondary text-sm w-full">{{ _('My budget for everyone') }}</label>
+                        {# Same look as the budget form of a list; stretch keeps the button as tall as the field #}
+                        <div class="flex items-stretch gap-2">
+                            <input type="text" inputmode="decimal" name="amount" id="budgetAllAmount" required placeholder="0"
                                    class="inputer budget-all-input p-2 rounded">
-                        </label>
-                        <button type="submit" class="rounded-blue-button px-4 py-2">{{ _('Apply to all') }}</button>
+                            <button type="submit" class="bg-blue-500 text-white px-3 py-2 rounded">{{ _('Apply to all') }}</button>
+                        </div>
                         <span class="text-secondary text-xs w-full">{{ _('Then adjust the special cases on each list.') }}</span>
                     </form>
                     {% endif %}
