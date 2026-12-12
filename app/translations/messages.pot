@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-03 21:32+0100\n"
+"POT-Creation-Date: 2026-12-12 23:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1075,7 +1075,7 @@ msgid "Add"
 msgstr ""
 
 #: app/templates/admin_dashboard.html:6 app/templates/admin_dashboard.html:183
-#: app/templates/advanced.html:229 app/templates/dashboard.html:539
+#: app/templates/advanced.html:229 app/templates/dashboard.html:531
 #: app/templates/delete_old_gift_ideas.html:190
 #: app/templates/edit_email_settings.html:190
 #: app/templates/edit_login_message.html:190
@@ -1100,7 +1100,7 @@ msgid "Management"
 msgstr ""
 
 #: app/templates/admin_dashboard.html:191 app/templates/advanced.html:237
-#: app/templates/dashboard.html:596
+#: app/templates/dashboard.html:588
 #: app/templates/delete_old_gift_ideas.html:198
 #: app/templates/edit_email_settings.html:198
 #: app/templates/edit_login_message.html:198
@@ -1113,7 +1113,7 @@ msgid "Users"
 msgstr ""
 
 #: app/templates/admin_dashboard.html:194 app/templates/advanced.html:240
-#: app/templates/dashboard.html:583
+#: app/templates/dashboard.html:575
 #: app/templates/delete_old_gift_ideas.html:201
 #: app/templates/edit_email_settings.html:201
 #: app/templates/edit_login_message.html:201
@@ -1313,7 +1313,7 @@ msgstr ""
 
 #: app/templates/advanced.html:318 app/templates/advanced.html:337
 #: app/templates/advanced.html:356 app/templates/advanced.html:381
-#: app/templates/bought_items.html:164 app/templates/dashboard.html:454
+#: app/templates/bought_items.html:164 app/templates/dashboard.html:446
 #: app/templates/manage_shared_lists.html:280
 #: app/templates/setup_discord.html:286 app/templates/setup_discord.html:301
 #: app/templates/setup_discord.html:326 app/templates/setup_discord.html:385
@@ -1475,7 +1475,7 @@ msgid "Individual gift"
 msgstr ""
 
 #: app/templates/budget_overview.html:6 app/templates/budget_overview.html:116
-#: app/templates/dashboard.html:574
+#: app/templates/dashboard.html:566
 msgid "Budget & reimbursements"
 msgstr ""
 
@@ -1562,138 +1562,138 @@ msgstr ""
 msgid "Gift Dashboard"
 msgstr ""
 
-#: app/templates/dashboard.html:420 app/templates/dashboard.html:553
+#: app/templates/dashboard.html:412 app/templates/dashboard.html:545
 msgid "Menu"
 msgstr ""
 
-#: app/templates/dashboard.html:433
+#: app/templates/dashboard.html:425
 msgid "Info"
 msgstr ""
 
-#: app/templates/dashboard.html:434 app/templates/dashboard.html:484
+#: app/templates/dashboard.html:426 app/templates/dashboard.html:476
 msgid "Profile picture"
 msgstr ""
 
-#: app/templates/dashboard.html:435 app/templates/dashboard.html:448
+#: app/templates/dashboard.html:427 app/templates/dashboard.html:440
 #: app/templates/manage_users.html:264
 msgid "Name"
 msgstr ""
 
-#: app/templates/dashboard.html:436 app/templates/dashboard.html:451
+#: app/templates/dashboard.html:428 app/templates/dashboard.html:443
 #: app/templates/manage_users.html:313
 msgid "Birthday"
 msgstr ""
 
-#: app/templates/dashboard.html:443
+#: app/templates/dashboard.html:435
 msgid "Edit Profile"
 msgstr ""
 
-#: app/templates/dashboard.html:462 app/templates/dashboard.html:476
+#: app/templates/dashboard.html:454 app/templates/dashboard.html:468
 msgid "Change Password"
 msgstr ""
 
-#: app/templates/dashboard.html:467
+#: app/templates/dashboard.html:459
 msgid "Current Password"
 msgstr ""
 
-#: app/templates/dashboard.html:470 app/templates/manage_users.html:314
+#: app/templates/dashboard.html:462 app/templates/manage_users.html:314
 msgid "New Password"
 msgstr ""
 
-#: app/templates/dashboard.html:473
+#: app/templates/dashboard.html:465
 msgid "Repeat New Password"
 msgstr ""
 
-#: app/templates/dashboard.html:489
+#: app/templates/dashboard.html:481
 msgid "Choose an image"
 msgstr ""
 
-#: app/templates/dashboard.html:492
+#: app/templates/dashboard.html:484
 msgid "Upload"
 msgstr ""
 
-#: app/templates/dashboard.html:496
+#: app/templates/dashboard.html:488
 msgid "Remove picture"
 msgstr ""
 
-#: app/templates/dashboard.html:505 app/templates/dashboard.html:513
+#: app/templates/dashboard.html:497 app/templates/dashboard.html:505
 msgid "Change Email"
 msgstr ""
 
-#: app/templates/dashboard.html:510
+#: app/templates/dashboard.html:502
 msgid "New Email"
 msgstr ""
 
-#: app/templates/dashboard.html:523 app/templates/dashboard.html:524
+#: app/templates/dashboard.html:515 app/templates/dashboard.html:516
 msgid "Logout"
 msgstr ""
 
-#: app/templates/dashboard.html:528 app/templates/manage_shared_lists.html:6
+#: app/templates/dashboard.html:520 app/templates/manage_shared_lists.html:6
 #: app/templates/manage_shared_lists.html:143
 msgid "Shared Lists"
 msgstr ""
 
-#: app/templates/dashboard.html:531
+#: app/templates/dashboard.html:523
 msgid "Public links"
 msgstr ""
 
-#: app/templates/dashboard.html:534
+#: app/templates/dashboard.html:526
 msgid "Theme"
 msgstr ""
 
-#: app/templates/dashboard.html:563
+#: app/templates/dashboard.html:555
 msgid "My purchases"
 msgstr ""
 
-#: app/templates/dashboard.html:567
+#: app/templates/dashboard.html:559
 msgid "Show as table"
 msgstr ""
 
-#: app/templates/dashboard.html:569
+#: app/templates/dashboard.html:561
 msgid "Table"
 msgstr ""
 
-#: app/templates/dashboard.html:576 app/templates/dashboard.html:623
+#: app/templates/dashboard.html:568 app/templates/dashboard.html:615
 #: app/templates/table_view.html:253 app/templates/user_gift_ideas.html:357
 msgid "Budget"
 msgstr ""
 
-#: app/templates/dashboard.html:581
+#: app/templates/dashboard.html:573
 msgid "View your Secret Santa assignment"
 msgstr ""
 
-#: app/templates/dashboard.html:589 app/templates/my_ideas.html:217
+#: app/templates/dashboard.html:581 app/templates/my_ideas.html:217
 #: app/templates/noideas.html:173
 msgid "Add ideas"
 msgstr ""
 
-#: app/templates/dashboard.html:604
+#: app/templates/dashboard.html:596
 msgid ""
 "Set this budget on every list below (except yours)? It replaces the "
 "budgets you already set on them."
 msgstr ""
 
-#: app/templates/dashboard.html:606
+#: app/templates/dashboard.html:598
 msgid "My budget for everyone"
 msgstr ""
 
-#: app/templates/dashboard.html:610
+#: app/templates/dashboard.html:602
 msgid "Apply to all"
 msgstr ""
 
-#: app/templates/dashboard.html:611
+#: app/templates/dashboard.html:603
 msgid "Then adjust the special cases on each list."
 msgstr ""
 
-#: app/templates/dashboard.html:624 app/templates/table_view.html:254
+#: app/templates/dashboard.html:616 app/templates/table_view.html:254
 msgid "Spent"
 msgstr ""
 
-#: app/templates/dashboard.html:625 app/templates/table_view.html:255
+#: app/templates/dashboard.html:617 app/templates/table_view.html:255
 msgid "My share"
 msgstr ""
 
-#: app/templates/dashboard.html:626
+#: app/templates/dashboard.html:618
 msgid "My budget"
 msgstr ""
 
@@ -1744,7 +1744,7 @@ msgstr ""
 msgid "Update Days"
 msgstr ""
 
-#: app/templates/delete_old_gift_ideas.html:307
+#: app/templates/delete_old_gift_ideas.html:306
 msgid "Delete all gift ideas matching these filters? This cannot be undone."
 msgstr ""
 
@@ -2873,11 +2873,12 @@ msgstr ""
 #: app/templates/shared_list_public.html:257
 #: app/templates/user_gift_ideas.html:480
 #: app/templates/user_gift_ideas.html:570
-msgid "Purchased by:"
+msgid "Given by:"
 msgstr ""
 
 #: app/templates/shared_list_public.html:253
-msgid "Cancel Purchase"
+#: app/templates/user_gift_ideas.html:482
+msgid "I'm no longer giving it"
 msgstr ""
 
 #: app/templates/shared_list_public.html:260
@@ -2886,7 +2887,8 @@ msgid "Available idea"
 msgstr ""
 
 #: app/templates/shared_list_public.html:262
-msgid "I Purchased This"
+#: app/templates/user_gift_ideas.html:486
+msgid "I'm giving it"
 msgstr ""
 
 #: app/templates/shared_list_public.html:271
@@ -3134,13 +3136,8 @@ msgstr ""
 msgid "Reset all budgets and expenses for %(name)s?"
 msgstr ""
 
-#: app/templates/user_gift_ideas.html:482
-msgid "Cancel the purchase"
-msgstr ""
-
-#: app/templates/user_gift_ideas.html:486
 #: app/templates/user_gift_ideas.html:500
-msgid "Purchase completed"
+msgid "I'm giving this gift"
 msgstr ""
 
 #: app/templates/user_gift_ideas.html:502

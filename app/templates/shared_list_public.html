@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _("%(name)s's Gift List", name=share_owner.full_name) }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.16/dist/tailwind.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/tailwind.min.css') }}" rel="stylesheet">
     <link rel="icon" href="/favicon.ico" type="image/png">
     <meta name="theme-color" content="#000000"/>
     <link rel="manifest" href="/manifest.json">
@@ -245,21 +245,21 @@
     
                     {% if gift_idea.bought_by %}
                         {% if gift_idea.bought_by.startswith('visitor:') %}
-                            <p class="text-green-500 mt-2">{{ _('Purchased by:') }} {{ gift_idea.bought_by[8:] }}</p>
+                            <p class="text-green-500 mt-2">{{ _('Given by:') }} {{ gift_idea.bought_by[8:] }}</p>
                             {% if share_link.allow_purchases %}
                             <button class="bg-red-500 text-white px-3 py-2 rounded mt-1 mark-as-not-bought-button" 
                                     data-idea-id="{{ gift_idea.gift_idea_id }}"
                                     style="display: none;">
-                                {{ _('Cancel Purchase') }}
+                                {{ _("I'm no longer giving it") }}
                             </button>
                             {% endif %}
                         {% else %}
-                            <p class="text-green-500 mt-2">{{ _('Purchased by:') }} {{ get_full_name(gift_idea.bought_by) }}</p>
+                            <p class="text-green-500 mt-2">{{ _('Given by:') }} {{ get_full_name(gift_idea.bought_by) }}</p>
                         {% endif %}
                     {% else %}
                         <strong class="block mt-2">{{ _('Available idea') }}</strong>
                         {% if share_link.allow_purchases %}
-                        <button class="bg-green-500 text-white px-3 py-2 rounded mt-1 mark-as-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}">{{ _('I Purchased This') }}</button>
+                        <button class="bg-green-500 text-white px-3 py-2 rounded mt-1 mark-as-bought-button" data-idea-id="{{ gift_idea.gift_idea_id }}">{{ _("I'm giving it") }}</button>
                         {% endif %}
                     {% endif %}
                 </li>

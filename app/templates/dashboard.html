@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('Gift Dashboard') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.16/dist/tailwind.min.css" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" crossorigin="anonymous"></script>
+    <link href="{{ url_for('static', filename='vendor/tailwind.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
     <meta name="theme-color" content="#000000"/>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/favicon.ico" type="image/png">
@@ -223,20 +223,12 @@
         .header-link:hover {
             background-color: var(--card-hover-bg-color);
         }
-        .header-link svg.svg-inline--fa {
-            width: 24px;
-            height: 24px;
+        .header-link .fa-solid {
+            font-size: 24px;
+            line-height: 24px;
         }
         .add-ideas-button {
-            background-color: var(--card-bg-color);
-            border: 1px solid var(--card-border-color);
-            border-radius: 8px;
-            padding: 8px 12px;
-            white-space: nowrap;
-            color: var(--secondary-text-color);
-        }
-        .add-ideas-button:hover {
-            background-color: var(--card-hover-bg-color);
+            white-space: nowrap; /* same look as on the list pages: bg-blue-500 text-white rounded */
         }
         @media (min-width: 768px) {
             .header-links {
@@ -586,7 +578,7 @@
                     </div>
 
                     {% if not is_guest %}
-                    <a class="add-ideas-button" href="{{ url_for('add2', selected_user_id=session['username']) }}">{{ _('Add ideas') }}</a>
+                    <a class="add-ideas-button bg-blue-500 text-white px-4 py-2 rounded" href="{{ url_for('add2', selected_user_id=session['username']) }}">{{ _('Add ideas') }}</a>
                     {% endif %}
                 </nav>
             </header>

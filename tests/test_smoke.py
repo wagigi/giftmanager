@@ -392,7 +392,7 @@ def test_buyer_sees_purchase_on_recipient_list(client):
     client.get("/set_language/en")
     page = client.get("/user_gift_ideas/alice").get_data(as_text=True)
     assert "Secret telescope" in page
-    assert "Purchased by: Bob Smith" in page
+    assert "Given by: Bob Smith" in page
 
 
 def test_recipient_my_ideas_hides_buyer_and_bought_idea(client):
@@ -646,8 +646,8 @@ def test_owner_opening_own_share_link_sees_no_surprise(client, env):
     page = client.get(f"/shared/{SHARE_TOKEN}").get_data(as_text=True)
     assert "Alice own idea" in page and "Alice second idea" in page
     assert "Secret telescope" not in page  # added by bob
-    assert "Purchased by" not in page and "Uncle Joe" not in page and "Bob Smith" not in page
-    assert "I Purchased This" not in page and "Cancel Purchase" not in page
+    assert "Given by" not in page and "Uncle Joe" not in page and "Bob Smith" not in page
+    assert "giving it" not in page
 
     response = client.post(f"/shared/{SHARE_TOKEN}/mark_bought/5", json={"visitor_name": "Alice"})
     assert response.status_code == 403
@@ -667,8 +667,8 @@ def test_share_link_still_shows_purchases_to_visitors(client):
     client.get("/set_language/en")
     page = client.get(f"/shared/{SHARE_TOKEN}").get_data(as_text=True)
     assert "Secret telescope" in page
-    assert "Purchased by: Bob Smith" in page
-    assert "I Purchased This" in page
+    assert "Given by: Bob Smith" in page
+    assert "I'm giving it" in page
 
 
 def test_shared_link_unknown_token(client):
