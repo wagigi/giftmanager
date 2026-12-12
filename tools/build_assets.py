@@ -4,7 +4,8 @@ Tailwind and Font Awesome are reduced to the classes the app uses: every word fo
 in the templates, the app's own JavaScript and the Python modules counts as used, and
 a CSS rule is kept only when all the classes of one of its selectors are used. Run it
 again (from the repo root, network needed) after adding a Tailwind class or an icon
-that no page used before, then commit the files it writes:
+that no page used before, then commit the files it writes (when one changed, it also
+bumps CACHE_NAME in sw.js, which serves them cache-first):
 
     python tools/build_assets.py
 
@@ -189,27 +190,46 @@ def drop_unused_keyframes(css):
 
 
 def write(path, data):
+    """Write the file; True when its content changed."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(data, str):
         data = data.encode('utf-8')
+    changed = not path.exists() or path.read_bytes() != data
     path.write_bytes(data)
-    print(f'  -> {path.relative_to(ROOT)} ({len(data) / 1024:.1f} KiB)')
+    print(f'  -> {path.relative_to(ROOT)} ({len(data) / 1024:.1f} KiB){"" if changed else " unchanged"}')
+    return changed
+
+
+def bump_cache_name():
+    """The service worker serves these files cache-first: a new cache name makes it fetch them again."""
+    sw = APP / 'static' / 'sw.js'
+    text = sw.read_text(encoding='utf-8')
+    new, count = re.subn(r"(const CACHE_NAME = '[\w-]*?-v)(\d+)'",
+                         lambda m: f"{m.group(1)}{int(m.group(2)) + 1}'", text, count=1)
+    if not count:
+        sys.exit('CACHE_NAME not found in sw.js: bump it by hand')
+    sw.write_text(new, encoding='utf-8')
+    name = re.search(r"CACHE_NAME = (\S+);", new).group(1)
+    print(f'  -> {sw.relative_to(ROOT)}: CACHE_NAME = {name}')
 
 
 def main():
     words = used_words()
+    changed = []
 
     tailwind = fetch(TAILWIND_URL).decode('utf-8')
-    write(VENDOR / 'tailwind.min.css', drop_unused_keyframes(purge(parse(tailwind)[0], words)))
+    changed.append(write(VENDOR / 'tailwind.min.css', drop_unused_keyframes(purge(parse(tailwind)[0], words))))
 
     fa = fetch(f'{FA_BASE}/css/all.min.css').decode('utf-8')
     fa = re.sub(r',url\(\.\./webfonts/[\w-]+\.ttf\) ?format\("truetype"\)', '', fa)  # woff2 is enough
     fa = purge(parse(fa)[0], words, drop_font_face=('fa-regular-400', 'fa-v4compatibility'))
-    write(VENDOR / 'fontawesome' / 'css' / 'all.min.css', drop_unused_keyframes(fa))
+    changed.append(write(VENDOR / 'fontawesome' / 'css' / 'all.min.css', drop_unused_keyframes(fa)))
     for font in FA_FONTS:
-        write(VENDOR / 'fontawesome' / 'webfonts' / font, fetch(f'{FA_BASE}/webfonts/{font}'))
+        changed.append(write(VENDOR / 'fontawesome' / 'webfonts' / font, fetch(f'{FA_BASE}/webfonts/{font}')))
 
-    write(VENDOR / 'Sortable.min.js', fetch(SORTABLE_URL))
+    changed.append(write(VENDOR / 'Sortable.min.js', fetch(SORTABLE_URL)))
+    if any(changed):
+        bump_cache_name()
     return 0
 
 
