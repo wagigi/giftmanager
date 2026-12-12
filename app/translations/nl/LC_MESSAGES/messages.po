@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 23:48+0100\n"
+"POT-Creation-Date: 2026-12-13 00:08+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -3022,20 +3022,20 @@ msgid "Enter Your Name"
 msgstr "Voer uw naam in"
 
 #: app/templates/shared_list_public.html:279
-msgid "Please enter your name to mark this item as purchased:"
-msgstr "Voer uw naam in om dit item als gekocht te markeren:"
+msgid "Your name, so the others know who is giving this gift:"
+msgstr "Je naam, zodat de anderen weten wie dit cadeau geeft:"
 
 #: app/templates/shared_list_public.html:280
 msgid "Your name"
 msgstr "Uw naam"
 
 #: app/templates/shared_list_public.html:284
-msgid "Confirm Purchase"
-msgstr "Aankoop bevestigen"
+msgid "Confirm the gift"
+msgstr "Cadeau bevestigen"
 
 #: app/templates/shared_list_public.html:350
-msgid "Are you sure you want to cancel this purchase?"
-msgstr "Weet u zeker dat u deze aankoop wilt annuleren?"
+msgid "Are you no longer giving it?"
+msgstr "Geef je dit niet meer?"
 
 #: app/templates/shared_list_public.html:360
 msgid "Please enter your name"
@@ -3332,4 +3332,13 @@ msgstr "Bevestigen"
 
 #~ msgid "Purchase completed"
 #~ msgstr "Aankoop voltooid"
+
+#~ msgid "Please enter your name to mark this item as purchased:"
+#~ msgstr "Voer uw naam in om dit item als gekocht te markeren:"
+
+#~ msgid "Confirm Purchase"
+#~ msgstr "Aankoop bevestigen"
+
+#~ msgid "Are you sure you want to cancel this purchase?"
+#~ msgstr "Weet u zeker dat u deze aankoop wilt annuleren?"
 

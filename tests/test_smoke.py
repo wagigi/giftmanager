@@ -647,7 +647,7 @@ def test_owner_opening_own_share_link_sees_no_surprise(client, env):
     assert "Alice own idea" in page and "Alice second idea" in page
     assert "Secret telescope" not in page  # added by bob
     assert "Given by" not in page and "Uncle Joe" not in page and "Bob Smith" not in page
-    assert "giving it" not in page
+    assert "I'm giving it" not in page and "I'm no longer giving it" not in page  # purchase buttons
 
     response = client.post(f"/shared/{SHARE_TOKEN}/mark_bought/5", json={"visitor_name": "Alice"})
     assert response.status_code == 403

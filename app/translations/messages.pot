@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 23:48+0100\n"
+"POT-Creation-Date: 2026-12-13 00:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2905,7 +2905,7 @@ msgid "Enter Your Name"
 msgstr ""
 
 #: app/templates/shared_list_public.html:279
-msgid "Please enter your name to mark this item as purchased:"
+msgid "Your name, so the others know who is giving this gift:"
 msgstr ""
 
 #: app/templates/shared_list_public.html:280
@@ -2913,11 +2913,11 @@ msgid "Your name"
 msgstr ""
 
 #: app/templates/shared_list_public.html:284
-msgid "Confirm Purchase"
+msgid "Confirm the gift"
 msgstr ""
 
 #: app/templates/shared_list_public.html:350
-msgid "Are you sure you want to cancel this purchase?"
+msgid "Are you no longer giving it?"
 msgstr ""
 
 #: app/templates/shared_list_public.html:360

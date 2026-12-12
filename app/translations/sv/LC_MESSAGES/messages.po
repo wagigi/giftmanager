@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 23:48+0100\n"
+"POT-Creation-Date: 2026-12-13 00:08+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -3004,20 +3004,20 @@ msgid "Enter Your Name"
 msgstr "Ange ditt namn"
 
 #: app/templates/shared_list_public.html:279
-msgid "Please enter your name to mark this item as purchased:"
-msgstr "Ange ditt namn för att markera den här saken som köpt:"
+msgid "Your name, so the others know who is giving this gift:"
+msgstr "Ditt namn, så att de andra vet vem som ger den här presenten:"
 
 #: app/templates/shared_list_public.html:280
 msgid "Your name"
 msgstr "Ditt namn"
 
 #: app/templates/shared_list_public.html:284
-msgid "Confirm Purchase"
-msgstr "Bekräfta köp"
+msgid "Confirm the gift"
+msgstr "Bekräfta presenten"
 
 #: app/templates/shared_list_public.html:350
-msgid "Are you sure you want to cancel this purchase?"
-msgstr "Är du säker på att du vill avbryta det här köpet?"
+msgid "Are you no longer giving it?"
+msgstr "Ger du den inte längre?"
 
 #: app/templates/shared_list_public.html:360
 msgid "Please enter your name"
@@ -3312,4 +3312,13 @@ msgstr "Bekräfta"
 
 #~ msgid "Purchase completed"
 #~ msgstr "Köp genomfört"
+
+#~ msgid "Please enter your name to mark this item as purchased:"
+#~ msgstr "Ange ditt namn för att markera den här saken som köpt:"
+
+#~ msgid "Confirm Purchase"
+#~ msgstr "Bekräfta köp"
+
+#~ msgid "Are you sure you want to cancel this purchase?"
+#~ msgstr "Är du säker på att du vill avbryta det här köpet?"
 

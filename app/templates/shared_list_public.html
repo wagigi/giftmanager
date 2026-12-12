@@ -276,12 +276,12 @@
     <div id="visitorModal" class="visitor-modal">
         <div class="visitor-modal-content">
             <h3 class="text-lg font-semibold mb-4">{{ _('Enter Your Name') }}</h3>
-            <p class="text-sm text-gray-600 mb-4">{{ _('Please enter your name to mark this item as purchased:') }}</p>
+            <p class="text-sm text-gray-600 mb-4">{{ _('Your name, so the others know who is giving this gift:') }}</p>
             <input type="text" id="visitorName" placeholder="{{ _('Your name') }}" 
                    class="w-full px-3 py-2 border rounded mb-4 text-black">
             <div class="flex space-x-2">
                 <button id="confirmPurchase" class="bg-green-500 text-white px-4 py-2 rounded flex-1">
-                    {{ _('Confirm Purchase') }}
+                    {{ _('Confirm the gift') }}
                 </button>
                 <button id="cancelPurchase" class="bg-gray-500 text-white px-4 py-2 rounded flex-1">
                     {{ _('Cancel') }}
@@ -347,7 +347,7 @@
             button.addEventListener('click', () => {
                 const ideaId = button.getAttribute('data-idea-id');
                 const visitorId = button.getAttribute('data-visitor-id');
-                if (confirm({{ _('Are you sure you want to cancel this purchase?')|tojson }})) {
+                if (confirm({{ _('Are you no longer giving it?')|tojson }})) {
                     markAsNotBought(ideaId, visitorId);
                 }
             });
