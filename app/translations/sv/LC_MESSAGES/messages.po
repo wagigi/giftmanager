@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 21:41+0100\n"
+"POT-Creation-Date: 2026-12-13 21:43+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -1398,11 +1398,11 @@ msgstr "Nollställ alla budgetar"
 
 #: app/templates/advanced.html:371
 msgid ""
-"Post the new ideas and purchases of each person in a Discord channel read"
-" by their family, and answer commands there."
+"Post the new ideas and gifts given of each person in a Discord channel "
+"read by their family, and answer commands there."
 msgstr ""
-"Publicera varje persons nya idéer och köp i en Discord-kanal som läses av"
-" familjen, och svara på kommandon där."
+"Publicera varje persons nya idéer och presenter som ges i en Discord-"
+"kanal som läses av familjen, och svara på kommandon där."
 
 #: app/templates/advanced.html:372 app/templates/setup_discord.html:6
 #: app/templates/setup_discord.html:246
@@ -2528,17 +2528,17 @@ msgstr "Varje kanal läses av en persons familj, aldrig av personen själv."
 
 #: app/templates/setup_discord.html:269
 msgid ""
-"The bot posts in a channel the purchases and the ideas added for its "
+"The bot posts in a channel the gifts given and the ideas added for its "
 "person. Make sure that person cannot read it, with none of their Discord "
 "accounts and through no role. Private threads are not supported. "
 "Giftmanager does not check who reads a channel: this is the "
 "responsibility of the Discord server administrators."
 msgstr ""
-"Boten publicerar i en kanal köpen och idéerna som läggs till för kanalens"
-" person. Se till att den personen inte kan läsa den, varken med något av "
-"sina Discord-konton eller via någon roll. Privata trådar stöds inte. "
-"Giftmanager kontrollerar inte vem som läser en kanal: det är Discord-"
-"serverns administratörers ansvar."
+"Boten publicerar i en kanal presenterna som ges och idéerna som läggs "
+"till för kanalens person. Se till att den personen inte kan läsa den, "
+"varken med något av sina Discord-konton eller via någon roll. Privata "
+"trådar stöds inte. Giftmanager kontrollerar inte vem som läser en kanal: "
+"det är Discord-serverns administratörers ansvar."
 
 #: app/templates/setup_discord.html:274
 msgid ""

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 21:41+0100\n"
+"POT-Creation-Date: 2026-12-13 21:43+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1410,11 +1410,11 @@ msgstr "Réinitialiser tous les budgets"
 
 #: app/templates/advanced.html:371
 msgid ""
-"Post the new ideas and purchases of each person in a Discord channel read"
-" by their family, and answer commands there."
+"Post the new ideas and gifts given of each person in a Discord channel "
+"read by their family, and answer commands there."
 msgstr ""
-"Poster les nouvelles idées et les achats de chaque personne dans un canal"
-" Discord lu par sa famille, et y répondre aux commandes."
+"Poster les nouvelles idées et les cadeaux offerts de chaque personne dans"
+" un canal Discord lu par sa famille, et y répondre aux commandes."
 
 #: app/templates/advanced.html:372 app/templates/setup_discord.html:6
 #: app/templates/setup_discord.html:246
@@ -2548,16 +2548,16 @@ msgstr ""
 
 #: app/templates/setup_discord.html:269
 msgid ""
-"The bot posts in a channel the purchases and the ideas added for its "
+"The bot posts in a channel the gifts given and the ideas added for its "
 "person. Make sure that person cannot read it, with none of their Discord "
 "accounts and through no role. Private threads are not supported. "
 "Giftmanager does not check who reads a channel: this is the "
 "responsibility of the Discord server administrators."
 msgstr ""
-"Le bot poste dans un canal les achats et les idées ajoutées pour sa "
-"personne. Assurez-vous que cette personne ne peut pas le lire, avec aucun"
-" de ses comptes Discord ni via un rôle. Les fils privés ne sont pas pris "
-"en charge. Giftmanager ne vérifie pas qui lit un canal : c'est la "
+"Le bot poste dans un canal les cadeaux offerts et les idées ajoutées pour"
+" sa personne. Assurez-vous que cette personne ne peut pas le lire, avec "
+"aucun de ses comptes Discord ni via un rôle. Les fils privés ne sont pas "
+"pris en charge. Giftmanager ne vérifie pas qui lit un canal : c'est la "
 "responsabilité des administrateurs du serveur Discord."
 
 #: app/templates/setup_discord.html:274
