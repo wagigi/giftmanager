@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 00:08+0100\n"
+"POT-Creation-Date: 2026-12-13 21:43+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -826,20 +826,18 @@ msgstr "**%(adder)s** heeft een idee voor **%(name)s** toegevoegd"
 
 #: app/discord_bot.py:541
 #, python-format
-msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s** (%(price)s)"
-msgstr "**%(buyer)s** heeft *%(gift)s* voor **%(name)s** gekocht (%(price)s)"
+msgid "**%(buyer)s** is giving *%(gift)s* to **%(name)s** (%(price)s)"
+msgstr "**%(buyer)s** geeft *%(gift)s* aan **%(name)s** (%(price)s)"
 
 #: app/discord_bot.py:544
 #, python-format
-msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s**"
-msgstr "**%(buyer)s** heeft *%(gift)s* voor **%(name)s** gekocht"
+msgid "**%(buyer)s** is giving *%(gift)s* to **%(name)s**"
+msgstr "**%(buyer)s** geeft *%(gift)s* aan **%(name)s**"
 
 #: app/discord_bot.py:546
 #, python-format
-msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
-msgstr ""
-"**%(buyer)s** heeft de aankoop van *%(gift)s* voor **%(name)s** "
-"geannuleerd"
+msgid "**%(buyer)s** is no longer giving *%(gift)s* to **%(name)s**"
+msgstr "**%(buyer)s** geeft *%(gift)s* niet meer aan **%(name)s**"
 
 #: app/discord_bot.py:555
 msgid "Price"
@@ -852,18 +850,18 @@ msgstr "Bekijk de lijst"
 #: app/discord_bot.py:568
 #, python-format
 msgid ""
-"**This channel will receive the purchases and the ideas added for "
+"**This channel will receive the gifts given and the ideas added for "
 "%(name)s.** Make sure %(name)s cannot read it, with none of their Discord"
 " accounts and through no role. Private threads of this channel are not "
 "supported. Giftmanager does not check who reads this channel: this is the"
 " responsibility of the Discord server administrators."
 msgstr ""
-"**Dit kanaal ontvangt de aankopen en de ideeën die voor %(name)s worden "
-"toegevoegd.** Zorg ervoor dat %(name)s het niet kan lezen, met geen enkel"
-" Discord-account en via geen enkele rol. Privé-threads van dit kanaal "
-"worden niet ondersteund. Giftmanager controleert niet wie dit kanaal "
-"leest: dat is de verantwoordelijkheid van de beheerders van de Discord-"
-"server."
+"**Dit kanaal ontvangt de gegeven cadeaus en de ideeën die voor %(name)s "
+"worden toegevoegd.** Zorg ervoor dat %(name)s het niet kan lezen, met "
+"geen enkel Discord-account en via geen enkele rol. Privé-threads van dit "
+"kanaal worden niet ondersteund. Giftmanager controleert niet wie dit "
+"kanaal leest: dat is de verantwoordelijkheid van de beheerders van de "
+"Discord-server."
 
 #: app/discord_bot.py:603
 msgid "This channel is not bound."
@@ -1404,11 +1402,12 @@ msgstr "Alle budgetten wissen"
 
 #: app/templates/advanced.html:371
 msgid ""
-"Post the new ideas and purchases of each person in a Discord channel read"
-" by their family, and answer commands there."
+"Post the new ideas and gifts given of each person in a Discord channel "
+"read by their family, and answer commands there."
 msgstr ""
-"De nieuwe ideeën en aankopen van elke persoon plaatsen in een Discord-"
-"kanaal dat door de familie wordt gelezen, en daar op opdrachten reageren."
+"De nieuwe ideeën en gegeven cadeaus van elke persoon plaatsen in een "
+"Discord-kanaal dat door de familie wordt gelezen, en daar op opdrachten "
+"reageren."
 
 #: app/templates/advanced.html:372 app/templates/setup_discord.html:6
 #: app/templates/setup_discord.html:246
@@ -1719,7 +1718,7 @@ msgstr "Toon als tabel"
 msgid "Table"
 msgstr "Tabel"
 
-#: app/templates/dashboard.html:568 app/templates/dashboard.html:615
+#: app/templates/dashboard.html:568 app/templates/dashboard.html:616
 #: app/templates/table_view.html:253 app/templates/user_gift_ideas.html:357
 msgid "Budget"
 msgstr "Budget"
@@ -1741,7 +1740,7 @@ msgstr ""
 "Dit budget instellen op alle lijsten hieronder (behalve de jouwe)? Het "
 "vervangt de budgetten die je al hebt ingesteld."
 
-#: app/templates/dashboard.html:598
+#: app/templates/dashboard.html:597
 msgid "My budget for everyone"
 msgstr "Mijn budget voor iedereen"
 
@@ -1749,19 +1748,19 @@ msgstr "Mijn budget voor iedereen"
 msgid "Apply to all"
 msgstr "Op iedereen toepassen"
 
-#: app/templates/dashboard.html:603
+#: app/templates/dashboard.html:604
 msgid "Then adjust the special cases on each list."
 msgstr "Pas daarna de uitzonderingen per lijst aan."
 
-#: app/templates/dashboard.html:616 app/templates/table_view.html:254
+#: app/templates/dashboard.html:617 app/templates/table_view.html:254
 msgid "Spent"
 msgstr "Uitgegeven"
 
-#: app/templates/dashboard.html:617 app/templates/table_view.html:255
+#: app/templates/dashboard.html:618 app/templates/table_view.html:255
 msgid "My share"
 msgstr "Mijn deel"
 
-#: app/templates/dashboard.html:618
+#: app/templates/dashboard.html:619
 msgid "My budget"
 msgstr "Mijn budget"
 
@@ -2538,13 +2537,13 @@ msgstr ""
 
 #: app/templates/setup_discord.html:269
 msgid ""
-"The bot posts in a channel the purchases and the ideas added for its "
+"The bot posts in a channel the gifts given and the ideas added for its "
 "person. Make sure that person cannot read it, with none of their Discord "
 "accounts and through no role. Private threads are not supported. "
 "Giftmanager does not check who reads a channel: this is the "
 "responsibility of the Discord server administrators."
 msgstr ""
-"De bot plaatst in een kanaal de aankopen en de ideeën die voor de "
+"De bot plaatst in een kanaal de gegeven cadeaus en de ideeën die voor de "
 "bijbehorende persoon worden toegevoegd. Zorg ervoor dat die persoon het "
 "niet kan lezen, met geen enkel Discord-account en via geen enkele rol. "
 "Privé-threads worden niet ondersteund. Giftmanager controleert niet wie "
@@ -3341,4 +3340,9 @@ msgstr "Bevestigen"
 
 #~ msgid "Are you sure you want to cancel this purchase?"
 #~ msgstr "Weet u zeker dat u deze aankoop wilt annuleren?"
+
+#~ msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
+#~ msgstr ""
+#~ "**%(buyer)s** heeft de aankoop van "
+#~ "*%(gift)s* voor **%(name)s** geannuleerd"
 

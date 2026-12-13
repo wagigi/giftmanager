@@ -538,12 +538,12 @@ def build_alert(item, idea, users, budgets):
     elif item['event'] == 'bought':
         price = _price_paid(idea, budgets)
         if price:
-            headline = _('**%(buyer)s** bought *%(gift)s* for **%(name)s** (%(price)s)',
+            headline = _('**%(buyer)s** is giving *%(gift)s* to **%(name)s** (%(price)s)',
                          buyer=actor, gift=gift, name=recipient, price=md(price))
         else:
-            headline = _('**%(buyer)s** bought *%(gift)s* for **%(name)s**', buyer=actor, gift=gift, name=recipient)
+            headline = _('**%(buyer)s** is giving *%(gift)s* to **%(name)s**', buyer=actor, gift=gift, name=recipient)
     else:
-        headline = _('**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**',
+        headline = _('**%(buyer)s** is no longer giving *%(gift)s* to **%(name)s**',
                      buyer=actor, gift=gift, name=recipient)
 
     embed = {'title': _truncate(idea.get('gift_name') or '—', 256)}
@@ -565,7 +565,7 @@ def build_alert(item, idea, users, budgets):
 
 
 def warning_text(recipient_name):
-    return _('**This channel will receive the purchases and the ideas added for %(name)s.** '
+    return _('**This channel will receive the gifts given and the ideas added for %(name)s.** '
              'Make sure %(name)s cannot read it, with none of their Discord accounts and through no role. '
              'Private threads of this channel are not supported. Giftmanager does not check who reads '
              'this channel: this is the responsibility of the Discord server administrators.',

@@ -395,7 +395,7 @@ def test_alerts_are_posted_in_the_channel_language(client, env, fake_discord, di
     client.post("/mark_as_bought/1")
     run_queue(env, discord_module, later(6))
     [message] = fake_discord.posts(ALICE_CHANNEL)
-    assert message["content"] == "**Bob Smith** a acheté *Alice own idea* pour **Alice Smith**"
+    assert message["content"] == "**Bob Smith** offre *Alice own idea* à **Alice Smith**"
 
 
 def test_bought_alert_shows_the_price_paid_read_when_sent(client, env, fake_discord, discord_module):
@@ -405,7 +405,7 @@ def test_bought_alert_shows_the_price_paid_read_when_sent(client, env, fake_disc
     client.post("/update_purchase/1", data={"price": "31.5"})  # corrected within the delay
     run_queue(env, discord_module, later(6))
     [message] = fake_discord.posts(ALICE_CHANNEL)
-    assert message["content"] == "**Bob Smith** bought *Alice own idea* for **Alice Smith** ($31.50)"
+    assert message["content"] == "**Bob Smith** is giving *Alice own idea* to **Alice Smith** ($31.50)"
 
 
 def test_purchase_through_the_share_link(client, env, fake_discord, discord_module):
@@ -414,13 +414,13 @@ def test_purchase_through_the_share_link(client, env, fake_discord, discord_modu
     assert response.status_code == 200
     run_queue(env, discord_module, later(6))
     [message] = fake_discord.posts(ALICE_CHANNEL)
-    assert message["content"] == "**Uncle Joe (via the share link)** bought *Alice own idea* for **Alice Smith**"
+    assert message["content"] == "**Uncle Joe (via the share link)** is giving *Alice own idea* to **Alice Smith**"
 
     visitor_id = response.get_json()["visitor_id"]
     client.post(f"/shared/{SHARE_TOKEN}/mark_not_bought/1", json={"visitor_id": visitor_id})
     run_queue(env, discord_module, later(12))
     assert fake_discord.posts(ALICE_CHANNEL)[-1]["content"] == (
-        "**Uncle Joe (via the share link)** cancelled the purchase of *Alice own idea* for **Alice Smith**")
+        "**Uncle Joe (via the share link)** is no longer giving *Alice own idea* to **Alice Smith**")
 
 
 def test_ideas_deleted_or_changed_before_the_delay_are_not_announced(client, env, fake_discord, discord_module):
@@ -794,7 +794,7 @@ def test_alerts_through_webhooks(client, env, webhook_only, discord_module):
     assert [method for method, _, _ in webhook_only.calls] == ["GET", "POST"]  # where it posts, then post
     method, path, body = webhook_only.calls[1]
     assert path == f"/webhooks/801/{WEBHOOK_TOKEN}?wait=true"
-    assert body["content"] == "**Bob Smith** bought *Alice own idea* for **Alice Smith**"
+    assert body["content"] == "**Bob Smith** is giving *Alice own idea* to **Alice Smith**"
 
     # Webhook deleted in Discord: the error is recorded, without the token
     del webhook_only.webhooks[("801", WEBHOOK_TOKEN)]

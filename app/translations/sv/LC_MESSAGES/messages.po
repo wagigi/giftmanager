@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 00:08+0100\n"
+"POT-Creation-Date: 2026-12-13 21:43+0100\n"
 "PO-Revision-Date: 2025-12-09 20:34+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: sv\n"
@@ -825,18 +825,18 @@ msgstr "**%(adder)s** har lagt till en idé till **%(name)s**"
 
 #: app/discord_bot.py:541
 #, python-format
-msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s** (%(price)s)"
-msgstr "**%(buyer)s** har köpt *%(gift)s* till **%(name)s** (%(price)s)"
+msgid "**%(buyer)s** is giving *%(gift)s* to **%(name)s** (%(price)s)"
+msgstr "**%(buyer)s** ger *%(gift)s* till **%(name)s** (%(price)s)"
 
 #: app/discord_bot.py:544
 #, python-format
-msgid "**%(buyer)s** bought *%(gift)s* for **%(name)s**"
-msgstr "**%(buyer)s** har köpt *%(gift)s* till **%(name)s**"
+msgid "**%(buyer)s** is giving *%(gift)s* to **%(name)s**"
+msgstr "**%(buyer)s** ger *%(gift)s* till **%(name)s**"
 
 #: app/discord_bot.py:546
 #, python-format
-msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
-msgstr "**%(buyer)s** har avbrutit köpet av *%(gift)s* till **%(name)s**"
+msgid "**%(buyer)s** is no longer giving *%(gift)s* to **%(name)s**"
+msgstr "**%(buyer)s** ger inte längre *%(gift)s* till **%(name)s**"
 
 #: app/discord_bot.py:555
 msgid "Price"
@@ -849,17 +849,17 @@ msgstr "Visa listan"
 #: app/discord_bot.py:568
 #, python-format
 msgid ""
-"**This channel will receive the purchases and the ideas added for "
+"**This channel will receive the gifts given and the ideas added for "
 "%(name)s.** Make sure %(name)s cannot read it, with none of their Discord"
 " accounts and through no role. Private threads of this channel are not "
 "supported. Giftmanager does not check who reads this channel: this is the"
 " responsibility of the Discord server administrators."
 msgstr ""
-"**Den här kanalen kommer att ta emot köpen och idéerna som läggs till för"
-" %(name)s.** Se till att %(name)s inte kan läsa den, varken med något av "
-"sina Discord-konton eller via någon roll. Privata trådar i den här "
-"kanalen stöds inte. Giftmanager kontrollerar inte vem som läser kanalen: "
-"det är Discord-serverns administratörers ansvar."
+"**Den här kanalen kommer att ta emot presenterna som ges och idéerna som "
+"läggs till för %(name)s.** Se till att %(name)s inte kan läsa den, varken"
+" med något av sina Discord-konton eller via någon roll. Privata trådar i "
+"den här kanalen stöds inte. Giftmanager kontrollerar inte vem som läser "
+"kanalen: det är Discord-serverns administratörers ansvar."
 
 #: app/discord_bot.py:603
 msgid "This channel is not bound."
@@ -1398,11 +1398,11 @@ msgstr "Nollställ alla budgetar"
 
 #: app/templates/advanced.html:371
 msgid ""
-"Post the new ideas and purchases of each person in a Discord channel read"
-" by their family, and answer commands there."
+"Post the new ideas and gifts given of each person in a Discord channel "
+"read by their family, and answer commands there."
 msgstr ""
-"Publicera varje persons nya idéer och köp i en Discord-kanal som läses av"
-" familjen, och svara på kommandon där."
+"Publicera varje persons nya idéer och presenter som ges i en Discord-"
+"kanal som läses av familjen, och svara på kommandon där."
 
 #: app/templates/advanced.html:372 app/templates/setup_discord.html:6
 #: app/templates/setup_discord.html:246
@@ -1713,7 +1713,7 @@ msgstr "Visa som tabell"
 msgid "Table"
 msgstr "Tabell"
 
-#: app/templates/dashboard.html:568 app/templates/dashboard.html:615
+#: app/templates/dashboard.html:568 app/templates/dashboard.html:616
 #: app/templates/table_view.html:253 app/templates/user_gift_ideas.html:357
 msgid "Budget"
 msgstr "Budget"
@@ -1735,7 +1735,7 @@ msgstr ""
 "Sätta denna budget på alla listor nedan (utom din)? Den ersätter de "
 "budgetar du redan har angett."
 
-#: app/templates/dashboard.html:598
+#: app/templates/dashboard.html:597
 msgid "My budget for everyone"
 msgstr "Min budget för alla"
 
@@ -1743,19 +1743,19 @@ msgstr "Min budget för alla"
 msgid "Apply to all"
 msgstr "Tillämpa på alla"
 
-#: app/templates/dashboard.html:603
+#: app/templates/dashboard.html:604
 msgid "Then adjust the special cases on each list."
 msgstr "Justera sedan undantagen på varje lista."
 
-#: app/templates/dashboard.html:616 app/templates/table_view.html:254
+#: app/templates/dashboard.html:617 app/templates/table_view.html:254
 msgid "Spent"
 msgstr "Spenderat"
 
-#: app/templates/dashboard.html:617 app/templates/table_view.html:255
+#: app/templates/dashboard.html:618 app/templates/table_view.html:255
 msgid "My share"
 msgstr "Min andel"
 
-#: app/templates/dashboard.html:618
+#: app/templates/dashboard.html:619
 msgid "My budget"
 msgstr "Min budget"
 
@@ -2528,17 +2528,17 @@ msgstr "Varje kanal läses av en persons familj, aldrig av personen själv."
 
 #: app/templates/setup_discord.html:269
 msgid ""
-"The bot posts in a channel the purchases and the ideas added for its "
+"The bot posts in a channel the gifts given and the ideas added for its "
 "person. Make sure that person cannot read it, with none of their Discord "
 "accounts and through no role. Private threads are not supported. "
 "Giftmanager does not check who reads a channel: this is the "
 "responsibility of the Discord server administrators."
 msgstr ""
-"Boten publicerar i en kanal köpen och idéerna som läggs till för kanalens"
-" person. Se till att den personen inte kan läsa den, varken med något av "
-"sina Discord-konton eller via någon roll. Privata trådar stöds inte. "
-"Giftmanager kontrollerar inte vem som läser en kanal: det är Discord-"
-"serverns administratörers ansvar."
+"Boten publicerar i en kanal presenterna som ges och idéerna som läggs "
+"till för kanalens person. Se till att den personen inte kan läsa den, "
+"varken med något av sina Discord-konton eller via någon roll. Privata "
+"trådar stöds inte. Giftmanager kontrollerar inte vem som läser en kanal: "
+"det är Discord-serverns administratörers ansvar."
 
 #: app/templates/setup_discord.html:274
 msgid ""
@@ -3321,4 +3321,7 @@ msgstr "Bekräfta"
 
 #~ msgid "Are you sure you want to cancel this purchase?"
 #~ msgstr "Är du säker på att du vill avbryta det här köpet?"
+
+#~ msgid "**%(buyer)s** cancelled the purchase of *%(gift)s* for **%(name)s**"
+#~ msgstr "**%(buyer)s** har avbrutit köpet av *%(gift)s* till **%(name)s**"
 
